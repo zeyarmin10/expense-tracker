@@ -45,3 +45,17 @@
 # coroutines usage, e.g. @capacitor/filesystem) — not present at runtime and
 # not needed; R8 (missing_rules.txt) generated this exact suppression itself.
 -dontwarn kotlin.coroutines.jvm.internal.SpillingKt
+
+# Capacitor core — the bridge reads plugin metadata reflectively at runtime
+# (@CapacitorPlugin / @Permission annotation members, PluginHandle, Plugin
+# base methods). With proguard-android-optimize.txt R8 renamed/stripped these
+# and the app crashed on launch: NullPointerException in
+# Plugin.getPermissionStates() from CameraPlugin.requestPermissions().
+-keep class com.getcapacitor.** { *; }
+-keep @interface com.getcapacitor.annotation.** { *; }
+-keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations,AnnotationDefault
+
+# Capacitor plugins (official + community) are invoked by name via reflection.
+-keep class com.capacitorjs.plugins.** { *; }
+-keep class io.capawesome.capacitorjs.plugins.** { *; }
+-keep class com.ethan.expensetracker.** { *; }
