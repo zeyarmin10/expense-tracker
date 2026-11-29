@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { Capacitor } from '@capacitor/core';
+import { Preferences } from '@capacitor/preferences';
 
 export type AppTheme = 'light' | 'dark' | 'system';
 
@@ -58,6 +60,7 @@ export class ThemeService {
   private applyTheme(theme: AppTheme): void {
     this.removeSystemThemeListener();
     this.themeSubject.next(theme);
+    this.syncNativeTheme(theme);
 
     if (theme === 'system') {
       this.systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -76,6 +79,13 @@ export class ThemeService {
     this.isDarkModeSubject.next(isDark);
     document.body.classList.toggle('light-mode', !isDark);
     localStorage.setItem(this.legacyThemeKey, isDark ? 'dark' : 'light');
+  }
+
+  /** Mirrors the choice to native storage so Android's MainActivity can pick
+   * light/dark system bar icons before the WebView loads (see styles.xml). */
+  private syncNativeTheme(theme: AppTheme): void {
+    if (!Capacitor.isNativePlatform()) return;
+    Preferences.set({ key: this.appThemeKey, value: theme }).catch(() => {});
   }
 
   private removeSystemThemeListener(): void {

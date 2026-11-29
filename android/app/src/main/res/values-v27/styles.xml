@@ -13,4 +13,10 @@
     <item name="android:dropDownListViewStyle">@style/DarkDropDown</item>
     <item name="android:fitsSystemWindows">false</item>
   </style>
+
+  <!-- See values/styles.xml. API 27+ also has light navigation bar icons. -->
+  <style name="AppTheme.NoActionBar.Light">
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+  </style>
 </resources>

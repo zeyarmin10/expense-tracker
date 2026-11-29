@@ -22,6 +22,19 @@
           var t = localStorage.getItem('appTheme') || localStorage.getItem('theme') || 'dark';
           var isDark = t === 'dark' || (t !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           if (!isDark) document.documentElement.classList.add('theme-light');
+
+          // Android: native code boots with light (white) system bar icons
+          // (StatusBar config style DARK + theme windowLightStatusBar=false)
+          // and only learns the app theme once Angular has bootstrapped —
+          // until then a light-theme app shows white icons on a white page,
+          // so the status bar and nav buttons look missing. The Capacitor
+          // bridge is injected at document start, so set the right icon
+          // style for both bars right away instead of waiting for app.ts.
+          var cap = window.Capacitor;
+          if (cap && cap.getPlatform && cap.getPlatform() === 'android' && cap.nativePromise) {
+            cap.nativePromise('SystemBars', 'setStyle', { style: isDark ? 'DARK' : 'LIGHT', bar: '' })
+              .catch(function () {});
+          }
         } catch (e) {}
       })();
     </script>

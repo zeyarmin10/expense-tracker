@@ -766,6 +766,8 @@ export class App implements OnInit, AfterViewInit {
     if (Capacitor.isNativePlatform()) {
       CapacitorApp.addListener('appStateChange', async ({ isActive }) => {
         if (isActive) {
+          // Android can reset system bar icon appearance while backgrounded.
+          this.applySystemBarStyles(this.themeService.isDarkMode);
           // foreground ပြန်ရောက်မှ current status စစ်
           await this.networkService.checkOnResume();
           if (this.networkService.hasInternetAccess$.value) {
@@ -824,9 +826,17 @@ export class App implements OnInit, AfterViewInit {
     // Re-apply overlay + style — Android may reset both during splash dismiss
     StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
     this.applySystemBarStyles(this.themeService.isDarkMode);
-    setTimeout(() => {
-      this.applySystemBarStyles(this.themeService.isDarkMode);
-    }, 200);
+    // The Android 12+ launch splash is removed asynchronously (its own
+    // launchShowDuration auto-hide + fade-out), and removal resets the system
+    // bar icon appearance — in light mode the status bar icons were left white
+    // on a white page until the next navigation re-applied the style. One
+    // 200ms retry raced that removal, so keep re-applying across the whole
+    // window in which removal can land.
+    for (const delay of [200, 600, 1200, 2500]) {
+      setTimeout(() => {
+        this.applySystemBarStyles(this.themeService.isDarkMode);
+      }, delay);
+    }
   }
 
   /** Keep Android's native system buttons legible as the app theme or route changes. */

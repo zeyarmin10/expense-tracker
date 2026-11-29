@@ -23,6 +23,15 @@
         <item name="android:fitsSystemWindows">false</item>
     </style>
 
+    <!-- Light app theme: dark system bar icons. MainActivity switches to this
+         before the first frame when the saved app theme is light, so the
+         icons are legible from launch — androidx core-splashscreen re-applies
+         the theme's windowLight* flags when the Android 12+ splash is
+         removed, overwriting whatever the web layer set earlier. -->
+    <style name="AppTheme.NoActionBar.Light">
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
     <!-- Dark dropdown style -->
     <style name="DarkPopupMenu" parent="Widget.AppCompat.PopupMenu">
         <item name="android:popupBackground">#1a1f2e</item>

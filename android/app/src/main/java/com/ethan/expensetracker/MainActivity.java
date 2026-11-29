@@ -3,6 +3,8 @@ package com.ethan.expensetracker;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
 
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
@@ -18,6 +20,11 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
+        // Must come after installSplashScreen (which swaps in
+        // postSplashScreenTheme) and before super.onCreate.
+        if (isAppThemeLight()) {
+            setTheme(R.style.AppTheme_NoActionBar_Light);
+        }
         // Force window background dark before EdgeToEdge/Capacitor setup
         // prevents white frame showing through transparent status bar during splash exit
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#020817")));
@@ -37,6 +44,21 @@ public class MainActivity extends BridgeActivity {
                 injectStatusBarInset();
             }
         });
+    }
+
+    /**
+     * The web layer mirrors its theme choice ('light' | 'dark' | 'system')
+     * into Capacitor Preferences (see ThemeService) so native code knows it
+     * before the WebView loads. No saved value matches ThemeService's
+     * default of 'system'.
+     */
+    private boolean isAppThemeLight() {
+        SharedPreferences prefs = getSharedPreferences("CapacitorStorage", MODE_PRIVATE);
+        String theme = prefs.getString("appTheme", "system");
+        if ("light".equals(theme)) return true;
+        if ("dark".equals(theme)) return false;
+        int nightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return nightMode != Configuration.UI_MODE_NIGHT_YES;
     }
 
     @Override
