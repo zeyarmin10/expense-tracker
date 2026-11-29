@@ -37,133 +37,137 @@
       </div>
     </div>
 
-    <!-- Summary Cards -->
-    <div class="cfw-summary-grid">
-      <div class="cfw-card cfw-card-income">
-        <div class="cfw-card-left">
-          <span class="cfw-card-label">{{ 'CASH_IN' | translate }}</span>
-          <ng-container *ngIf="dailyCashFlowSummary$ | async as cashSummary; else cfwCardLoading">
-            <ng-container *ngIf="(cashSummary.cashIn | keyvalue).length > 0; else cfwNoData">
-              <span *ngFor="let item of cashSummary.cashIn | keyvalue; trackBy: trackByKey" class="cfw-card-amount cfw-amount-income"
-                [innerHTML]="formatService.formatAmountShortHtml(item.value, item.key)"
-              ></span>
-            </ng-container>
-          </ng-container>
-        </div>
-        <div class="cfw-card-right">
-          <span class="cfw-card-icon cfw-icon-income"><lucide-icon [img]="iconBanknote" [size]="30"></lucide-icon></span>
-        </div>
-      </div>
+    <ng-container *ngIf="view$ | async as v; else cfwLoading">
 
-      <div class="cfw-card cfw-card-expense">
-        <div class="cfw-card-left">
-          <span class="cfw-card-label">{{ 'CASH_OUT' | translate }}</span>
-          <ng-container *ngIf="dailyCashFlowSummary$ | async as cashSummary; else cfwCardLoading">
-            <ng-container *ngIf="(cashSummary.cashOut | keyvalue).length > 0; else cfwNoData">
-              <span *ngFor="let item of cashSummary.cashOut | keyvalue; trackBy: trackByKey" class="cfw-card-amount cfw-amount-expense"
-                [innerHTML]="formatService.formatAmountShortHtml(item.value, item.key)"
-              ></span>
-            </ng-container>
-          </ng-container>
+      <!-- 1. Net cash flow hero (same card language as the dashboard balance) -->
+      <section class="cfw-hero" [class.cfw-hero-neg]="v.net < 0">
+        <div class="cfw-hero-top">
+          <span class="cfw-hero-label">{{ 'NET_CASH_FLOW' | translate }}</span>
+          <span class="cfw-hero-icon">
+            <lucide-icon [img]="v.net < 0 ? iconTrendingDown : iconTrendingUp" [size]="18"></lucide-icon>
+          </span>
         </div>
-        <div class="cfw-card-right">
-          <span class="cfw-card-icon cfw-icon-expense"><lucide-icon [img]="iconShoppingCart" [size]="30"></lucide-icon></span>
-        </div>
-      </div>
+        <div class="cfw-hero-amount" [innerHTML]="formatService.formatAmountShortHtml(v.net, v.currency)"></div>
 
-      <div class="cfw-card" [ngClass]="getNetCashFlowCardClass((dailyCashFlowSummary$ | async)?.netCashFlow)">
-        <ng-container *ngIf="dailyCashFlowSummary$ | async as cashSummary; else cfwCardLoading">
-          <ng-container *ngIf="(cashSummary.netCashFlow | keyvalue).length > 0; else cfwNoData">
-            <div class="cfw-card-left" *ngFor="let item of cashSummary.netCashFlow | keyvalue; trackBy: trackByKey">
-              <span class="cfw-card-label">{{ 'NET_CASH_FLOW' | translate }}</span>
-              <span class="cfw-card-amount" [ngClass]="item.value >= 0 ? 'cfw-amount-profit' : 'cfw-amount-loss'"
-                [innerHTML]="formatService.formatAmountShortHtml(item.value, item.key)"
-              ></span>
-            </div>
-            <div class="cfw-card-right">
-              <span class="cfw-card-icon" [ngClass]="getNetCashFlowIconClass(cashSummary.netCashFlow)">
-                <lucide-icon [img]="getNetCashFlowIcon(cashSummary.netCashFlow)" [size]="30"></lucide-icon>
-              </span>
-            </div>
-          </ng-container>
-        </ng-container>
-      </div>
-    </div>
-
-    <ng-template #cfwCardLoading>
-      <div class="cfw-card-spinner" aria-hidden="true"><div class="exp-spinner-sm"></div></div>
-    </ng-template>
-    <ng-template #cfwNoData><span class="cfw-card-empty-hint">{{ 'NO_DATA_YET' | translate }}</span></ng-template>
-
-    <!-- Line Chart -->
-    <div class="cfw-chart-panel">
-      <h5 class="cfw-chart-title">
-        <lucide-icon [img]="iconTrendingUp" [size]="15"></lucide-icon>
-        {{ 'DAILY_CASH_FLOW' | translate }}
-      </h5>
-      <div class="cfw-chart-container">
-        <canvas #cashFlowChartCanvas></canvas>
-        <div class="cfw-no-chart-data" *ngIf="(hasCashFlowData$ | async) === false">
-          <div class="cfw-no-chart-inner">
-            <lucide-icon [img]="iconWallet" [size]="30" class="cfw-no-chart-icon"></lucide-icon>
-            <p class="cfw-no-chart-msg">{{ 'NO_DAILY_CASH_FLOW' | translate }}</p>
+        <div class="cfw-flows">
+          <div class="cfw-flow cfw-flow-in">
+            <span class="cfw-flow-icon"><lucide-icon [img]="iconArrowDown" [size]="16"></lucide-icon></span>
+            <span class="cfw-flow-text">
+              <span class="cfw-flow-label">{{ 'CASH_IN' | translate }}</span>
+              <span class="cfw-flow-amount" [innerHTML]="formatService.formatAmountShortHtml(v.cashIn, v.currency)"></span>
+            </span>
+          </div>
+          <div class="cfw-flow cfw-flow-out">
+            <span class="cfw-flow-icon"><lucide-icon [img]="iconArrowUp" [size]="16"></lucide-icon></span>
+            <span class="cfw-flow-text">
+              <span class="cfw-flow-label">{{ 'CASH_OUT' | translate }}</span>
+              <span class="cfw-flow-amount" [innerHTML]="formatService.formatAmountShortHtml(v.cashOut, v.currency)"></span>
+            </span>
           </div>
         </div>
-        <div class="cfw-no-chart-data" *ngIf="(hasCashFlowData$ | async) === null">
-          <div class="exp-spinner-sm"></div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Daily Cash Flow List -->
-    <div class="cfw-list">
-      <ng-container *ngIf="dailyCashFlow$ | async as cashFlows; else cfwListLoading">
-        <ng-container *ngIf="cashFlows.length > 0; else cfwListEmpty">
-          <div *ngFor="let flow of cashFlows; trackBy: trackByDailyCashFlow" class="cfw-day-card"
-            [class.cfw-day-card-negative]="flow.netCashFlow < 0">
-            <div class="cfw-card-head">
-              <div class="cfw-date">
-                <span>{{ formatService.formatLocalizedDate(flow.date) }}</span>
-                <span class="cfw-currency">{{ flow.currency }}</span>
-              </div>
-              <span class="cfw-net-badge" [class.cfw-net-badge-negative]="flow.netCashFlow < 0"
-                [innerHTML]="formatService.formatAmountShortHtml(flow.netCashFlow, flow.currency)"
-              ></span>
-            </div>
-            <div class="cfw-metrics">
-              <div class="cfw-metric">
-                <span class="cfw-label">{{ 'CASH_IN' | translate }}</span>
-                <span class="cfw-amount cfw-amount-income"
-                  [innerHTML]="formatService.formatAmountWithSymbolHtml(flow.cashIn, flow.currency)"
-                ></span>
-              </div>
-              <div class="cfw-metric">
-                <span class="cfw-label">{{ 'CASH_OUT' | translate }}</span>
-                <span class="cfw-amount cfw-amount-expense"
-                  [innerHTML]="formatService.formatAmountWithSymbolHtml(flow.cashOut, flow.currency)"
-                ></span>
-              </div>
-              <div class="cfw-metric">
-                <span class="cfw-label">{{ 'SPENDING_RATIO' | translate }}</span>
-                <span class="cfw-amount cfw-ratio">
-                  {{ getSpendingRatio(flow) }}%
+        <div class="cfw-ratio" *ngIf="v.days.length > 0">
+          <div class="cfw-ratio-row">
+            <span>{{ 'SPENDING_RATIO' | translate }}</span>
+            <span class="cfw-ratio-pct" *ngIf="v.ratio !== null">{{ formatService.formatCount(v.ratio) }}%</span>
+          </div>
+          <div class="cfw-ratio-bar" role="progressbar" [attr.aria-valuenow]="v.ratio ?? 100" aria-valuemin="0" aria-valuemax="100">
+            <span [class.cfw-ratio-over]="v.ratio === null || v.ratio > 100"
+              [style.width.%]="v.ratio === null || v.ratio > 100 ? 100 : v.ratio"></span>
+          </div>
+          <span class="cfw-ratio-hint">
+            <ng-container *ngIf="v.ratio === null">{{ 'CF_NO_CASH_IN_HINT' | translate }}</ng-container>
+            <ng-container *ngIf="v.ratio !== null && v.ratio <= 100">{{ 'CF_SPENT_HINT' | translate: { pct: formatService.formatCount(v.ratio) } }}</ng-container>
+            <ng-container *ngIf="v.ratio !== null && v.ratio > 100">{{ 'CF_OVERSPENT_HINT' | translate }}</ng-container>
+          </span>
+        </div>
+      </section>
+
+      <ng-container *ngIf="v.days.length > 0; else cfwEmpty">
+
+        <!-- 2. Quick stats -->
+        <div class="cfw-stats" *ngIf="v.days.length > 1">
+          <div class="cfw-stat">
+            <span class="cfw-stat-label">{{ 'CF_AVG_PER_DAY' | translate }}</span>
+            <span class="cfw-stat-value" [class.cfw-neg]="v.avgNet < 0"
+              [innerHTML]="formatService.formatAmountShortHtml(v.avgNet, v.currency)"></span>
+            <span class="cfw-stat-sub">{{ 'CF_ACTIVE_DAYS' | translate: { count: formatService.formatCount(v.days.length) } }}</span>
+          </div>
+          <div class="cfw-stat" *ngIf="v.best">
+            <span class="cfw-stat-label">{{ 'CF_BEST_DAY' | translate }}</span>
+            <span class="cfw-stat-value" [class.cfw-neg]="v.best.netCashFlow < 0"
+              [innerHTML]="formatService.formatAmountShortHtml(v.best.netCashFlow, v.currency)"></span>
+            <span class="cfw-stat-sub">{{ formatService.formatLocalizedDate(v.best.date) }}</span>
+          </div>
+          <div class="cfw-stat" *ngIf="v.worst && v.worst.netCashFlow < 0">
+            <span class="cfw-stat-label">{{ 'CF_WORST_DAY' | translate }}</span>
+            <span class="cfw-stat-value cfw-neg"
+              [innerHTML]="formatService.formatAmountShortHtml(v.worst.netCashFlow, v.currency)"></span>
+            <span class="cfw-stat-sub">{{ formatService.formatLocalizedDate(v.worst.date) }}</span>
+          </div>
+        </div>
+
+        <!-- 3. Chart -->
+        <section class="cfw-card cfw-chart-card">
+          <div class="cfw-card-head">
+            <span class="cfw-card-title">
+              <span class="cfw-chip"><lucide-icon [img]="iconChart" [size]="16"></lucide-icon></span>
+              {{ 'DAILY_CASH_FLOW' | translate }}
+            </span>
+          </div>
+          <div class="cfw-chart-container">
+            <canvas #cashFlowChartCanvas></canvas>
+          </div>
+        </section>
+
+        <!-- 4. Day by day -->
+        <section class="cfw-card">
+          <div class="cfw-card-head">
+            <span class="cfw-card-title">
+              <span class="cfw-chip"><lucide-icon [img]="iconCalendar" [size]="16"></lucide-icon></span>
+              {{ 'CF_DAILY_BREAKDOWN' | translate }}
+            </span>
+          </div>
+          <ul class="cfw-day-list">
+            <li *ngFor="let flow of v.days | slice: 0 : visibleDayCount; trackBy: trackByDailyCashFlow" class="cfw-day">
+              <span class="cfw-day-main">
+                <span class="cfw-day-date">{{ getDayLabel(flow.date) }}</span>
+                <span class="cfw-day-detail">
+                  <span *ngIf="flow.cashIn > 0">{{ 'CASH_IN' | translate }}
+                    <span [innerHTML]="formatService.formatAmountShortHtml(flow.cashIn, v.currency)"></span></span>
+                  <span class="cfw-day-sep" *ngIf="flow.cashIn > 0 && flow.cashOut > 0">·</span>
+                  <span *ngIf="flow.cashOut > 0">{{ 'CASH_OUT' | translate }}
+                    <span [innerHTML]="formatService.formatAmountShortHtml(flow.cashOut, v.currency)"></span></span>
                 </span>
-              </div>
-            </div>
-            <div class="cfw-progress">
-              <span [style.width.%]="getCashFlowProgressWidth(flow)"
-                [class.cfw-progress-negative]="flow.netCashFlow < 0"></span>
-            </div>
-          </div>
-        </ng-container>
+              </span>
+              <span class="cfw-day-net" [class.cfw-neg]="flow.netCashFlow < 0"
+                [innerHTML]="formatService.formatAmountShortHtml(flow.netCashFlow, v.currency)"></span>
+            </li>
+          </ul>
+          <button type="button" class="cfw-more" *ngIf="v.days.length > initialDayCount"
+            (click)="toggleAllDays(v.days.length)">
+            <ng-container *ngIf="visibleDayCount < v.days.length; else cfwShowLess">
+              {{ 'CF_SHOW_MORE' | translate: { count: formatService.formatCount(v.days.length - visibleDayCount) } }}
+            </ng-container>
+            <ng-template #cfwShowLess>{{ 'CF_SHOW_LESS' | translate }}</ng-template>
+            <lucide-icon [img]="visibleDayCount < v.days.length ? iconChevronDown : iconChevronUp" [size]="16"></lucide-icon>
+          </button>
+        </section>
+
       </ng-container>
-      <ng-template #cfwListEmpty>
-        <p class="cfw-empty">{{ 'NO_DAILY_CASH_FLOW' | translate }}</p>
-      </ng-template>
-      <ng-template #cfwListLoading>
-        <div class="exp-loading"><span class="exp-spinner-sm"></span></div>
-      </ng-template>
-    </div>
+    </ng-container>
+
+    <ng-template #cfwEmpty>
+      <section class="cfw-card cfw-empty">
+        <span class="cfw-empty-icon"><lucide-icon [img]="iconWallet" [size]="26"></lucide-icon></span>
+        <p class="cfw-empty-title">{{ 'NO_DAILY_CASH_FLOW' | translate }}</p>
+        <p class="cfw-empty-hint">{{ 'CF_EMPTY_HINT' | translate }}</p>
+      </section>
+    </ng-template>
+
+    <ng-template #cfwLoading>
+      <div class="cfw-loading"><span class="exp-spinner-sm"></span></div>
+    </ng-template>
 
   </div>
 </div>

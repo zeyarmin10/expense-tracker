@@ -28,17 +28,25 @@ import { FormatService } from '../../services/format.service';
 import { DailyCashFlowData, ProfitLossService } from '../../services/profit-loss.service';
 import { UserProfile } from '../../services/user-data';
 import { Chart, registerables } from 'chart.js';
-import { LucideAngularModule, LucideIconData, TrendingUp, TrendingDown, Banknote, ShoppingCart, Wallet, CalendarDays } from 'lucide-angular';
+import { LucideAngularModule, TrendingUp, TrendingDown, Wallet, CalendarDays, ArrowDown, ArrowUp, ChartColumn, ChevronDown, ChevronUp } from 'lucide-angular';
 import { DateRangeInputComponent } from '../common/date-range-input/date-range-input.component';
+import { BURMESE_DAY_NAMES, BURMESE_MONTH_ABBREVIATIONS } from '../../core/constants/app.constants';
 
 Chart.register(...registerables);
 
-type CurrencyMap = { [currency: string]: number };
-
-interface DailyCashFlowSummary {
-  cashIn: CurrencyMap;
-  cashOut: CurrencyMap;
-  netCashFlow: CurrencyMap;
+/** Everything the redesigned page renders, derived once per data change. */
+interface CashFlowView {
+  currency: string;
+  cashIn: number;
+  cashOut: number;
+  net: number;
+  /** Cash out as % of cash in; null when nothing came in. */
+  ratio: number | null;
+  /** Newest first. */
+  days: DailyCashFlowData[];
+  avgNet: number;
+  best: DailyCashFlowData | null;
+  worst: DailyCashFlowData | null;
 }
 
 @Component({
@@ -67,8 +75,22 @@ export class CashFlow implements OnInit, OnDestroy {
   public formatService = inject(FormatService);
   private profitLossService = inject(ProfitLossService);
 
+  private cashFlowChartCanvas?: ElementRef<HTMLCanvasElement>;
+  private latestCashFlows: DailyCashFlowData[] = [];
+
+  // The canvas only exists while there is data (it sits inside *ngIf), so
+  // (re)draw whenever it appears and drop the chart when it goes away.
   @ViewChild('cashFlowChartCanvas')
-  private cashFlowChartCanvas!: ElementRef<HTMLCanvasElement>;
+  set chartCanvas(ref: ElementRef<HTMLCanvasElement> | undefined) {
+    if (ref === this.cashFlowChartCanvas) return;
+    this.cashFlowChartCanvas = ref;
+    if (ref) {
+      setTimeout(() => this.renderChart(this.latestCashFlows), 0);
+    } else {
+      this.chartInstance?.destroy();
+      this.chartInstance = undefined;
+    }
+  }
 
   userProfile: UserProfile | null = null;
   private activeSpaceModeKey: string | null = null;
@@ -78,8 +100,7 @@ export class CashFlow implements OnInit, OnDestroy {
   private themeObserver: MutationObserver | undefined;
 
   dailyCashFlow$!: Observable<DailyCashFlowData[]>;
-  dailyCashFlowSummary$!: Observable<DailyCashFlowSummary>;
-  hasCashFlowData$!: Observable<boolean>;
+  view$!: Observable<CashFlowView>;
 
   private _selectedDateRange$ = new BehaviorSubject<string>('currentMonth');
   private _startDate$ = new BehaviorSubject<string>('');
@@ -98,9 +119,16 @@ export class CashFlow implements OnInit, OnDestroy {
   readonly iconTrendingUp = TrendingUp;
   readonly iconTrendingDown = TrendingDown;
   readonly iconWallet = Wallet;
-  readonly iconBanknote = Banknote;
-  readonly iconShoppingCart = ShoppingCart;
   readonly iconCalendar = CalendarDays;
+  readonly iconArrowDown = ArrowDown;
+  readonly iconArrowUp = ArrowUp;
+  readonly iconChart = ChartColumn;
+  readonly iconChevronDown = ChevronDown;
+  readonly iconChevronUp = ChevronUp;
+
+  /** Day-by-day list starts short; "show more" reveals the rest. */
+  readonly initialDayCount = 7;
+  visibleDayCount = this.initialDayCount;
 
   constructor() {
     const initialRange = this.dateFilterService.getDateRange(this.datePipe, this.selectedDateFilter);
@@ -139,12 +167,9 @@ export class CashFlow implements OnInit, OnDestroy {
 
     this.dailyCashFlow$ = profitLossData$.pipe(map((data) => data.dailyCashFlow));
 
-    this.dailyCashFlowSummary$ = this.dailyCashFlow$.pipe(
-      map((cashFlows) => this.buildDailyCashFlowSummary(cashFlows))
-    );
-
-    this.hasCashFlowData$ = this.dailyCashFlow$.pipe(
-      map((cashFlows) => cashFlows.length > 0)
+    this.view$ = combineLatest([this.dailyCashFlow$, profileCurrency$]).pipe(
+      map(([cashFlows, currency]) => this.buildView(cashFlows, currency)),
+      shareReplay(1)
     );
   }
 
@@ -187,6 +212,7 @@ export class CashFlow implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.dailyCashFlow$.subscribe((cashFlows) => {
         this.cdr.markForCheck();
+        this.latestCashFlows = cashFlows;
         setTimeout(() => this.renderChart(cashFlows), 0);
       })
     );
@@ -230,6 +256,7 @@ export class CashFlow implements OnInit, OnDestroy {
       filter = 'custom';
     }
     this.selectedDateFilter = filter;
+    this.visibleDayCount = this.initialDayCount;
 
     if (filter === 'custom' && !isInitialLoad) {
       if (!this.startDate) {
@@ -337,52 +364,62 @@ export class CashFlow implements OnInit, OnDestroy {
     return item.key;
   }
 
-  private sumCurrencyMap(map: CurrencyMap | null | undefined): number {
-    if (!map) return 0;
-    return Object.values(map).reduce((sum, value) => sum + value, 0);
-  }
-
-  getNetCashFlowCardClass(netCashFlow: CurrencyMap | null | undefined): string {
-    return this.sumCurrencyMap(netCashFlow) >= 0 ? 'cfw-card-profit' : 'cfw-card-loss';
-  }
-
-  getNetCashFlowIcon(netCashFlow: CurrencyMap | null | undefined): LucideIconData {
-    return this.sumCurrencyMap(netCashFlow) >= 0 ? this.iconTrendingUp : this.iconTrendingDown;
-  }
-
-  getNetCashFlowIconClass(netCashFlow: CurrencyMap | null | undefined): string {
-    return this.sumCurrencyMap(netCashFlow) >= 0 ? 'cfw-amount-profit' : 'cfw-amount-loss';
-  }
-
   trackByDailyCashFlow(index: number, flow: DailyCashFlowData): string {
     return `${flow.date}_${flow.currency}_${index}`;
   }
 
-  getCashFlowProgressWidth(flow: DailyCashFlowData): number {
-    const totalMovement = flow.cashIn + flow.cashOut;
-    if (totalMovement <= 0) {
-      return 0;
+  /** "6 Nov · Thursday" — one line, so Burmese script never stacks/overlaps.
+   * (formatLocalizedDate ignores custom formats for Burmese.) */
+  getDayLabel(date: string): string {
+    const d = new Date(`${date}T00:00:00`);
+    const lang = this.translate.currentLang;
+    if (lang === 'my') {
+      const month = this.datePipe.transform(d, 'MMM', undefined, 'en') || '';
+      const monthMy = BURMESE_MONTH_ABBREVIATIONS[month as keyof typeof BURMESE_MONTH_ABBREVIATIONS] || month;
+      const weekday = BURMESE_DAY_NAMES[d.getDay()].replace(/နေ့$/, '');
+      return `${this.formatService.formatCount(d.getDate())} ${monthMy} · ${weekday}`;
     }
-    return Math.round((flow.cashIn / totalMovement) * 100);
+    try {
+      return this.datePipe.transform(d, 'd MMM · EEEE', undefined, lang) || date;
+    } catch {
+      return this.datePipe.transform(d, 'd MMM · EEEE', undefined, 'en') || date;
+    }
   }
 
-  getSpendingRatio(flow: DailyCashFlowData): number {
-    if (flow.cashIn <= 0) {
-      return flow.cashOut > 0 ? 100 : 0;
-    }
-    return Math.round((flow.cashOut / flow.cashIn) * 100);
+  toggleAllDays(total: number): void {
+    this.visibleDayCount = this.visibleDayCount < total ? total : this.initialDayCount;
   }
 
-  private buildDailyCashFlowSummary(cashFlows: DailyCashFlowData[]): DailyCashFlowSummary {
-    return cashFlows.reduce(
-      (summary, flow) => {
-        summary.cashIn[flow.currency] = (summary.cashIn[flow.currency] || 0) + flow.cashIn;
-        summary.cashOut[flow.currency] = (summary.cashOut[flow.currency] || 0) + flow.cashOut;
-        summary.netCashFlow[flow.currency] = (summary.netCashFlow[flow.currency] || 0) + flow.netCashFlow;
-        return summary;
-      },
-      { cashIn: {}, cashOut: {}, netCashFlow: {} } as DailyCashFlowSummary
-    );
+  private buildView(cashFlows: DailyCashFlowData[], profileCurrency: string | null): CashFlowView {
+    // The data is already filtered to the profile currency upstream.
+    const currency = profileCurrency || cashFlows[0]?.currency || 'MMK';
+    const days = cashFlows
+      .filter((f) => f.currency === currency)
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    let cashIn = 0;
+    let cashOut = 0;
+    let best: DailyCashFlowData | null = null;
+    let worst: DailyCashFlowData | null = null;
+    for (const day of days) {
+      cashIn += day.cashIn;
+      cashOut += day.cashOut;
+      if (!best || day.netCashFlow > best.netCashFlow) best = day;
+      if (!worst || day.netCashFlow < worst.netCashFlow) worst = day;
+    }
+    const net = cashIn - cashOut;
+
+    return {
+      currency,
+      cashIn,
+      cashOut,
+      net,
+      ratio: cashIn > 0 ? Math.round((cashOut / cashIn) * 100) : null,
+      days,
+      avgNet: days.length ? net / days.length : 0,
+      best,
+      worst,
+    };
   }
 
   private renderChart(cashFlows: DailyCashFlowData[]): void {
@@ -400,52 +437,54 @@ export class CashFlow implements OnInit, OnDestroy {
       (a, b) => a.date.localeCompare(b.date) || a.currency.localeCompare(b.currency)
     );
     const labels = sorted.map((f) => this.formatService.formatMobileDate(f.date));
-    const cashIn = sorted.map((f) => f.cashIn);
-    const cashOut = sorted.map((f) => f.cashOut);
-    const netFlow = sorted.map((f) => f.netCashFlow);
 
+    // Read the app's own theme tokens so the chart matches the cards.
+    const css = getComputedStyle(document.body);
+    const token = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
     const isLight = document.body.classList.contains('light-mode');
-    const gridColor = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.05)';
-    const tickColor = isLight ? '#4a5568' : '#6b7280';
-    const legendColor = isLight ? '#4a5568' : '#9ca3af';
-    const palette = isLight
-      ? { in: '#00b894', out: '#d63031', net: '#005eea' }
-      : { in: '#34d399', out: '#f87171', net: '#60a5fa' };
-
+    const inColor = token('--income-color', isLight ? '#00b894' : '#34d399');
+    const outColor = token('--loss-color', isLight ? '#e0524a' : '#f87171');
+    const netColor = token('--accent', isLight ? '#0b74ff' : '#60a5fa');
+    const gridColor = isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.06)';
+    const tickColor = isLight ? '#64748b' : '#8a9bbd';
+    const font = 'MyanmarUIFont, Arial, sans-serif';
+    const currency = this.userProfile?.currency;
     const component = this;
 
     this.chartInstance = new Chart(canvas, {
-      type: 'line',
+      type: 'bar',
       data: {
         labels,
         datasets: [
           {
+            type: 'bar',
             label: this.translate.instant('CASH_IN'),
-            data: cashIn,
-            borderColor: palette.in,
-            backgroundColor: `${palette.in}33`,
-            tension: 0.3,
-            fill: true,
-            pointRadius: 3,
+            data: sorted.map((f) => f.cashIn),
+            backgroundColor: inColor,
+            borderRadius: 6,
+            maxBarThickness: 18,
+            order: 2,
           },
           {
+            type: 'bar',
             label: this.translate.instant('CASH_OUT'),
-            data: cashOut,
-            borderColor: palette.out,
-            backgroundColor: `${palette.out}33`,
-            tension: 0.3,
-            fill: true,
-            pointRadius: 3,
+            data: sorted.map((f) => f.cashOut),
+            backgroundColor: outColor,
+            borderRadius: 6,
+            maxBarThickness: 18,
+            order: 2,
           },
           {
+            type: 'line',
             label: this.translate.instant('NET_CASH_FLOW'),
-            data: netFlow,
-            borderColor: palette.net,
-            backgroundColor: 'transparent',
-            borderDash: [5, 4],
-            tension: 0.3,
-            fill: false,
-            pointRadius: 2,
+            data: sorted.map((f) => f.netCashFlow),
+            borderColor: netColor,
+            backgroundColor: netColor,
+            borderWidth: 2,
+            tension: 0.35,
+            pointRadius: sorted.length > 20 ? 0 : 3,
+            pointHoverRadius: 4,
+            order: 1,
           },
         ],
       },
@@ -458,34 +497,42 @@ export class CashFlow implements OnInit, OnDestroy {
             display: true,
             position: 'bottom',
             labels: {
-              boxWidth: 14,
-              color: legendColor,
-              font: { family: 'MyanmarUIFont, Arial, sans-serif', size: 11 },
+              usePointStyle: true,
+              pointStyle: 'circle',
+              boxWidth: 8,
+              boxHeight: 8,
+              padding: 14,
+              color: tickColor,
+              font: { family: font, size: 11 },
             },
           },
           tooltip: {
             callbacks: {
-              label: (ctx) => ` ${ctx.dataset.label}: ${component.formatService.formatAmountShort(ctx.parsed.y as number, component.userProfile?.currency, false)}`,
+              label: (ctx) => ` ${ctx.dataset.label}: ${component.formatService.formatAmountShort(ctx.parsed.y as number, currency, false)}`,
             },
           },
         },
         scales: {
           x: {
-            grid: { color: gridColor },
+            grid: { display: false },
+            border: { display: false },
             ticks: {
               color: tickColor,
-              font: { family: 'MyanmarUIFont, Arial, sans-serif', size: 10 },
+              font: { family: font, size: 10 },
               maxRotation: 0,
               autoSkip: true,
+              maxTicksLimit: 7,
             },
           },
           y: {
             beginAtZero: true,
             grid: { color: gridColor },
+            border: { display: false },
             ticks: {
               color: tickColor,
-              font: { family: 'MyanmarUIFont, Arial, sans-serif', size: 11 },
-              callback: (value) => component.formatService.formatAmountShort(value as number, component.userProfile?.currency, false),
+              font: { family: font, size: 10 },
+              maxTicksLimit: 5,
+              callback: (value) => component.formatService.formatAmountShort(value as number, currency, false),
             },
           },
         },

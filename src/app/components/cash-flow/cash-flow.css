@@ -1,5 +1,5 @@
 /* ============================================================
-   Cash Flow — Dark Theme (matches full app design)
+   Cash Flow — same card language as the dashboard overview (dov-*)
    ============================================================ */
 
 :host {
@@ -28,445 +28,381 @@
   gap: 1.25rem;
 }
 
-/* ── Filter Bar ── */
-.cfw-filter-bar {
+.cfw-loading {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.75rem;
-  width: 100%;
+  justify-content: center;
+  padding: 3rem 0;
 }
 
-/* align-items: stretch above stretches the date-filter select to the full
-   row width on mobile even in [fitContent] mode — width: auto on the
-   select itself doesn't override a flex container's cross-axis stretch,
-   only align-self does. Keep it out of the >=640px row layout, where the
-   container switches to align-items: flex-end and this isn't needed. */
-@media (max-width: 639px) {
-  .cfw-filter-bar > app-custom-select {
-    align-self: flex-start;
-  }
-}
+.cfw-neg { color: var(--loss-color) !important; }
 
-@media (min-width: 640px) {
-  .cfw-filter-bar {
-    flex-direction: row;
-    align-items: flex-end;
-    width: auto;
-  }
-
-  .cfw-filter-bar .cfw-date-row {
-    display: contents;
-  }
-}
-
-@media (max-width: 639px) {
-  .cfw-filter-bar-custom {
-    flex-direction: row;
-    align-items: stretch;
-    flex-wrap: nowrap;
-    gap: 0.25rem;
-  }
-
-  .cfw-filter-bar-custom app-custom-select {
-    flex: 0 0 auto;
-    width: fit-content;
-    max-width: 44%;
-    min-width: 0;
-  }
-
-  .cfw-filter-bar-custom .cfw-date-row {
-    flex: 1;
-    min-width: 0;
-    width: auto;
-  }
-
-  .cfw-filter-bar-custom .cfw-date-row app-date-range-input {
-    width: 100% !important;
-    flex: 1 1 auto !important;
-  }
-}
-
-.cfw-date-row {
-  display: flex;
-  flex-direction: row;
-  gap: 0.75rem;
-  align-items: flex-start;
-  width: 100%;
-}
-
-/* ── Summary Cards (matches Profit/Budget card design) ── */
-.cfw-summary-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.85rem;
-}
-
-@media (min-width: 576px) {
-  .cfw-summary-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 768px) {
-  .cfw-summary-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.cfw-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 1.1rem 1.2rem;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 0.75rem;
+/* ── 1. Net cash flow hero ──
+   Mirrors the dashboard balance card: blue gradient when cash grew, coral
+   when more went out than came in. White text works in both themes. */
+.cfw-hero {
   position: relative;
   overflow: hidden;
-  transition: transform 0.18s;
+  isolation: isolate;
+  padding: 1.25rem 1.25rem 1.1rem;
+  border-radius: 20px;
+  color: #fff;
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(135deg, #2b5aa8 0%, #3d72c4 45%, #4A84D5 75%, #6c9ce3 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 32px -18px rgba(74, 132, 213, 0.75);
 }
 
-.cfw-card:hover {
-  transform: translateY(-2px);
+.cfw-hero-neg {
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(135deg, #b8545a 0%, #d96a66 45%, #FD8876 75%, #ffa596 100%);
+  box-shadow: 0 16px 32px -18px rgba(253, 136, 118, 0.75);
 }
 
-.cfw-card::before {
+.cfw-hero::before,
+.cfw-hero::after {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
+  z-index: -1;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none;
 }
+.cfw-hero::before { width: 220px; height: 220px; top: -110px; right: -70px; }
+.cfw-hero::after  { width: 150px; height: 150px; top: -75px;  right: -35px; }
 
-.cfw-card-left {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.cfw-card-right {
+.cfw-hero-top {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cfw-hero-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.cfw-hero-icon {
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
-}
-
-.cfw-card-label {
-  font-size: clamp(0.9rem, 1.2vw, 1.1rem);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cfw-card-amount {
-  font-size: clamp(1.25rem, 2vw, 1.5rem);
-  font-weight: 500;
-  display: block;
-  line-height: 1.3;
-}
-
-.cfw-card-icon {
-  font-size: 1.75rem;
-  opacity: 0.85;
-  line-height: 1;
-}
-
-.cfw-card-spinner {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.8rem;
-}
-
-.cfw-card-spinner .exp-spinner-sm {
-  display: block;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  border-width: 2px;
-}
-
-.cfw-card-empty-hint {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  font-style: italic;
-  opacity: 0.7;
-}
-
-/* Card variants */
-.cfw-card-income {
-  border-color: var(--income-border);
-  background: linear-gradient(145deg, var(--surface), var(--income-dim));
-}
-
-.cfw-card-income::before {
-  background: linear-gradient(90deg, var(--income-color), transparent);
-}
-
-.cfw-card-expense {
-  border-color: var(--expense-border);
-  background: linear-gradient(145deg, var(--surface), var(--expense-dim));
-}
-
-.cfw-card-expense::before {
-  background: linear-gradient(90deg, var(--expense-color), transparent);
-}
-
-.cfw-card-profit {
-  border-color: var(--profit-border);
-  background: linear-gradient(145deg, var(--surface), var(--profit-dim));
-}
-
-.cfw-card-profit::before {
-  background: linear-gradient(90deg, var(--profit-color), transparent);
-}
-
-.cfw-card-loss {
-  border-color: var(--loss-border);
-  background: linear-gradient(145deg, var(--surface), var(--loss-dim));
-}
-
-.cfw-card-loss::before {
-  background: linear-gradient(90deg, var(--loss-color), transparent);
-}
-
-/* ── Amount / icon colors ── */
-.cfw-amount-income,
-.cfw-icon-income {
-  color: var(--income-color);
-}
-
-.cfw-amount-expense,
-.cfw-icon-expense {
-  color: var(--expense-color);
-}
-
-.cfw-amount-profit {
-  color: var(--profit-color);
-}
-
-.cfw-amount-loss {
-  color: var(--loss-color);
-}
-
-/* ── Chart Panel ── */
-.cfw-chart-panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 1.3rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.cfw-chart-title {
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-sub);
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.cfw-chart-container {
-  position: relative;
-  height: 320px;
-  width: 100%;
-}
-
-.cfw-no-chart-data {
-  position: absolute;
-  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #2f63b8;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.3);
 }
 
-.cfw-no-chart-inner {
+.cfw-hero-neg .cfw-hero-icon { color: #c9505a; }
+
+.cfw-hero-amount {
+  margin: 0.35rem 0 1rem;
+  font-size: clamp(1.75rem, 7.5vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  word-break: break-word;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.cfw-flows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 0.6rem;
+}
+
+.cfw-flow {
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 0.6rem;
-  text-align: center;
-  padding: 1rem;
+  min-width: 0;
+  padding: 0.65rem 0.7rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-.cfw-no-chart-icon {
-  color: var(--text-muted);
-  opacity: 0.5;
+.cfw-flow-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
 }
 
-.cfw-no-chart-msg {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  margin: 0;
-}
+.cfw-flow-in .cfw-flow-icon { color: #0f9f6e; }
+.cfw-flow-out .cfw-flow-icon { color: #e0524a; }
 
-/* ── Daily Cash Flow List ── */
-.cfw-list {
+.cfw-flow-text {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  flex: 1 1 0;
+  min-width: 0;
+  container-type: inline-size;
 }
 
-.cfw-day-card {
-  position: relative;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  padding: 0.95rem 0.95rem 0.75rem;
+.cfw-flow-label {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.cfw-flow-amount {
+  font-size: 1rem;
+  font-size: clamp(0.78rem, 17cqi, 1rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Spending ratio: how much of the cash that came in went back out. */
+.cfw-ratio {
+  margin-top: 0.95rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cfw-ratio-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.cfw-ratio-pct {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.cfw-ratio-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
   overflow: hidden;
 }
 
-.cfw-day-card-negative {
-  border-color: rgba(248, 113, 113, 0.3);
+.cfw-ratio-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+  transition: width 0.4s ease;
+}
+
+.cfw-ratio-bar > span.cfw-ratio-over { background: #ffe1db; }
+
+.cfw-ratio-hint {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* ── 2. Quick stats ── */
+.cfw-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.cfw-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.85rem 0.95rem;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.cfw-stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.cfw-stat-value {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--income-color);
+  overflow-wrap: anywhere;
+}
+
+.cfw-stat-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* ── Shared card (same as dashboard .dov-card) ── */
+.cfw-card {
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
 }
 
 .cfw-card-head {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 0.75rem;
+  gap: 0.5rem;
   margin-bottom: 0.85rem;
 }
 
-.cfw-date {
+.cfw-card-title {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  color: var(--text);
-  font-size: 0.88rem;
+  gap: 0.55rem;
+  font-size: 0.95rem;
   font-weight: 700;
 }
 
-.cfw-date > span:first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cfw-currency {
+.cfw-chip {
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
-  border: 1px solid rgba(11, 116, 255, 0.2);
-  border-radius: 6px;
-  background: rgba(11, 116, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(11, 116, 255, 0.1);
   color: var(--accent);
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1;
-  padding: 0.25rem 0.45rem;
 }
 
-.cfw-net-badge {
-  flex-shrink: 0;
-  border-radius: 4px;
-  background: var(--income-dim);
-  color: var(--income-color);
-  font-size: 0.72rem;
-  font-weight: 800;
-  line-height: 1;
-  padding: 0.42rem 0.5rem;
+/* ── 3. Chart ── */
+.cfw-chart-container {
+  position: relative;
+  height: 260px;
+  width: 100%;
 }
 
-.cfw-net-badge-negative {
-  background: rgba(248, 113, 113, 0.16);
-  color: var(--loss-color);
+@media (min-width: 768px) {
+  .cfw-chart-container { height: 300px; }
 }
 
-.cfw-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.cfw-metric {
-  min-width: 0;
+/* ── 4. Day by day ──
+   Two lines per day: date + net on top, only the non-zero cash in / out
+   below in muted text — no repeated numbers, no wall of red. */
+.cfw-day-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  border-right: 1px solid var(--border);
-  padding-right: 0.75rem;
 }
 
-.cfw-metric:last-child {
-  border-right: none;
-  padding-right: 0;
+.cfw-day {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
 }
 
-.cfw-label {
-  color: var(--text-muted);
-  font-size: 0.68rem;
+.cfw-day:first-child {
+  border-top: none;
+  padding-top: 0.1rem;
+}
+
+.cfw-day-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.cfw-day-date {
+  font-size: 0.9rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  color: var(--text);
+  line-height: 1.5;
 }
 
-.cfw-amount {
+.cfw-day-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.cfw-day-sep { opacity: 0.6; }
+
+.cfw-day-net {
+  flex-shrink: 0;
   font-size: 0.95rem;
   font-weight: 800;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+  line-height: 1.5;
+  color: var(--income-color);
+  text-align: right;
+  white-space: nowrap;
 }
 
-.cfw-ratio {
+.cfw-more {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Empty state ── */
+.cfw-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+  padding: 2rem 1.25rem;
+}
+
+.cfw-empty-icon {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: rgba(11, 116, 255, 0.1);
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+
+.cfw-empty-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
   color: var(--text);
 }
 
-.cfw-progress {
-  height: 3px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  overflow: hidden;
-  margin-top: 0.9rem;
-}
-
-.cfw-progress span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--income-color), rgba(52, 211, 153, 0.65));
-}
-
-.cfw-progress span.cfw-progress-negative {
-  background: linear-gradient(90deg, var(--loss-color), rgba(248, 113, 113, 0.65));
-}
-
-.cfw-empty {
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 0.85rem;
-  padding: 1.5rem;
+.cfw-empty-hint {
   margin: 0;
-}
-
-@media (max-width: 520px) {
-  .cfw-metrics {
-    grid-template-columns: 1fr;
-  }
-
-  .cfw-metric {
-    border-right: none;
-    border-top: 1px solid var(--border);
-    padding: 0.65rem 0 0;
-  }
-
-  .cfw-metric:first-child {
-    border-top: none;
-    padding-top: 0;
-  }
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  max-width: 320px;
 }

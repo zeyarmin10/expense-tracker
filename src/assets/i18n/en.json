@@ -1164,5 +1164,16 @@
   "GOOGLE_SIGN_IN_CONFIG_ERROR": "Google sign-in isn't available in this version of the app ({{code}}). Please sign in with email, or contact support.",
   "GOOGLE_SIGN_IN_INTERNAL_ERROR": "Google sign-in hit a temporary problem. Please wait a moment and try again.",
   "AUTH_ACCOUNT_EXISTS_DIFFERENT_METHOD": "This email is already registered with a different sign-in method. Sign in the way you used before.",
-  "AUTH_POPUP_BLOCKED": "The browser blocked the Google sign-in window. Allow pop-ups for this site and try again."
+  "AUTH_POPUP_BLOCKED": "The browser blocked the Google sign-in window. Allow pop-ups for this site and try again.",
+  "CF_SPENT_HINT": "{{pct}}% of the cash that came in went back out.",
+  "CF_OVERSPENT_HINT": "More cash went out than came in this period.",
+  "CF_NO_CASH_IN_HINT": "No cash came in this period yet.",
+  "CF_AVG_PER_DAY": "Avg. net per day",
+  "CF_ACTIVE_DAYS": "Over {{count}} active days",
+  "CF_BEST_DAY": "Best day",
+  "CF_WORST_DAY": "Toughest day",
+  "CF_DAILY_BREAKDOWN": "Day by day",
+  "CF_EMPTY_HINT": "Add income or expenses in this period to see how your cash moves.",
+  "CF_SHOW_MORE": "Show {{count}} more days",
+  "CF_SHOW_LESS": "Show less"
 }

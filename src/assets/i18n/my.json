@@ -1164,5 +1164,16 @@
   "GOOGLE_SIGN_IN_CONFIG_ERROR": "ဒီ app version မှာ Google နဲ့ အကောင့်ဝင်လို့ မရသေးပါ ({{code}})။ Email နဲ့ ဝင်ပါ၊ သို့မဟုတ် ကျွန်ုပ်တို့ကို ဆက်သွယ်ပါ။",
   "GOOGLE_SIGN_IN_INTERNAL_ERROR": "Google ဘက်မှာ ယာယီ ပြဿနာ ဖြစ်နေပါတယ်။ ခဏစောင့်ပြီး ပြန်ကြိုးစားပါ။",
   "AUTH_ACCOUNT_EXISTS_DIFFERENT_METHOD": "ဒီ email က တခြားနည်းလမ်းနဲ့ စာရင်းသွင်းထားပြီးသားပါ။ အရင်က ဝင်ခဲ့တဲ့ နည်းလမ်းအတိုင်း ဝင်ပါ။",
-  "AUTH_POPUP_BLOCKED": "Browser က Google sign-in window ကို ပိတ်ထားပါတယ်။ Pop-up ခွင့်ပြုပြီး ပြန်ကြိုးစားပါ။"
+  "AUTH_POPUP_BLOCKED": "Browser က Google sign-in window ကို ပိတ်ထားပါတယ်။ Pop-up ခွင့်ပြုပြီး ပြန်ကြိုးစားပါ။",
+  "CF_SPENT_HINT": "ဝင်လာတဲ့ငွေရဲ့ {{pct}}% ကို ပြန်သုံးထားပါတယ်။",
+  "CF_OVERSPENT_HINT": "ဒီကာလမှာ ဝင်ငွေထက် ထွက်ငွေ ပိုများနေပါတယ်။",
+  "CF_NO_CASH_IN_HINT": "ဒီကာလမှာ ငွေဝင် မရှိသေးပါ။",
+  "CF_AVG_PER_DAY": "တစ်ရက် ပျမ်းမျှ အသားတင်",
+  "CF_ACTIVE_DAYS": "စာရင်းရှိတဲ့ {{count}} ရက်အတွင်း",
+  "CF_BEST_DAY": "အကောင်းဆုံးနေ့",
+  "CF_WORST_DAY": "အသုံးအများဆုံးနေ့",
+  "CF_DAILY_BREAKDOWN": "နေ့အလိုက်",
+  "CF_EMPTY_HINT": "ငွေဘယ်လို ဝင်ထွက်နေလဲ မြင်ရဖို့ ဒီကာလအတွင်း ဝင်ငွေ သို့မဟုတ် အသုံးစရိတ် ထည့်ပါ။",
+  "CF_SHOW_MORE": "နောက်ထပ် {{count}} ရက် ကြည့်ရန်",
+  "CF_SHOW_LESS": "ချုံ့ရန်"
 }

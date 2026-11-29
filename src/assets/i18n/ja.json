@@ -1164,5 +1164,16 @@
   "GOOGLE_SIGN_IN_CONFIG_ERROR": "このバージョンのアプリではGoogleサインインを利用できません（{{code}}）。メールでサインインするか、サポートにお問い合わせください。",
   "GOOGLE_SIGN_IN_INTERNAL_ERROR": "Googleサインインで一時的な問題が発生しました。しばらく待ってからもう一度お試しください。",
   "AUTH_ACCOUNT_EXISTS_DIFFERENT_METHOD": "このメールアドレスは別のサインイン方法で登録されています。以前と同じ方法でサインインしてください。",
-  "AUTH_POPUP_BLOCKED": "ブラウザがGoogleサインインのウィンドウをブロックしました。ポップアップを許可して、もう一度お試しください。"
+  "AUTH_POPUP_BLOCKED": "ブラウザがGoogleサインインのウィンドウをブロックしました。ポップアップを許可して、もう一度お試しください。",
+  "CF_SPENT_HINT": "入ってきたお金の{{pct}}%が出ていきました。",
+  "CF_OVERSPENT_HINT": "この期間は入金より出金が多くなっています。",
+  "CF_NO_CASH_IN_HINT": "この期間の入金はまだありません。",
+  "CF_AVG_PER_DAY": "1日あたりの平均純額",
+  "CF_ACTIVE_DAYS": "記録のある{{count}}日間",
+  "CF_BEST_DAY": "最も良かった日",
+  "CF_WORST_DAY": "最も厳しかった日",
+  "CF_DAILY_BREAKDOWN": "日別",
+  "CF_EMPTY_HINT": "この期間に収入または支出を追加すると、お金の流れが表示されます。",
+  "CF_SHOW_MORE": "さらに{{count}}日分を表示",
+  "CF_SHOW_LESS": "閉じる"
 }
