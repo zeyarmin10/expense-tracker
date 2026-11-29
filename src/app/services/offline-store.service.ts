@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { Auth } from '@angular/fire/auth';
 import { Subject } from 'rxjs';
 
 /** Collections that Phase 1 can safely edit without a connection. */
@@ -21,6 +22,23 @@ export interface OfflineOperation {
   baseUpdatedAt?: string | null;
   /** Name of the space where the change was made, retained across switches. */
   spaceName?: string;
+  /** Account that made the change. The queue is device-wide, so after a
+   * logout/login another account must never replay (and be denied) it. */
+  ownerUid?: string;
+}
+
+/** Owner of an operation queued before ownerUid existed, when its path says. */
+function legacyOwnerUid(path: string): string | null {
+  const match = /^users\/([^/]+)/.exec(path);
+  return match ? match[1] : null;
+}
+
+/** Whether `uid` may replay/see this queued operation. */
+export function isOperationOwnedBy(operation: OfflineOperation, uid: string | null | undefined): boolean {
+  if (!uid) return false;
+  const owner = operation.ownerUid || legacyOwnerUid(operation.path);
+  // Unknown owner (pre-ownerUid, shared path): keep the old behaviour.
+  return !owner || owner === uid;
 }
 
 interface StoredCollection {
@@ -43,6 +61,7 @@ interface StoredBlob {
  */
 @Injectable({ providedIn: 'root' })
 export class OfflineStoreService {
+  private auth = inject(Auth, { optional: true });
   readonly queueChanged$ = new Subject<void>();
   /** The operation currently being sent, so local edits can queue behind it. */
   replayingOperationId: string | null = null;
@@ -173,6 +192,10 @@ export class OfflineStoreService {
   }
 
   async enqueue(operation: OfflineOperation): Promise<void> {
+    if (!operation.ownerUid) {
+      const ownerUid = this.auth?.currentUser?.uid || legacyOwnerUid(operation.path);
+      if (ownerUid) operation = { ...operation, ownerUid };
+    }
     const db = await this.database;
     if (!db) {
       this.memoryQueue.set(operation.id, operation);
@@ -191,6 +214,11 @@ export class OfflineStoreService {
     const transaction = db.transaction(this.queueStore, 'readonly');
     const operations = await this.request(transaction.objectStore(this.queueStore).getAll());
     return (operations as OfflineOperation[]).sort((a, b) => a.createdAt - b.createdAt);
+  }
+
+  /** Pending operations belonging to one account, oldest first. */
+  async pendingOperationsFor(uid: string | null | undefined): Promise<OfflineOperation[]> {
+    return (await this.pendingOperations()).filter(operation => isOperationOwnedBy(operation, uid));
   }
 
   async removeOperation(id: string): Promise<void> {

@@ -1,5 +1,6 @@
 import { Injectable, NgZone, inject } from '@angular/core';
 import { Database, get, ref, remove, set, update } from '@angular/fire/database';
+import { Auth, onAuthStateChanged } from '@angular/fire/auth';
 import { BehaviorSubject, filter } from 'rxjs';
 import { NetworkService } from './network.service';
 import { OfflineOperation, OfflineStoreService } from './offline-store.service';
@@ -16,6 +17,7 @@ const VOUCHER_UPLOAD_TIMEOUT_MS = 120000;
 @Injectable({ providedIn: 'root' })
 export class OfflineSyncService {
   private db = inject(Database);
+  private auth = inject(Auth);
   private network = inject(NetworkService);
   private store = inject(OfflineStoreService);
   private incomeService = inject(IncomeService);
@@ -36,13 +38,18 @@ export class OfflineSyncService {
       if (this.network.isOnline$.value) void this.sync();
     });
     this.network.isOnline$.pipe(filter(Boolean)).subscribe(() => void this.sync());
+    // Account switch: show only the new account's changes and replay them.
+    onAuthStateChanged(this.auth, () => {
+      void this.refreshPendingCount();
+      if (this.network.isOnline$.value) void this.sync();
+    });
     await this.refreshPendingCount();
     if (this.network.isOnline$.value) void this.sync();
   }
 
   async refreshPendingCount(): Promise<void> {
     const version = ++this.countRefreshVersion;
-    const operations = await this.store.pendingOperations();
+    const operations = await this.ownOperations();
     if (version !== this.countRefreshVersion) return;
     // IndexedDB and Capacitor callbacks may complete outside Angular's zone.
     // Emit inside it so the navbar badge updates without reopening the app.
@@ -55,13 +62,19 @@ export class OfflineSyncService {
   }
 
   async getConflicts(): Promise<OfflineOperation[]> {
-    return (await this.store.pendingOperations()).filter(operation =>
+    return (await this.ownOperations()).filter(operation =>
       operation.lastError?.startsWith('SYNC_CONFLICT:'),
     );
   }
 
   async getPendingOperations(): Promise<OfflineOperation[]> {
-    return this.store.pendingOperations();
+    return this.ownOperations();
+  }
+
+  /** The queue is device-wide; another account's unsynced changes stay put
+   * until that account signs in again (its writes would be denied here). */
+  private ownOperations(): Promise<OfflineOperation[]> {
+    return this.store.pendingOperationsFor(this.auth.currentUser?.uid);
   }
 
   /** Replays the local edit deliberately, without the stale revision check. */
@@ -90,7 +103,7 @@ export class OfflineSyncService {
       // Reload after each commit so an edit queued while a sale was being
       // uploaded is processed immediately after that sale.
       while (this.network.isOnline$.value) {
-        const operation = (await this.store.pendingOperations())[0];
+        const operation = (await this.ownOperations())[0];
         if (!operation) break;
         if (!this.network.isOnline$.value) break;
         this.store.replayingOperationId = operation.id;
