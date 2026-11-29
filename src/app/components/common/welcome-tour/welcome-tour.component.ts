@@ -3,8 +3,10 @@ import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { LucideAngularModule, ArrowRight, Check } from 'lucide-angular';
+import { Capacitor } from '@capacitor/core';
 import { AuthService } from '../../../services/auth';
 import { UserDataService } from '../../../services/user-data';
+import { NetworkService } from '../../../services/network.service';
 
 interface TourStep {
   targetId: string;
@@ -36,8 +38,11 @@ interface SpotlightRect {
 export class WelcomeTourComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private userDataService = inject(UserDataService);
+  private networkService = inject(NetworkService);
 
-  @Output() closed = new EventEmitter<void>();
+  // Emits `true` when the user finished/skipped the tour (it must not be
+  // shown again), `false` when it was only closed for layout reasons.
+  @Output() closed = new EventEmitter<boolean>();
 
   readonly iconArrowRight = ArrowRight;
   readonly iconCheck = Check;
@@ -86,7 +91,7 @@ export class WelcomeTourComponent implements OnInit, OnDestroy {
     // spotlight collapsed rects. Not marked as seen — the next mobile
     // visit shows the tour again.
     if (window.innerWidth >= 992) {
-      this.closed.emit();
+      this.closed.emit(false);
       return;
     }
     this.locate();
@@ -210,12 +215,28 @@ export class WelcomeTourComponent implements OnInit, OnDestroy {
   private async finish(): Promise<void> {
     if (this.isFinishing) return;
     this.isFinishing = true;
-    this.closed.emit();
+    this.closed.emit(true);
     try {
       const user = await firstValueFrom(this.authService.currentUser$);
-      if (user) {
-        await this.userDataService.updateUserProfile(user.uid, { hasSeenWelcomeTour: true });
+      if (!user) return;
+      const changes = { hasSeenWelcomeTour: true };
+
+      if (Capacitor.isNativePlatform()) {
+        // Offline (e.g. Firebase unreachable without a VPN), a plain RTDB
+        // update never reaches the server and never touches the device
+        // cache — the cached profile keeps `hasSeenWelcomeTour: false` and
+        // the tour reappears on every profile re-emission / app restart.
+        // Persist locally and queue the write for the next sync instead.
+        if (!this.networkService.isOnline$.value) {
+          await this.userDataService.updateOfflineProfile(user.uid, changes);
+          return;
+        }
+        // Online: still update the cache first so a later drop to offline
+        // doesn't fall back to the stale value before the listener re-caches.
+        await this.userDataService.updateCachedProfile(user.uid, changes).catch(() => {});
       }
+
+      await this.userDataService.updateUserProfile(user.uid, changes);
     } catch (error) {
       console.error('Failed to record welcome tour completion:', error);
     }

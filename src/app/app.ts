@@ -93,6 +93,10 @@ export class App implements OnInit, AfterViewInit {
   currentGroupImageUrl$: Observable<string | null>;
   // Shown once for brand-new accounts (see UserProfile.hasSeenWelcomeTour).
   showWelcomeTour = false;
+  // Set once the user finishes/skips the tour. Guards against re-showing it
+  // within this session while the profile still reports the stale
+  // `hasSeenWelcomeTour: false` (e.g. offline before the write syncs).
+  private welcomeTourDismissed = false;
   // One-shot per session guard for the personal-space self-heal below.
   private personalSpaceBackfillStarted = false;
   readonly iconLogOut = LogOut;
@@ -725,9 +729,7 @@ export class App implements OnInit, AfterViewInit {
     // marking hasSeenWelcomeTour here, so a desktop-first user still gets
     // the tour on their first mobile visit.
     combineLatest([this.authService.userProfile$, this.showNavbar$]).subscribe(([profile, showNavbar]) => {
-      if (showNavbar && profile?.hasSeenWelcomeTour === false && !this.showWelcomeTour && window.innerWidth < 992) {
-        this.showWelcomeTour = true;
-      }
+      this.maybeShowWelcomeTour(profile, showNavbar);
     });
 
     // Self-heal for sessions that never pass through the login flow again:
@@ -1516,6 +1518,25 @@ export class App implements OnInit, AfterViewInit {
       }
     }
     this.drawerSwipeDelta = 0;
+  }
+
+  private maybeShowWelcomeTour(profile: UserProfile | null, showNavbar: boolean): void {
+    if (
+      showNavbar &&
+      profile?.hasSeenWelcomeTour === false &&
+      !this.showWelcomeTour &&
+      !this.welcomeTourDismissed &&
+      window.innerWidth < 992
+    ) {
+      this.showWelcomeTour = true;
+    }
+  }
+
+  onWelcomeTourClosed(completed: boolean): void {
+    this.showWelcomeTour = false;
+    if (completed) {
+      this.welcomeTourDismissed = true;
+    }
   }
 
   toggleMobileMenu(): void {
