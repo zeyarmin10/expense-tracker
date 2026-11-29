@@ -327,12 +327,12 @@
   "WRONG_PASSWORD": "Wrong password.",
   "POPUP_CLOSED_BY_USER": "The Google sign-in popup was closed by the user.",
   "CANCELLED_POPUP_REQUEST": "A Google sign-in popup is already open.",
-  "NETWORK_REQUEST_FAILED": "Unable to log out due to a network connection issue.",
+  "NETWORK_REQUEST_FAILED": "Couldn't connect due to a network problem. Check your internet connection and try again.",
   "SIGN_IN_TIMEOUT": "Sign-in timed out. Check your internet connection — if Google services are restricted in your region, try using a VPN.",
   "TOO_MANY_REQUESTS": "Too many attempts. Please wait a moment and try again.",
   "VPN_NOTICE": "Using a network in Myanmar? If sign-in fails, try a VPN.",
   "INVALID_CREDENTIAL": "Invalid email or password.",
-  "GENERIC": "An account login issue occurred.",
+  "GENERIC": "Sign-in failed ({{code}}). Please try again.",
   "TOTAL_INCOME": "Total incomes",
   "NAV_EXPENSE_OVERVIEW": "Overview",
   "EXPENSE_OVERVIEW_TITLE": "Expense Overview",
@@ -1157,5 +1157,12 @@
   "DASH_TOP_SPENDING": "Where your money went",
   "DASH_RECENT": "Recent expenses",
   "DASH_SEE_ALL": "See all",
-  "DASH_NO_BUDGET_SHORT": "See what you can still spend"
+  "DASH_NO_BUDGET_SHORT": "See what you can still spend",
+  "AUTH_NO_INTERNET": "No internet connection, so you can't sign in right now. Turn on Wi-Fi or mobile data and try again.",
+  "AUTH_SERVER_UNREACHABLE": "Couldn't reach the sign-in server. Your internet is on, but Google services may be blocked in your area — turn on a VPN and try again.",
+  "GOOGLE_SIGN_IN_FAILED": "Google sign-in didn't complete. Make sure Google Play services is up to date, then try again.",
+  "GOOGLE_SIGN_IN_CONFIG_ERROR": "Google sign-in isn't available in this version of the app ({{code}}). Please sign in with email, or contact support.",
+  "GOOGLE_SIGN_IN_INTERNAL_ERROR": "Google sign-in hit a temporary problem. Please wait a moment and try again.",
+  "AUTH_ACCOUNT_EXISTS_DIFFERENT_METHOD": "This email is already registered with a different sign-in method. Sign in the way you used before.",
+  "AUTH_POPUP_BLOCKED": "The browser blocked the Google sign-in window. Allow pop-ups for this site and try again."
 }

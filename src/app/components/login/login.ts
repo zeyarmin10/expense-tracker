@@ -15,7 +15,7 @@ import {
   FormsModule,
 } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
-import { AuthService } from '../../services/auth';
+import { AuthError, AuthService } from '../../services/auth';
 import { UserDataService, UserProfile } from '../../services/user-data';
 import { DataManagerService } from '../../services/data-manager'; // Import DataManagerService
 import { CategoryService } from '../../services/category';
@@ -263,8 +263,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       // The currentUser$ subscription in ngOnInit will handle post-login actions
     } catch (error: any) {
       console.error('Google sign-in error:', error);
-      const translatedErrorMessage = this.authService.getFirebaseErrorMessage(error);
-      this.showErrorModal(translatedErrorMessage);
+      this.showAuthError(error);
     } finally {
       this.isSigningIn = false;
     }
@@ -556,7 +555,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       await this.authService.sendPasswordReset(email);
       this.resetEmailSent = true;
     } catch (error: any) {
-      this.showErrorModal(error.message);
+      this.showAuthError(error);
     } finally {
       this.isSendingResetEmail = false;
     }
@@ -613,9 +612,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       // The currentUser$ subscription in ngOnInit will handle post-login actions
     } catch (error: any) {
       console.error('Authentication error:', error);
-      const translatedErrorMessage =
-        this.authService.getFirebaseErrorMessage(error);
-      this.showErrorModal(translatedErrorMessage);
+      this.showAuthError(error);
     }
   }
 
@@ -661,6 +658,13 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   get currentLanguageFlag(): string {
     return this.appLanguages.find((language) => language.code === this.currentLang)?.flag || '🌐';
+  }
+
+  /** Shows a sign-in failure — nothing at all when the user just closed the
+   * Google account picker themselves. */
+  private showAuthError(error: any): void {
+    if (error instanceof AuthError && error.silent) return;
+    this.showErrorModal(this.authService.getFirebaseErrorMessage(error));
   }
 
   private showErrorModal(message: string): void {

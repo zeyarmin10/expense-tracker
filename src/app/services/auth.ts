@@ -33,6 +33,41 @@ import { NetworkService } from './network.service';
 import Swal from 'sweetalert2';
 import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 
+/** A sign-in failure whose `message` is already translated for the user.
+ * `silent` marks failures the user caused on purpose (closing the Google
+ * account picker), which should not show an error at all. */
+export class AuthError extends Error {
+  constructor(message: string, readonly code: string, readonly silent = false) {
+    super(message);
+    this.name = 'AuthError';
+  }
+}
+
+// Google Play Services sign-in status codes, as rejected by the native
+// GoogleAuth plugin (PluginCall.reject(message, "" + statusCode)).
+const GOOGLE_STATUS_CODE_MAP: Record<string, string> = {
+  '7': 'auth/network-request-failed', // NETWORK_ERROR
+  '8': 'google/internal-error', // INTERNAL_ERROR
+  '10': 'google/developer-error', // DEVELOPER_ERROR (SHA-1 / client id mismatch)
+  '15': 'auth/timeout', // TIMEOUT
+  '16': 'auth/cancelled-by-user', // CANCELED
+  '12500': 'google/sign-in-failed', // SIGN_IN_FAILED
+  '12501': 'auth/cancelled-by-user', // SIGN_IN_CANCELLED
+  '12502': 'auth/cancelled-popup-request', // SIGN_IN_CURRENTLY_IN_PROGRESS
+};
+
+const SILENT_AUTH_CODES = new Set([
+  'auth/cancelled-by-user',
+  'auth/popup-closed-by-user',
+  'auth/cancelled-popup-request',
+  'auth/user-cancelled',
+]);
+
+const NETWORK_AUTH_CODES = new Set([
+  'auth/network-request-failed',
+  'auth/timeout',
+]);
+
 @Injectable({
   providedIn: 'root',
 })
@@ -147,6 +182,7 @@ export class AuthService {
 
   async register(email: string, password: string, name?: string): Promise<User> {
     try {
+      await this.assertHasConnection();
       const userCredential = await createUserWithEmailAndPassword(
         this.auth,
         email,
@@ -159,18 +195,15 @@ export class AuthService {
       await this.handleInvite(userCredential.user);
       return userCredential.user;
     } catch (error: any) {
-      const errorMessage = this.getFirebaseErrorMessage(error);
-      Swal.fire({
-        icon: 'error',
-        title: this.translateService.instant('AUTH_ERROR_TITLE'),
-        text: errorMessage,
-      });
-      throw new Error(errorMessage);
+      // The caller (login page) shows the modal — showing one here too
+      // stacked two error dialogs for a single failure.
+      throw await this.toAuthError(error);
     }
   }
 
   async login(email: string, password: string): Promise<User> {
     try {
+      await this.assertHasConnection();
       const userCredential = await signInWithEmailAndPassword(
         this.auth,
         email,
@@ -180,15 +213,16 @@ export class AuthService {
       this.setLoginTime();
       return userCredential.user;
     } catch (error: any) {
-      throw new Error(this.getFirebaseErrorMessage(error));
+      throw await this.toAuthError(error);
     }
   }
 
   async sendPasswordReset(email: string): Promise<void> {
     try {
+      await this.assertHasConnection();
       await sendPasswordResetEmail(this.auth, email);
     } catch (error: any) {
-      throw new Error(this.getFirebaseErrorMessage(error));
+      throw await this.toAuthError(error);
     }
   }
 
@@ -204,7 +238,7 @@ export class AuthService {
       await reauthenticateWithCredential(currentUser, credential);
       await updatePassword(currentUser, newPassword);
     } catch (error: any) {
-      throw new Error(this.getFirebaseErrorMessage(error));
+      throw await this.toAuthError(error);
     }
   }
 
@@ -234,6 +268,9 @@ export class AuthService {
 
   async signInWithGoogle(): Promise<User> {
     try {
+      // Fail fast offline — otherwise the native account picker opens and
+      // only errors after the user has already picked an account.
+      await this.assertHasConnection();
       if (Capacitor.isNativePlatform()) {
         // ── Android Native Google Sign-In ──
         await this.ensureGoogleAuthInitialized();
@@ -291,8 +328,47 @@ export class AuthService {
       }
     } catch (error: any) {
       console.error('Google sign-in error:', error);
-      throw new Error(this.getFirebaseErrorMessage(error));
+      throw await this.toAuthError(error);
     }
+  }
+
+  /** Throws a clear "no internet" error before contacting Google/Firebase
+   * when the device has no network at all. */
+  private async assertHasConnection(): Promise<void> {
+    if (!(await this.networkService.hasPhysicalConnection())) {
+      throw new AuthError(this.translateService.instant('AUTH_NO_INTERNET'), 'auth/no-internet');
+    }
+  }
+
+  /** Maps any sign-in failure (Firebase JS SDK, native Google plugin, our
+   * own timeout) to one AuthError with a single, specific translated message. */
+  private async toAuthError(error: any): Promise<AuthError> {
+    if (error instanceof AuthError) return error;
+
+    const code = this.normalizeAuthErrorCode(error);
+    if (SILENT_AUTH_CODES.has(code)) {
+      return new AuthError('', code, true);
+    }
+    if (NETWORK_AUTH_CODES.has(code)) {
+      // Same failure, two different fixes: turn on data vs. use a VPN.
+      const hasConnection = await this.networkService.hasPhysicalConnection();
+      return new AuthError(
+        this.translateService.instant(hasConnection ? 'AUTH_SERVER_UNREACHABLE' : 'AUTH_NO_INTERNET'),
+        code,
+      );
+    }
+    return new AuthError(this.getFirebaseErrorMessage({ code, message: error?.message }), code);
+  }
+
+  private normalizeAuthErrorCode(error: any): string {
+    const raw = error?.code != null ? String(error.code) : '';
+    if (raw.startsWith('auth/')) return raw;
+    if (GOOGLE_STATUS_CODE_MAP[raw]) return GOOGLE_STATUS_CODE_MAP[raw];
+
+    const message = String(error?.message || '').toLowerCase();
+    if (message.includes('canceled') || message.includes('cancelled')) return 'auth/cancelled-by-user';
+    if (message.includes('network')) return 'auth/network-request-failed';
+    return raw ? `google/${raw}` : 'unknown';
   }
 
   private withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -530,6 +606,8 @@ export class AuthService {
   }
 
   public getFirebaseErrorMessage(error: any): string {
+    // Already translated by toAuthError — don't wrap it a second time.
+    if (error instanceof AuthError) return error.message;
     if (error && typeof error.code === 'string') {
       switch (error.code) {
         case AuthErrorCodes.EMAIL_EXISTS:
@@ -553,7 +631,20 @@ export class AuthService {
         case 'auth/network-request-failed':
           return this.translateService.instant('NETWORK_REQUEST_FAILED');
         case 'auth/invalid-credential':
+        case 'auth/invalid-login-credentials':
           return this.translateService.instant('INVALID_CREDENTIAL');
+        case 'auth/no-internet':
+          return this.translateService.instant('AUTH_NO_INTERNET');
+        case 'auth/account-exists-with-different-credential':
+          return this.translateService.instant('AUTH_ACCOUNT_EXISTS_DIFFERENT_METHOD');
+        case 'auth/popup-blocked':
+          return this.translateService.instant('AUTH_POPUP_BLOCKED');
+        case 'google/sign-in-failed':
+          return this.translateService.instant('GOOGLE_SIGN_IN_FAILED');
+        case 'google/developer-error':
+          return this.translateService.instant('GOOGLE_SIGN_IN_CONFIG_ERROR', { code: error.code });
+        case 'google/internal-error':
+          return this.translateService.instant('GOOGLE_SIGN_IN_INTERNAL_ERROR');
         case 'auth/timeout':
           return this.translateService.instant('SIGN_IN_TIMEOUT');
         case 'auth/too-many-requests':

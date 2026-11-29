@@ -153,6 +153,12 @@ export class NetworkService {
     return reachable;
   }
 
+  /** Whether the device has any network (Wi-Fi / mobile data) at all —
+   * distinguishes "no internet" from "internet, but our backend is blocked". */
+  hasPhysicalConnection(): Promise<boolean> {
+    return this.getPhysicalConnectionStatus();
+  }
+
   private async getPhysicalConnectionStatus(): Promise<boolean> {
     if (!Capacitor.isNativePlatform()) {
       return typeof navigator === 'undefined' ? true : navigator.onLine;

@@ -327,12 +327,12 @@
   "WRONG_PASSWORD": "パスワードが間違っています。",
   "POPUP_CLOSED_BY_USER": "Googleログインのポップアップが閉じられました。",
   "CANCELLED_POPUP_REQUEST": "Googleログインのポップアップが既に開いています。",
-  "NETWORK_REQUEST_FAILED": "ネットワーク接続の問題によりログアウトできませんでした。",
+  "NETWORK_REQUEST_FAILED": "ネットワークの問題により接続できませんでした。インターネット接続を確認して、もう一度お試しください。",
   "SIGN_IN_TIMEOUT": "サインインがタイムアウトしました。インターネット接続を確認してください — お住まいの地域でGoogleサービスが制限されている場合は、VPNの使用をお試しください。",
   "TOO_MANY_REQUESTS": "試行回数が多すぎます。しばらく待ってから再度お試しください。",
   "VPN_NOTICE": "ミャンマー国内のネットワークをご利用ですか?一部のISPはGoogleサービスを制限しています — サインインに失敗する場合はVPNをお試しください。",
   "INVALID_CREDENTIAL": "メールアドレスまたはパスワードが正しくありません。",
-  "GENERIC": "アカウントのログインに問題が発生しました。",
+  "GENERIC": "サインインできませんでした（{{code}}）。もう一度お試しください。",
   "TOTAL_INCOME": "収入合計",
   "NAV_EXPENSE_OVERVIEW": "概要",
   "EXPENSE_OVERVIEW_TITLE": "支出の概要",
@@ -1157,5 +1157,12 @@
   "DASH_TOP_SPENDING": "お金の使い道",
   "DASH_RECENT": "最近の支出",
   "DASH_SEE_ALL": "すべて表示",
-  "DASH_NO_BUDGET_SHORT": "あといくら使えるか確認"
+  "DASH_NO_BUDGET_SHORT": "あといくら使えるか確認",
+  "AUTH_NO_INTERNET": "インターネットに接続されていないため、サインインできません。Wi-Fiまたはモバイルデータをオンにして、もう一度お試しください。",
+  "AUTH_SERVER_UNREACHABLE": "サインインサーバーに接続できませんでした。インターネットには接続されていますが、お住まいの地域でGoogleサービスが制限されている可能性があります。VPNをオンにしてもう一度お試しください。",
+  "GOOGLE_SIGN_IN_FAILED": "Googleでのサインインが完了しませんでした。Google Play開発者サービスを最新にしてから、もう一度お試しください。",
+  "GOOGLE_SIGN_IN_CONFIG_ERROR": "このバージョンのアプリではGoogleサインインを利用できません（{{code}}）。メールでサインインするか、サポートにお問い合わせください。",
+  "GOOGLE_SIGN_IN_INTERNAL_ERROR": "Googleサインインで一時的な問題が発生しました。しばらく待ってからもう一度お試しください。",
+  "AUTH_ACCOUNT_EXISTS_DIFFERENT_METHOD": "このメールアドレスは別のサインイン方法で登録されています。以前と同じ方法でサインインしてください。",
+  "AUTH_POPUP_BLOCKED": "ブラウザがGoogleサインインのウィンドウをブロックしました。ポップアップを許可して、もう一度お試しください。"
 }
