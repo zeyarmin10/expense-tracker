@@ -3,10 +3,7 @@
 
     <!-- ── ADD (FAB + Bottom-sheet Modal) ── -->
     <button *ngIf="canManageProfitActions" type="button" class="pnl-add-fab" (click)="openAddModal()" [title]="'ADD_INCOME' | translate">
-      <lucide-icon [img]="iconBanknote" [size]="26"></lucide-icon>
-      <span class="pnl-add-fab-badge">
-        <lucide-icon [img]="iconPlus" [size]="12"></lucide-icon>
-      </span>
+      <lucide-icon [img]="iconPlus" [size]="26"></lucide-icon>
     </button>
 
     <div class="pnl-add-modal-backdrop" [class.open]="isAddModalOpen"></div>

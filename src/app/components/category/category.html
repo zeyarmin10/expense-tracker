@@ -17,10 +17,7 @@
 
     <!-- ── ADD (FAB + Bottom-sheet Modal) ── -->
     <button type="button" class="cat-add-fab" (click)="openAddModal()" [title]="'ADD_CATEGORY' | translate">
-      <lucide-icon [img]="iconTags" [size]="24"></lucide-icon>
-      <span class="cat-add-fab-badge">
-        <lucide-icon [img]="iconPlus" [size]="12"></lucide-icon>
-      </span>
+      <lucide-icon [img]="iconPlus" [size]="26"></lucide-icon>
     </button>
 
     <div class="cat-add-modal-backdrop" [class.open]="isAddModalOpen"></div>

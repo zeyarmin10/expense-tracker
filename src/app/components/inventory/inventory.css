@@ -44,7 +44,7 @@
   align-items: center;
   max-width: 100%;
   background: var(--surface-2);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 3px;
   margin-bottom: 1.1rem;
 }
@@ -63,7 +63,7 @@
   align-items: stretch;
   min-width: 0;
   gap: 2px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   overflow: hidden;
 }
 
@@ -73,7 +73,7 @@
   min-height: 38px;
   padding: 0.4rem 0.5rem;
   border: none;
-  border-radius: 7px;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--text-muted);
   font-size: 0.85rem;
@@ -141,7 +141,7 @@ body.inv-settings-modal-open {
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--r-xl);
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.45);
   z-index: 1020;
   translate: -50% 0;
@@ -246,7 +246,7 @@ body.inv-settings-modal-open {
   .inv-add-overlay .inv-add-btn {
     min-height: 56px;
     padding-inline: 1.25rem;
-    border-radius: 14px;
+    border-radius: var(--r-lg);
     font-size: 0.9rem;
   }
 }
@@ -260,7 +260,7 @@ body.inv-settings-modal-open {
   width: 40px;
   height: 40px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--surface);
   color: var(--text-muted);
   cursor: pointer;
@@ -306,7 +306,7 @@ body.inv-settings-modal-open {
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--r-xl);
   background: var(--surface);
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.45);
   translate: -50% 0;
@@ -368,7 +368,7 @@ body.inv-settings-modal-open {
 .inv-settings-section {
   padding: 0.9rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface-2);
 }
 
@@ -413,7 +413,7 @@ body.inv-settings-modal-open {
     min-height: 50px;
     min-width: 92px;
     padding-inline: 1.1rem;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     font-size: 0.88rem;
   }
 }
@@ -429,7 +429,7 @@ body.inv-settings-modal-open {
   background: var(--accent, #0b74ff);
   color: #fff;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
@@ -462,51 +462,20 @@ body.inv-settings-modal-open {
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  border: 2.5px solid rgba(255, 255, 255, 0.5);
-  background: linear-gradient(150deg, #4da3ff, var(--accent, #0b74ff));
+  border: none;
+  background: var(--accent);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 22px rgba(11, 116, 255, 0.45);
+  box-shadow: 0 6px 16px -6px rgba(2, 8, 23, 0.55);
   z-index: 900;
   cursor: pointer;
   transition: transform 0.15s, box-shadow 0.15s;
 }
 
-/* Expanding ring animation, matching the Purchase FAB while retaining the
-   Inventory action's blue accent. Transform/opacity avoids Android WebView
-   artifacts caused by animating box-shadow directly. */
-.inv-add-fab::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid rgba(11, 116, 255, 0.65);
-  animation: inv-fab-pulse 4.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  pointer-events: none;
-}
-
 .inv-add-fab:active {
   transform: scale(0.94);
-}
-
-.inv-add-fab:active::after {
-  animation-play-state: paused;
-}
-
-@keyframes inv-fab-pulse {
-  0%, 10% {
-    transform: translateZ(0) scale(0.92);
-    opacity: 0;
-  }
-  18% { opacity: 0.62; }
-  72%, 100% {
-    transform: translateZ(0) scale(1.45);
-    opacity: 0;
-  }
 }
 
 @media (min-width: 992px) {
@@ -553,7 +522,7 @@ body.inv-settings-modal-open {
   padding: 0 0.9rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   color: var(--text);
   /* font-size: 0.88rem; */
   outline: none;
@@ -580,7 +549,7 @@ body.inv-settings-modal-open {
   background: var(--accent, #0b74ff);
   color: #fff;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
@@ -601,7 +570,7 @@ body.inv-settings-modal-open {
   padding: 1.75rem;
   background: var(--surface);
   border: 1px dashed var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
 }
 
 /* Shared initial/refresh state for Products and Stock & Profit.  Keeping it
@@ -641,7 +610,7 @@ body.inv-settings-modal-open {
 .inv-shop-expense-list {
   padding: 0.9rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface);
 }
 
@@ -690,11 +659,8 @@ body.inv-settings-modal-open {
 .inv-shop-expense-amount-card {
   padding: 0.85rem;
   border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border));
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--accent) 18%, transparent), transparent 48%),
-    var(--surface-2);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 10%, transparent);
+  border-radius: var(--r-xl);
+  background: var(--surface-2);
 }
 
 .inv-shop-expense-amount-heading {
@@ -719,7 +685,7 @@ body.inv-settings-modal-open {
   min-width: 0;
   height: 74px;
   border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface);
 }
 
@@ -731,7 +697,7 @@ body.inv-settings-modal-open {
   padding: 0.5rem 0.9rem;
   border: 0;
   background: transparent;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   color: var(--text);
   font-size: clamp(1.8rem, 8vw, 2.45rem);
   font-weight: 800;
@@ -747,7 +713,7 @@ body.inv-settings-modal-open {
   height: 52px !important;
   border-color: color-mix(in srgb, var(--accent) 20%, var(--border));
   border-right: 0;
-  border-radius: 10px 0 0 10px;
+  border-radius: 12px 0 0 12px;
   background: color-mix(in srgb, var(--surface) 58%, var(--surface-2));
 }
 .inv-shop-expense-category ::ng-deep .csl-trigger.csl-trigger-open { border-color: var(--accent); }
@@ -761,7 +727,7 @@ body.inv-settings-modal-open {
   height: 52px;
   min-height: 52px;
   border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 12px 12px 0;
   background: var(--info);
   color: #fff;
   cursor: pointer;
@@ -794,7 +760,7 @@ body.inv-settings-modal-open {
   flex: 1;
   padding: 0.45rem 0.7rem;
   border: 1px dashed var(--accent);
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   color: var(--accent);
   font-size: 0.8rem;
   font-weight: 650;
@@ -804,7 +770,7 @@ body.inv-settings-modal-open {
 .inv-shop-receipt-upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 
 .inv-shop-receipt-preview { position: relative; width: 48px; height: 48px; }
-.inv-shop-receipt-preview img { width: 100%; height: 100%; border-radius: 8px; object-fit: cover; }
+.inv-shop-receipt-preview img { width: 100%; height: 100%; border-radius: var(--r-sm); object-fit: cover; }
 .inv-shop-receipt-preview button { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: var(--danger); color: #fff; }
 
 .inv-shop-expense-save {
@@ -813,7 +779,7 @@ body.inv-settings-modal-open {
   margin-top: 1rem;
   padding: 0.7rem 1.2rem;
   border: 1px solid var(--accent);
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--accent);
   color: #fff;
   font-size: 0.9rem;
@@ -839,7 +805,7 @@ body.inv-settings-modal-open {
   min-height: 38px;
   padding: 0.4rem 0.72rem;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--surface-2);
   color: var(--text-sub);
   font: inherit;
@@ -872,15 +838,9 @@ body.inv-settings-modal-open {
    the back button instead of space-between pushing it to the far edge. */
 .inv-shop-expense-date-back + .inv-add-overlay-title { flex: 1; }
 
-.inv-shop-expense-fab {
-  display: none;
-  background: linear-gradient(150deg, #ffcc4d, var(--expense-color, #f4b11a));
-  color: #0a1120;
-  box-shadow: 0 8px 22px rgba(244, 177, 26, 0.45);
-}
-.inv-shop-expense-fab::after { border-color: rgba(244, 177, 26, 0.65); }
+.inv-shop-expense-fab { display: none; }
 
-.inv-shop-expense-list { padding: 0; border-radius: 16px; overflow: hidden; }
+.inv-shop-expense-list { padding: 0; border-radius: var(--r-lg); overflow: hidden; }
 .inv-shop-expense-date-group { border-bottom: 1px solid var(--border); }
 .inv-shop-expense-date-group:last-child { border-bottom: 0; }
 .inv-shop-expense-date-header {
@@ -898,7 +858,7 @@ body.inv-settings-modal-open {
 .inv-shop-expense-date-total {
   padding: 0.18rem 0.5rem;
   border: 1px solid var(--expense-border);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--expense-dim);
   color: var(--expense-color);
   font-size: 0.7rem;
@@ -926,7 +886,7 @@ body.inv-settings-modal-open {
   gap: 0.45rem;
   padding: 0.4rem 0.85rem;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: transparent;
   font: inherit;
   font-size: 0.75rem;
@@ -982,7 +942,7 @@ body.inv-settings-modal-open {
   min-height: 24px;
   padding: 0.05rem 0.55rem;
   border: 1px solid color-mix(in srgb, var(--accent, #0b74ff) 28%, transparent);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--accent-dim);
   color: var(--accent, #0b74ff) !important;
   font-weight: 700;
@@ -994,7 +954,7 @@ body.inv-settings-modal-open {
   margin-bottom: 0.65rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--accent, #0b74ff) 24%, var(--border));
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: color-mix(in srgb, var(--accent-dim) 52%, var(--surface));
 }
 
@@ -1034,7 +994,7 @@ body.inv-settings-modal-open {
   min-width: 0;
   height: 44px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -1077,11 +1037,11 @@ body.inv-settings-modal-open {
 .inv-filter-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
 .inv-filter-sheet { position: fixed; z-index: 1101; left: 50%; bottom: 0; width: min(100%, 480px); max-height: min(72dvh, 560px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-bottom: 0; border-radius: 20px 20px 0 0; translate: -50% 100%; pointer-events:none; box-shadow: 0 -10px 32px rgba(0,0,0,.3); transition: translate .3s cubic-bezier(.34, 1.2, .64, 1); }
 .inv-filter-sheet.open { translate: -50% 0; pointer-events:auto; }
-.inv-filter-sheet-handle { width: 36px; height: 4px; margin: .65rem auto .35rem; border-radius: 99px; background: var(--border); }
+.inv-filter-sheet-handle { width: 36px; height: 4px; margin: .65rem auto .35rem; border-radius: var(--r-pill); background: var(--border); }
 .inv-filter-sheet-header { display:flex; align-items:center; justify-content:space-between; padding: .45rem 1rem .7rem; font-weight:700; color:var(--text); }
 .inv-filter-sheet-header button { display:grid; place-items:center; width:34px; height:34px; border:0; border-radius:50%; background:var(--surface-2); color:var(--text-muted); }
 .inv-filter-sheet-list { overflow-y:auto; overscroll-behavior: contain; padding: 0 .75rem calc(env(safe-area-inset-bottom, 0px) + 3.25rem); }
-.inv-filter-sheet-list button { display:block; width:100%; min-height:46px; padding:0 .85rem; border:0; border-radius:9px; background:transparent; color:var(--text); font:inherit; text-align:left; }
+.inv-filter-sheet-list button { display:block; width:100%; min-height:46px; padding:0 .85rem; border:0; border-radius: var(--r-sm); background:transparent; color:var(--text); font:inherit; text-align:left; }
 .inv-filter-sheet-list button.active { background:var(--accent-dim); color:var(--accent); font-weight:700; }
 
 /* A bottom sheet is ideal on touch screens; a desktop pointer can use a
@@ -1095,7 +1055,7 @@ body.inv-settings-modal-open {
     width: max(220px, var(--inv-filter-width));
     max-height: min(420px, calc(100dvh - var(--inv-filter-top) - 1rem));
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     opacity: 0;
     translate: 0 -0.45rem;
     transition: opacity .16s ease, translate .2s ease;
@@ -1183,7 +1143,7 @@ body.inv-settings-modal-open {
   height: 44px;
   margin: 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--surface);
   color: var(--text-muted);
   cursor: pointer;
@@ -1224,7 +1184,7 @@ body.inv-settings-modal-open {
   padding: 0.7rem 0.9rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   cursor: pointer;
   transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
@@ -1281,7 +1241,7 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
 .inv-product-avatar {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: hsl(220 80% 55% / 0.15);
   color: hsl(220 80% 68%);
   display: flex;
@@ -1314,7 +1274,7 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
   font-weight: 600;
   color: var(--text-muted);
   background: var(--surface-alt, rgba(128, 128, 128, 0.15));
-  border-radius: 4px;
+  border-radius: var(--r-xs);
   padding: 0.05rem 0.4rem;
 }
 
@@ -1380,7 +1340,7 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
@@ -1407,7 +1367,7 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
   min-width: 160px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 0.4rem;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.16);
   opacity: 0;
@@ -1439,7 +1399,7 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
   gap: 0.65rem;
   width: 100%;
   padding: 0.62rem 0.8rem;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: none;
   background: none;
   color: var(--text);
@@ -1475,7 +1435,7 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
   flex-shrink: 0;
   width: 44px;
   height: 44px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--accent, #0b74ff);
@@ -1499,7 +1459,7 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
   justify-content: center;
   min-height: 40px;
   padding: 0.45rem 0.9rem;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text-sub, var(--text-muted));
@@ -1555,7 +1515,7 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.6rem 0.75rem;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   margin-bottom: 0.9rem;
 }
 
@@ -1585,7 +1545,7 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
 .inv-table-scroll {
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
 }
 
 .inv-stock-mobile.inv-stock-cards {
@@ -1606,7 +1566,7 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
 
 .inv-stock-card {
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface);
   overflow: hidden;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
@@ -1852,7 +1812,7 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
   padding: 0 0.9rem;
   background: var(--accent, #0b74ff);
   border: 1px solid var(--accent, #0b74ff);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   color: #fff;
   font-size: 0.8rem;
   font-weight: 700;
@@ -1889,7 +1849,7 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
 .inv-shopinfo-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 0.9rem 1rem 1rem;
   margin-bottom: 1.2rem;
 }
@@ -1975,6 +1935,6 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
   color: var(--text);
   background: var(--info-dim);
   border-left: 3px solid var(--info);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   text-align: left;
 }

@@ -56,3 +56,6 @@ firebase-debug.log
 database-debug.log
 firestore-debug.log
 ui-debug.log
+
+# Personal Claude Code instructions
+CLAUDE.local.md

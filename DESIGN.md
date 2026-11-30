@@ -1,0 +1,183 @@
+# Kyat Wise — Design Guide
+
+Read this before you add or change UI. The app is **flat and quiet on purpose**. Its personality comes from
+the Myanmar localisation (Myanmar digits, "ကျပ်", plain Burmese wording), not from visual effects.
+If a change would make a screen look like a generic AI or Dribbble fintech template, it is wrong for this app.
+
+---
+
+## 1. Principles
+
+1. **Flat surfaces.** Use solid colours. A card is a `--surface` box with a 1px `--border`. Don't add gradients,
+   glows or decorative shapes.
+2. **One accent.** The brand blue (`--accent`) marks the primary action and the active state. Don't colour
+   things to make them look lively.
+3. **Colour means something.** Green is income or profit, amber is expense, red is loss or danger, and blue is
+   budget or the brand. Apply these colours to the **numbers and small marks**. A whole card may carry only a
+   *light* tint of them (see §2).
+4. **Motion only gives feedback.** Use a press scale, a sheet sliding in, a spinner or a skeleton. Nothing
+   should loop or pulse to get attention.
+5. **Myanmar first.** Every string goes through i18n. Every number shown to the user goes through
+   `FormatService`. Check each layout with Burmese text, which is taller and longer than English.
+
+---
+
+## 2. Colour tokens
+
+All colours live in [src/styles.css](src/styles.css): dark is the default on `:root`, and light mode is
+defined under `body.light-mode`. **Use tokens and never hard-code hex values in components.** The only
+exception is the balance card blue below.
+
+| Token | Use |
+|---|---|
+| `--bg` | Page background |
+| `--surface` | Cards, sheets, list panels |
+| `--surface-2` | Inset areas: segmented control track, inputs, icon backgrounds |
+| `--border` | Every card, divider and input border |
+| `--text` / `--text-sub` / `--text-muted` | Primary text, secondary text, labels and hints |
+| `--accent` (+ `--accent-dim`) | Primary buttons, FABs, active tab, links, focus |
+| `--income-color` / `--profit-color` | Income and profit amounts, "money in" icons |
+| `--expense-color` | Expense amounts, progress fills |
+| `--budget-color` | Budget figures |
+| `--loss-color` / `--danger` | Negative amounts, destructive actions |
+| `--*-dim` | Very light tint behind a small icon or chip. **Never** use it for a card background. |
+
+**Light tints.** Summary cards carry a *light* tint of their meaning colour, mixed into the surface. Text
+stays normal `--text`. Never use a saturated fill, white-on-colour or a gradient.
+
+| Card | Background | Border |
+|---|---|---|
+| Hero (Dashboard balance, Cash Flow net) | `color-mix(in srgb, var(--accent) 14%, var(--surface))` | `color-mix(in srgb, var(--accent) 30%, var(--border))` |
+| Summary/stat cards (income, expense, budget, profit, loss…) | `color-mix(in srgb, var(--<meaning>-color) 12%, var(--surface))` | the card's existing `--<meaning>-border` / `--border` |
+
+A deficit keeps the same card and colours only the amount (`--loss-color`). Plain content cards (lists,
+forms, settings) stay `--surface` with no tint.
+
+**Exception: Expense Overview highlight cards** (Total Expenses, Most Expensive Category) use a soft radial
+glow instead of a flat tint. The user asked for this explicitly:
+`radial-gradient(130% 150% at 100% 0%, color-mix(in srgb, var(--expense-color) 24%, var(--surface)) 0%, color-mix(in srgb, var(--expense-color) 6%, var(--surface)) 70%)`.
+Keep it this soft, and don't spread radial gradients to other cards unless the user asks for it.
+
+## 3. Radius
+
+The radius tokens are also in `:root` in [src/styles.css](src/styles.css). Always use one of them:
+
+| Token | px | Use |
+|---|---|---|
+| `--r-xs` | 4 | Progress bars, tiny marks |
+| `--r-sm` | 8 | Chips, small buttons, icon tiles |
+| `--r-md` | 12 | Inputs, buttons, list rows |
+| `--r-lg` | 16 | Cards, list panels, filter bar |
+| `--r-xl` | 20 | Hero card, modal or bottom sheet |
+| `--r-pill` | 999 | Pills, badges, segmented control |
+
+For round avatars and FABs, use `50%`. Don't introduce new pixel values.
+
+## 4. Typography
+
+- **Font:** `MyanmarUIFont` (bundled TTF) with the system sans-serif as fallback. Don't add web fonts, because
+  the app must work offline in Capacitor. `Syne` and `DM Mono` were removed; don't bring them back.
+- **Numbers:** use `font-variant-numeric: tabular-nums` where amounts line up in columns.
+- **Section and card titles:** about `0.95rem`, weight 700, `color: var(--text)`, **sentence case**. Don't use
+  `text-transform: uppercase`, letter-spacing or accent-coloured titles.
+- **Small labels** (field labels, meta): about `0.8rem`, `--text-muted`, sentence case.
+- **Amounts:** render with `[innerHTML]="formatService.formatAmountWithSymbolHtml(...)"` (or `...ShortHtml`) so
+  the currency unit (`.fmt-currency-unit`) is smaller than the number.
+
+## 5. Elevation & effects
+
+- Cards don't need a shadow because the border is enough. Floating elements (FAB, sheets, hero) use a soft
+  neutral shadow such as `0 6px 16px -6px rgba(2, 8, 23, 0.55)`. **Never use coloured glows.**
+- `backdrop-filter` is only for modal backdrops.
+- Don't use the following:
+  - gradient or radial-gradient backgrounds on cards and buttons
+  - gradient top-stripes (`::before` lines)
+  - decorative rings or circles
+  - background "light beams" or grids
+  - hover lift (`translateY(-Npx)` on `:hover`)
+  - looping shine, glow, pulse, bounce or float animations
+
+## 6. Components
+
+**Page layout.** Every page has a top bar with the page title, then a vertical stack of cards with a gap of
+about `1rem` and a side padding of `1rem` on phones. The mobile bottom nav is fixed, so each page needs
+bottom padding for it plus `env(safe-area-inset-bottom)`.
+
+**Card / list panel** (`.exp-list-section` pattern)
+- `background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);`
+- Header row: a plain icon in `--text-muted` + the title in sentence case, with an optional count badge on the
+  right and a `1px var(--border)` divider underneath.
+- Rows inside are separated by `--border` lines, not by extra cards.
+
+**Date filter.** Use the shared segmented control (`.exp-filter-bar` / `.exp-seg-ctrl`): Today, This Week,
+This Month, Custom. The date range goes underneath, with a calendar icon. Reuse it rather than building a
+new one.
+
+**Hero summary (Dashboard, Cash Flow)**
+- A lightly tinted card (hero tint, see §2) with normal text, then two "in / out" pills below. Each pill is
+  a `--surface` box with a `--border`, a round icon on `--income-dim` / `--loss-dim` (green ↓, red ↑), a label
+  in `--text-muted` and the amount.
+- Progress inside a hero uses a `--surface-2` track with an `--accent` fill (`--loss-color` when over).
+- Only one hero per page.
+
+**FAB (page "add" action)**
+- 58px circle, `background: var(--accent)`, white **plus** icon, neutral shadow, `transform: scale(0.94)` on
+  `:active`.
+- It's the same on every page: no page-specific colours, no badge, no pulse ring.
+- Hide it at `min-width: 992px`, where the desktop layout shows an inline button instead.
+
+**Bottom nav.** It has five items. The centre item is a blue circle with "+" that goes to Expense, and on the
+Expense page it changes to the cart icon. Use the active colour `--nav-active`.
+
+**Modals / sheets**
+- Use `--surface` with `--r-xl`. On phones they slide up from the bottom.
+- Wire up `appSwipeToClose` (or `(swipeClose)`) so the user can swipe them down.
+- Respect the safe area and `--keyboard-inset`.
+
+**Icons**
+- Use Lucide (`lucide-icon`), usually at 16–20px in rows and 24–26px in the nav or a FAB. Don't use emoji in
+  the UI.
+- A tinted square tile behind an icon is allowed only where the colour *identifies* something, such as a
+  category, the in/out pills or a budget chip. Don't use it for decoration in section headers.
+
+**Empty states.** Use a muted icon (about 40px, `--text-muted`) and one short sentence. Don't say where the
+add button is ("above" or "below"), because the position is different on phone and desktop.
+
+**Progress bars.** Use a track in `--surface-2` with `--r-xs` and a fill in the meaning colour (expense amber,
+budget blue, or `--danger` when over).
+
+## 7. Copy
+
+- Write short, plain sentences, like a person who keeps the shop's books. Use sentence case for buttons and
+  titles ("Add expense", "Budgets").
+- Avoid marketing clichés: "at a glance", "all in one place", "smart", "seamless", "effortless", "unlock",
+  "Let's get you set up", and exclamation marks.
+- Use the same word for the same thing everywhere. A personal or group ledger is a **Space** ("Create Space",
+  "Join Space").
+- When you add a key, add it to **all five** files in [src/assets/i18n/](src/assets/i18n/) (en, my, ja, km, th).
+  Myanmar wording matters most.
+
+## 8. Numbers, dates, input
+
+- Format through `FormatService`: `formatCount`, `formatFixed`, `formatAmountShort*`,
+  `formatAmountWithSymbol*` and `formatLocalized*`. They switch to Myanmar (or Thai/Khmer) digits based on
+  the app language. Don't call `toLocaleString` / `toFixed` directly in templates.
+- Number inputs accept local digits (see [src/app/utils/local-digits.ts](src/app/utils/local-digits.ts)).
+- Use light haptics only for confirmations and swipe-close (see [src/app/utils/haptics.ts](src/app/utils/haptics.ts)).
+
+## 9. Themes & platforms
+
+- Every change has to work in **dark (default) and light** mode. Prefer tokens so that light mode just works.
+  If you need a light-only tweak, use `:host-context(body.light-mode) .x` inside the component.
+- On Android the native shell is edge-to-edge. Use `--native-status-bar-inset` or
+  `env(safe-area-inset-*)` for anything fixed to the top or bottom.
+- Design for about 390px wide first. Desktop breakpoints are `576px` and `992px`.
+
+## 10. Checklist before merging UI work
+
+- [ ] Only tokens are used: no new hex colours, no new radius values.
+- [ ] There are no gradients, glows, hover lifts, looping animations or uppercase coloured titles.
+- [ ] It looks right in dark and light mode, in Burmese and in English, at 390px wide.
+- [ ] Numbers go through `FormatService`, and all strings exist in all five i18n files.
+- [ ] Any CSS override was checked with a computed-style check, not just by eye. Check both specificity and
+      source order.

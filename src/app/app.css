@@ -17,7 +17,7 @@
   width: min(100%, 420px);
   padding: 2rem;
   border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
-  border-radius: 1.25rem;
+  border-radius: var(--r-xl);
   background: var(--surface, #12151c);
   text-align: center;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.2);
@@ -43,7 +43,7 @@
   min-height: 44px;
   padding: 0 1.5rem;
   border: 0;
-  border-radius: 0.7rem;
+  border-radius: var(--r-md);
   background: var(--accent, #0b74ff);
   color: #fff;
   font: inherit;
@@ -246,7 +246,7 @@ body.light-mode .space-switch-loading-overlay .exp-spinner::after {
   width: min(100%, 420px);
   padding: 2rem;
   border: 1px solid rgba(251, 191, 36, 0.42);
-  border-radius: 1.25rem;
+  border-radius: var(--r-xl);
   background: var(--surface, #12151c);
   color: var(--text, #f8fafc);
   text-align: center;
@@ -267,7 +267,7 @@ body.light-mode .space-switch-loading-overlay .exp-spinner::after {
 
 .group-offline-lock-card h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
 .group-offline-lock-card p { margin: 0 0 1.5rem; color: var(--muted, #94a3b8); line-height: 1.55; }
-.group-offline-lock-card button { display: block; width: 100%; min-height: 2.75rem; border-radius: 0.7rem; font-weight: 700; }
+.group-offline-lock-card button { display: block; width: 100%; min-height: 2.75rem; border-radius: var(--r-md); font-weight: 700; }
 .group-offline-lock-primary { border: 0; background: #0b74ff; color: #fff; }
 .group-offline-lock-secondary { margin-top: 0.7rem; border: 1px solid var(--border, rgba(148, 163, 184, 0.28)); background: transparent; color: var(--text, #f8fafc); }
 
@@ -275,7 +275,6 @@ body.light-mode .group-offline-lock-overlay { background: rgba(226, 232, 240, 0.
 body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22); }
 
 .app-navbar {
-  /* font-family: 'Syne', sans-serif; */
   background: var(--nav-bg);
   border-bottom: 1px solid var(--nav-border);
   position: sticky;
@@ -334,7 +333,7 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
   color: var(--nav-text);
   text-decoration: none;
   padding: 0.45rem 0.85rem;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   transition: color 0.15s, background 0.15s;
   white-space: nowrap;
 }
@@ -368,7 +367,7 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
   min-width: 0;
   max-width: min(32vw, 420px);
   padding: 0.35rem 0.65rem;
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--nav-border);
   background: var(--nav-surface);
   color: var(--nav-text);
@@ -477,7 +476,7 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
   justify-content: center;
   min-width: 48px;
   padding: 0.1rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: rgba(11, 116, 255, 0.14);
   border: 1px solid rgba(11, 116, 255, 0.25);
   color: #0b74ff;
@@ -494,7 +493,7 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--nav-border);
   background: var(--nav-surface);
   color: var(--nav-text);
@@ -519,7 +518,7 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
   color: var(--nav-text);
   background: var(--nav-surface);
   border: 1px solid var(--nav-border);
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   padding: 0.35rem 0.5rem;
   cursor: pointer;
   text-decoration: none;
@@ -537,7 +536,7 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
 .app-navbar .dropdown-menu {
   background: var(--nav-surface);
   border: 1px solid var(--nav-border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 0.4rem;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
   min-width: 180px;
@@ -545,11 +544,10 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
 }
 
 .app-navbar .dropdown-item {
-  /* font-family: 'Syne', sans-serif; */
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--nav-text);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   padding: 0.5rem 0.85rem;
   transition: all 0.15s;
 }
@@ -585,7 +583,7 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--nav-border);
   background: var(--nav-surface);
   cursor: pointer;
@@ -635,13 +633,12 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
 
 .app-navbar .mobile-drawer a,
 .app-navbar .mobile-drawer button {
-  /* font-family: 'Syne', sans-serif; */
   font-size: 0.88rem;
   font-weight: 500;
   color: var(--nav-text);
   text-decoration: none;
   padding: 0.6rem 0.85rem;
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   border: none;
   background: transparent;
   text-align: left;
@@ -679,7 +676,6 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--nav-text);
-  /* font-family: 'DM Mono', monospace; */
 }
 
 .app-navbar .mobile-logout {
@@ -698,7 +694,7 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--nav-border);
   background: var(--nav-surface);
   color: var(--nav-text);
@@ -836,7 +832,7 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
   border: none;
   cursor: pointer;
   padding: 0.35rem 0;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   transition: color 0.15s;
   -webkit-tap-highlight-color: transparent;
   min-width: 0;
@@ -906,7 +902,7 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 16px rgba(11, 116, 255, 0.35);
+  box-shadow: 0 4px 12px -4px rgba(2, 8, 23, 0.5);
   flex-shrink: 0;
   transition: transform 0.15s, box-shadow 0.15s;
 }
@@ -925,7 +921,6 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
 
 .mob-nav-fab-active .mob-fab-circle {
   background: #005bd1;
-  box-shadow: 0 4px 20px rgba(11, 116, 255, 0.5);
 }
 
 .mob-nav-fab .mob-nav-label {
@@ -1062,7 +1057,7 @@ body.mob-drawer-open {
 .mob-drawer-theme-btn {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 1px solid var(--nav-border);
   background: var(--nav-accent-dim);
   color: var(--nav-text);
@@ -1117,7 +1112,7 @@ body.mob-drawer-open {
   align-items: center;
   gap: 0.85rem;
   padding: 0.7rem 0.75rem;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   font-size: 0.88rem;
   font-weight: 500;
   color: var(--nav-text, #9ca3af);
@@ -1196,7 +1191,7 @@ body.mob-drawer-open {
   align-items: center;
   gap: 0.75rem;
   padding: 0.55rem 0.25rem;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   cursor: pointer;
   text-decoration: none;
   color: var(--nav-text, #9ca3af);
@@ -1256,7 +1251,7 @@ body.mob-drawer-open {
   font-weight: 700;
   background: var(--surface-2, rgba(255,255,255,0.06));
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   padding: 0.05rem 0.45rem;
   color: var(--text-muted);
 }
@@ -1471,7 +1466,7 @@ body.light-mode .mob-drawer-group-avatar {
   justify-content: center;
   min-height: 1.3rem;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: rgba(245, 158, 11, 0.16);
   border: 1px solid rgba(245, 158, 11, 0.42);
   color: #fbbf24;

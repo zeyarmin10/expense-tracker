@@ -26,6 +26,13 @@
 
 /* ── Global Design Tokens ── */
 :root {
+  /* Corner radius scale — use these instead of one-off px values. */
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
   /* Set from app.ts while the native keyboard is visible. */
   --keyboard-inset: 0px;
   /* Android edge-to-edge WebViews can report a zero CSS safe-area inset even
@@ -137,7 +144,7 @@ html body {
   width: min(300px, calc(100vw - 3rem));
   padding: 0.8rem 1rem;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   /* Keep the familiar compact notice, with only its left/right edges
      dissolving into the page instead of forming a visible border. */
   background: linear-gradient(90deg,
@@ -405,7 +412,7 @@ body:has(.lb-overlay.lb-open) .swal2-container {
   --swal-alert-glow: rgba(11, 116, 255, 0.18);
   background: #07162f !important;
   border: 1px solid var(--swal-alert-color) !important;
-  border-radius: 20px !important;
+  border-radius: var(--r-xl) !important;
   color: #f0f2f7 !important;
   box-shadow: 0 0 0 1px var(--swal-alert-glow), 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 40px var(--swal-alert-dim) !important;
   border-color: var(--swal-alert-color);
@@ -515,7 +522,7 @@ body:has(.lb-overlay.lb-open) .swal2-container {
 .swal2-confirm {
   background: #0b74ff !important;
   color: #ffffff !important;
-  border-radius: 10px !important;
+  border-radius: var(--r-md) !important;
   font-weight: 700 !important;
   font-size: 0.85rem !important;
   padding: 0.55rem 1.4rem !important;
@@ -525,7 +532,7 @@ body:has(.lb-overlay.lb-open) .swal2-container {
 .swal2-cancel {
   background: rgba(255, 255, 255, 0.06) !important;
   color: #9ca3af !important;
-  border-radius: 10px !important;
+  border-radius: var(--r-md) !important;
   font-weight: 600 !important;
   font-size: 0.85rem !important;
   padding: 0.55rem 1.4rem !important;
@@ -547,7 +554,7 @@ body:has(.lb-overlay.lb-open) .swal2-container {
   background: #0f2348 !important;
   border: 1px solid var(--border) !important;
   color: #f0f2f7 !important;
-  border-radius: 10px !important;
+  border-radius: var(--r-md) !important;
 }
 
 .swal2-input::placeholder {
@@ -561,7 +568,7 @@ body:has(.lb-overlay.lb-open) .swal2-container {
   background: rgba(248, 113, 113, 0.1) !important;
   color: #f87171 !important;
   border: none !important;
-  border-radius: 8px !important;
+  border-radius: var(--r-sm) !important;
   font-size: 0.82rem !important;
 }
 
@@ -847,7 +854,7 @@ select.prof-input {
   justify-content: center;
   gap: 0.55rem;
   padding: 1.1rem 0.5rem;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   border: 1.5px dashed rgba(255,255,255,0.12);
   background: rgba(255,255,255,0.03);
   cursor: pointer;
@@ -896,7 +903,7 @@ select.prof-input {
 .swal-avatar-pick-cancel {
   width: 100%;
   padding: 0.6rem;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 1px solid var(--border, rgba(255,255,255,0.1));
   background: transparent;
   color: var(--text-muted, #9ca3af);
@@ -936,7 +943,7 @@ body.light-mode .swal-avatar-pick-cancel {
   justify-content: center;
   gap: 0.45rem;
   padding: 0.6rem;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 1px solid rgba(239,68,68,0.3);
   background: rgba(239,68,68,0.06);
   color: rgb(239,68,68);
@@ -970,7 +977,7 @@ body.light-mode .swal-avatar-pick-remove {
 .swal-fulltext-popup {
   background: var(--surface-2) !important;
   border: 1px solid var(--border) !important;
-  border-radius: 16px !important;
+  border-radius: var(--r-lg) !important;
   padding: 1.4rem 1.6rem !important;
   max-width: min(90vw, 360px) !important;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45) !important;
@@ -1025,7 +1032,7 @@ body.light-mode .ov-bar-fill {
 .flatpickr-calendar {
   background: var(--surface) !important;
   border: 1px solid var(--border) !important;
-  border-radius: 12px !important;
+  border-radius: var(--r-md) !important;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3) !important;
   font-family: inherit !important;
   /* Was a hardcoded 307.875px on every child below — overflowed the
@@ -1142,7 +1149,7 @@ body.light-mode .ov-bar-fill {
   margin: 0 !important;
   padding: 0 1.8rem 0 0.7rem !important;
   border: 1px solid var(--border) !important;
-  border-radius: 9px !important;
+  border-radius: var(--r-sm) !important;
   background-color: var(--surface-2) !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23708098' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
   background-position: right 0.6rem center !important;
@@ -1164,7 +1171,7 @@ body.light-mode .ov-bar-fill {
   margin: 0 !important;
   padding: 0 1.15rem 0 0.45rem !important;
   border: 0 !important;
-  border-radius: 8px !important;
+  border-radius: var(--r-sm) !important;
   background: transparent !important;
   color: var(--text) !important;
   font-family: inherit !important;
@@ -1181,7 +1188,7 @@ body.light-mode .ov-bar-fill {
   margin-left: 0.35rem;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   background: var(--surface-2);
   transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
 }
@@ -1264,7 +1271,7 @@ body.light-mode .ov-bar-fill {
   height: 32px;
   padding: 0 1.8rem 0 0.7rem;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   background: var(--surface-2);
   color: var(--text);
   font: inherit;
@@ -1304,7 +1311,7 @@ body.light-mode .ov-bar-fill {
   width: min(17rem, calc(100vw - 2rem));
   padding: 0.55rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
   opacity: 0;
@@ -1339,7 +1346,7 @@ body.light-mode .ov-bar-fill {
   min-height: 36px;
   padding: 0.3rem 0.5rem;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--text-muted);
   font: inherit;
@@ -1409,7 +1416,7 @@ span.flatpickr-weekday {
 
 .flatpickr-day {
   color: var(--text) !important;
-  border-radius: 8px !important;
+  border-radius: var(--r-sm) !important;
   font-family: inherit !important;
   font-size: 0.85rem !important;
   border: none !important;
@@ -1625,7 +1632,7 @@ body.dri-scroll-locked .exp-filter-bar {
    per-site inline to match the lucide [size] it replaces. */
 .cat-img-icon {
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: var(--r-xs);
   flex-shrink: 0;
   display: inline-block;
 }

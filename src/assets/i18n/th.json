@@ -614,7 +614,7 @@
     "JOIN_EXISTING_GROUP": "เข้าร่วมกลุ่มที่มีอยู่",
     "USE_INVITE_CODE": "ใช้รหัสเชิญเพื่อเข้าร่วมกลุ่ม",
     "ENTER_INVITE_CODE": "กรอกรหัสเชิญ",
-    "JOIN_GROUP_BUTTON": "เข้าร่วมกลุ่ม"
+    "JOIN_GROUP_BUTTON": "เข้าร่วมพื้นที่"
   },
   "ACCOUNT_TYPE_LABEL": "ประเภทบัญชี",
   "ACCOUNT_TYPE_PERSONAL": "ส่วนตัว",

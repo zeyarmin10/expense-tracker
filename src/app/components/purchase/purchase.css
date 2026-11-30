@@ -1,6 +1,5 @@
 /* ============================================================
    Expense Component — Dark Theme (matches navbar + overview)
-   Fonts: Syne + DM Mono via app-level import
    ============================================================ */
 
 :host {
@@ -17,7 +16,6 @@
 
 /* ── Wrapper ── */
 .exp-wrapper {
-  /* font-family: 'Syne', sans-serif; */
   background: var(--bg);
   min-height: 100vh;
   padding: 1.5rem 1rem calc(9rem + env(safe-area-inset-bottom, 0px));
@@ -50,13 +48,13 @@
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  border: 2.5px solid rgba(255, 255, 255, 0.5);
-  background: linear-gradient(150deg, #ffcc4d, var(--expense-color, #f4b11a));
-  color: #0a1120;
+  border: none;
+  background: var(--accent);
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 22px rgba(244, 177, 26, 0.45);
+  box-shadow: 0 6px 16px -6px rgba(2, 8, 23, 0.55);
   z-index: 900;
   cursor: pointer;
   transition: transform 0.15s, box-shadow 0.15s;
@@ -64,42 +62,6 @@
 
 .exp-add-fab:active {
   transform: scale(0.94);
-}
-
-.exp-add-fab:active::after {
-  animation-play-state: paused;
-}
-
-/* Gentle expanding-ring pulse so the primary "add expense" action is easy to
-   spot at a glance in both light and dark mode, not just a static flat dot.
-   Animates transform/opacity only (not box-shadow itself) on a pseudo-
-   element — animating box-shadow directly on a border-radius:50% element is
-   a known Android WebView rendering trap that can paint the corners/glow
-   solid black instead of the intended translucent color (same root cause
-   category as the overflow:visible→hidden fix already applied above in this
-   file; see git history "black rendering artifact on Android"). */
-.exp-add-fab::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid rgba(244, 177, 26, 0.65);
-  animation: exp-fab-pulse 4.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  pointer-events: none;
-}
-
-@keyframes exp-fab-pulse {
-  0%, 10% {
-    transform: translateZ(0) scale(0.92);
-    opacity: 0;
-  }
-  18% { opacity: 0.62; }
-  72%, 100% {
-    transform: translateZ(0) scale(1.45);
-    opacity: 0;
-  }
 }
 
 @media (min-width: 992px) {
@@ -236,7 +198,7 @@
     transform: translateX(-50%);
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: var(--r-lg);
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
   }
 
@@ -292,7 +254,7 @@
     gap: 0.4rem;
     padding: 0.65rem 1rem;
     border: 0;
-    border-radius: 10px;
+    border-radius: var(--r-md);
     background: var(--expense-color, #f4b11a);
     color: #1f2937;
     font-size: 0.8rem;
@@ -338,7 +300,7 @@ body.exp-add-modal-open {
   flex-direction: column;
   background: var(--surface, #12151c);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--r-xl);
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.45);
   z-index: 1020;
   translate: -50% 0;
@@ -455,7 +417,7 @@ body.exp-add-modal-open {
   padding: 0 0.9rem;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   color: var(--text);
   cursor: pointer;
   text-align: left;
@@ -470,7 +432,7 @@ body.exp-add-modal-open {
 .exp-float-group > .exp-cat-select-trigger {
   flex: 1;
   min-width: 0;
-  border-radius: 10px 0 0 10px;
+  border-radius: 12px 0 0 12px;
 }
 
 .exp-cat-select-trigger-icon {
@@ -479,7 +441,7 @@ body.exp-add-modal-open {
   justify-content: center;
   width: 22px;
   height: 22px;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   flex-shrink: 0;
   background: hsl(var(--cat-hue, 220) 80% 55% / 0.15);
   color: hsl(var(--cat-hue, 220) 80% 70%);
@@ -523,7 +485,7 @@ body.exp-add-modal-open {
   height: 46px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   flex-shrink: 0;
 }
 
@@ -558,7 +520,7 @@ body.exp-add-modal-open {
   align-items: center;
   gap: 0.6rem;
   padding: 0.65rem 0.7rem;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: none;
   background: transparent;
   color: var(--text);
@@ -583,7 +545,7 @@ body.exp-add-modal-open {
   justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   flex-shrink: 0;
   background: hsl(var(--cat-hue, 220) 80% 55% / 0.15);
   color: hsl(var(--cat-hue, 220) 80% 70%);
@@ -748,7 +710,7 @@ body.exp-add-modal-open {
   justify-content: center;
   width: 2rem;
   height: 2rem;
-  border-radius: 0.5rem;
+  border-radius: var(--r-sm);
   font-size: 0.875rem;
   flex-shrink: 0;
 }
@@ -838,9 +800,8 @@ body.exp-add-modal-open {
 .exp-input {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   color: var(--text);
-  /* font-family: 'Syne', sans-serif; */
   font-size: 0.88rem;
   padding: 0.6rem 0.9rem;
   outline: none;
@@ -886,7 +847,7 @@ body.exp-add-modal-open {
 }
 
 .exp-input-group .exp-input {
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 12px 12px 0;
   border-left: none;
 }
 
@@ -898,7 +859,6 @@ body.exp-add-modal-open {
   background: var(--surface-2);
   border: 1px solid var(--border);
   padding: 0 0.85rem;
-  /* font-family: 'DM Mono', monospace; */
   font-size: 0.75rem;
   color: var(--text-muted);
   white-space: nowrap;
@@ -906,7 +866,7 @@ body.exp-add-modal-open {
 }
 
 .exp-currency-badge {
-  border-radius: 10px 0 0 10px;
+  border-radius: 12px 0 0 12px;
 }
 
 .exp-addon-btn {
@@ -914,24 +874,24 @@ body.exp-add-modal-open {
   color: var(--info);
   transition: background 0.15s, color 0.15s;
   border-left: 1px solid var(--border);
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 12px 12px 0;
 }
 
 /* For addon btn that's after an input (not before) */
 .exp-input-group .exp-input+.exp-addon-btn {
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 12px 12px 0;
   border-left: none;
 }
 
 /* Category group: select then button */
 .exp-input-group .exp-select {
-  border-radius: 10px 0 0 10px;
+  border-radius: 12px 0 0 12px;
   border-right: none;
 }
 
 .exp-input-group .exp-addon-btn:last-child {
   border-left: 1px solid var(--border);
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 12px 12px 0;
   background: var(--info-dim);
 }
 
@@ -977,7 +937,7 @@ body.exp-add-modal-open {
   justify-content: center;
   gap: 0.45rem;
   padding: 1rem 0.5rem;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 1.5px dashed rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.03);
   cursor: pointer;
@@ -1037,7 +997,7 @@ body.exp-add-modal-open {
 .exp-image-thumb {
   position: relative;
   aspect-ratio: 1;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   overflow: hidden;
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -1081,7 +1041,7 @@ body.exp-add-modal-open {
 
 .exp-image-add-more {
   flex: 1;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   border: 1.5px dashed rgba(96, 165, 250, 0.3);
   background: rgba(96, 165, 250, 0.05);
   color: var(--info);
@@ -1140,7 +1100,7 @@ body.exp-add-modal-open {
   right: 4px;
   background: rgba(10, 12, 16, 0.72);
   color: #fff;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   font-size: 0.65rem;
   font-weight: 700;
   padding: 2px 5px;
@@ -1156,7 +1116,7 @@ body.exp-add-modal-open {
   gap: 0.9rem;
   align-items: center;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--surface-2);
   padding: 0.75rem;
 }
@@ -1165,7 +1125,7 @@ body.exp-add-modal-open {
   width: 112px;
   aspect-ratio: 1;
   border: 1px dashed rgba(96, 165, 250, 0.35);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: rgba(96, 165, 250, 0.08);
   color: var(--info);
   cursor: pointer;
@@ -1237,11 +1197,10 @@ body.exp-add-modal-open {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  /* font-family: 'Syne', sans-serif; */
   font-size: 0.82rem;
   font-weight: 700;
   padding: 0.55rem 1.1rem;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 1px solid transparent;
   cursor: pointer;
   transition: all 0.15s;
@@ -1256,7 +1215,7 @@ body.exp-add-modal-open {
 .exp-btn-sm {
   font-size: 0.75rem;
   padding: 0.4rem 0.85rem;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 
 .exp-btn-primary {
@@ -1286,20 +1245,7 @@ body.exp-add-modal-open {
   font-size: 1rem !important;
 }
 /* Shine pulse for primary */
-@keyframes exp-shine {
-
-  0%,
-  100% {
-    box-shadow: 0 0 6px rgba(11, 116, 255, 0.25);
-  }
-
-  50% {
-    box-shadow: 0 0 18px rgba(11, 116, 255, 0.5);
-  }
-}
-
 .exp-btn-primary:not(:disabled) {
-  animation: exp-shine 2s infinite ease-in-out;
 }
 
 .exp-btn-ghost {
@@ -1339,7 +1285,7 @@ body.exp-add-modal-open {
 .exp-list-section {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   overflow: hidden;
 }
 
@@ -1404,16 +1350,14 @@ body.exp-add-modal-open {
 .exp-icon-badge-sm {
   width: 1.75rem;
   height: 1.75rem;
-  border-radius: 0.4rem;
+  border-radius: var(--r-sm);
   font-size: 0.72rem;
 }
 
 .exp-section-title {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--success);
+  color: var(--text);
   margin: 0;
   display: flex;
   align-items: center;
@@ -1421,16 +1365,16 @@ body.exp-add-modal-open {
 }
 
 .exp-section-title .exp-icon-badge {
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 0.4rem;
+  /* Plain icon next to the title — no tinted tile. */
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--text-muted);
   font-size: 0.72rem;
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .exp-section-title-warning {
-  color: var(--warning);
+  color: var(--text);
 }
 
 .exp-voucher-list-standalone {
@@ -1456,7 +1400,7 @@ body.exp-add-modal-open {
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text-muted);
@@ -1500,10 +1444,9 @@ a.exp-icon-btn {
 }
 
 .exp-total-chip {
-  /* font-family: 'DM Mono', monospace; */
   font-size: 0.9rem;
   padding: 0.35rem 0.85rem;
-  border-radius: 1rem;
+  border-radius: var(--r-lg);
   border: 1px solid rgba(244, 177, 26, 0.25);
   background: rgba(244, 177, 26, 0.08);
   color: var(--text-sub);
@@ -1577,7 +1520,7 @@ a.exp-icon-btn {
 }
 
 .exp-date-total {
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   border: 1px solid rgba(244, 177, 26, 0.2);
   background: rgba(244, 177, 26, 0.07);
   color: var(--warning);
@@ -1620,7 +1563,7 @@ a.exp-icon-btn {
   align-items: center;
   gap: 0.3rem;
   flex-shrink: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   padding: 0.22rem 0.6rem;
   font-size: 0.72rem;
   font-weight: 800;
@@ -1676,7 +1619,7 @@ body.light-mode .exp-category-title-chip:hover {
 }
 
 .exp-category-total {
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   border: 1px solid rgba(244, 177, 26, 0.25);
   background: rgba(244, 177, 26, 0.08);
   color: var(--warning);
@@ -1742,7 +1685,6 @@ body.light-mode .exp-item {
 }
 
 .exp-item-amount {
-  /* font-family: 'DM Mono', monospace; */
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--accent);
@@ -1801,7 +1743,7 @@ body.light-mode .exp-item {
   gap: 0.3rem;
   font-size: 0.68rem;
   padding: 0.15rem 0.55rem;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   background: hsl(var(--cat-hue, 220) 80% 55% / 0.13);
   border: 1px solid hsl(var(--cat-hue, 220) 80% 55% / 0.35);
   color: hsl(var(--cat-hue, 220) 80% 70%);
@@ -1825,7 +1767,6 @@ body.light-mode .exp-item {
 }
 
 .exp-item-qty {
-  /* font-family: 'DM Mono', monospace; */
   font-size: 0.75rem;
   color: var(--text-muted);
 }
@@ -1859,22 +1800,18 @@ body.light-mode .exp-item {
   color: var(--info);
   background: transparent;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   cursor: pointer;
   opacity: 1;
   transition: background 0.15s, border-color 0.15s, transform 0.15s;
   flex-shrink: 0;
 }
 
-.exp-info-icon:hover {
-  transform: translateY(-1px);
-}
-
 .exp-info-icon:focus-visible,
 .exp-avatar-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
 }
 
 .exp-avatar-btn {
@@ -1982,7 +1919,7 @@ body.light-mode .exp-item {
 .exp-voucher-count {
   min-width: 28px;
   height: 24px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   border: 1px solid rgba(244, 177, 26, 0.35);
   background: rgba(244, 177, 26, 0.1);
   color: var(--warning);
@@ -2005,7 +1942,7 @@ body.light-mode .exp-item {
   gap: 0.8rem;
   align-items: center;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--surface-2);
   padding: 0.65rem;
 }
@@ -2151,9 +2088,8 @@ body.light-mode .exp-item {
 .exp-float-input {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   color: var(--text);
-  /* font-family: 'Syne', sans-serif; */
   font-size: 0.9rem;
   padding: 0 0.9rem;
   outline: none;
@@ -2201,7 +2137,7 @@ body.light-mode .exp-item {
 
 /* Joined input (after currency badge) */
 .exp-float-input-joined {
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 12px 12px 0;
   /* border-left: none; */
 }
 
@@ -2213,9 +2149,8 @@ body.light-mode .exp-item {
   background: var(--info-dim);
   border: 1px solid var(--border);
   border-right: none;
-  border-radius: 10px 0 0 10px;
+  border-radius: 12px 0 0 12px;
   padding: 0 0.85rem;
-  /* font-family: 'DM Mono', monospace; */
   font-size: 0.75rem;
   color: var(--text-muted);
   white-space: nowrap;
@@ -2241,7 +2176,7 @@ body.light-mode .exp-item {
   background: var(--accent-dim);
   border: 1px solid var(--border);
   border-left: none;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 12px 12px 0;
   padding: 0 0.95rem;
   font-size: 0.85rem;
   color: #fff;
@@ -2264,14 +2199,14 @@ body.light-mode .exp-item {
 }
 
 .exp-float-group>.exp-float-field>.exp-float-input {
-  border-radius: 10px 0 0 10px;
+  border-radius: 12px 0 0 12px;
   /* border-right: none; */
   height: 52px;
 }
 
 /* For price field: left side is currency badge, so input loses left radius */
 .exp-float-group>.exp-currency-badge+.exp-float-field>.exp-float-input {
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 12px 12px 0;
   /* border-left: none; */
 }
 
@@ -2300,7 +2235,7 @@ body.light-mode .exp-item {
   align-items: center;
   gap: 0.3rem;
   padding: 0.25rem 0.5rem;
-  border-radius: 20px;
+  border-radius: var(--r-xl);
   border: 1px solid rgba(11, 116, 255, 0.3);
   background: rgba(11, 116, 255, 0.08);
   color: var(--accent, #0b74ff);
@@ -2332,7 +2267,7 @@ body.light-mode .exp-item {
   gap: 0.3rem;
   min-height: 38px;
   padding: 0.4rem 0.72rem;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text-sub);
@@ -2388,7 +2323,7 @@ body.light-mode .exp-item {
 .exp-filter-bar {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   padding: 0.6rem 0.6rem 0.5rem;
   display: flex;
   flex-direction: column;
@@ -2403,7 +2338,7 @@ body.light-mode .exp-item {
   display: flex;
   align-items: center;
   background: var(--surface-2);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 3px;
   gap: 4px;
 }
@@ -2414,7 +2349,7 @@ body.light-mode .exp-item {
   position: relative;
   display: flex;
   align-items: stretch;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   overflow: hidden;
 }
 
@@ -2423,7 +2358,7 @@ body.light-mode .exp-item {
   position: absolute;
   inset: 0;
   width: 25%;          /* 100% ÷ 4 tabs */
-  border-radius: 7px;
+  border-radius: var(--r-sm);
   background: var(--surface);
   box-shadow:
     0 1px 6px rgba(0, 0, 0, 0.3),
@@ -2449,7 +2384,7 @@ body.light-mode .exp-item {
   position: relative;
   z-index: 1;
   transition: color 0.22s ease, transform 0.12s ease;
-  border-radius: 7px;
+  border-radius: var(--r-sm);
 }
 
 .exp-seg-btn:active {
@@ -2468,7 +2403,7 @@ body.light-mode .exp-item {
   width: 34px;
   height: 34px;
   flex-shrink: 0;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -2496,8 +2431,8 @@ body.light-mode .exp-item {
   background: var(--surface);
   border: 1px solid var(--border);
   border-top: none;
-  border-bottom-left-radius: 16px;
-  border-bottom-right-radius: 16px;
+  border-bottom-left-radius: var(--r-lg);
+  border-bottom-right-radius: var(--r-lg);
   padding: 0.3rem 0.5rem 0.6rem;
   margin-top: -1rem; /* cancel the parent container's gap so it butts up against the filter bar */
 }
@@ -2514,7 +2449,7 @@ body.light-mode .exp-item {
   gap: 0;
   background: var(--surface-2);
   border: 1px solid rgba(11, 116, 255, 0.28);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   overflow: hidden;
 }
 
@@ -2629,7 +2564,7 @@ body.light-mode .exp-daterange-input::-webkit-calendar-picker-indicator {
   align-items: center;
   gap: 0.4rem;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 0.65rem 1rem;
   background: var(--accent, #0b74ff);
   color: #fff;
@@ -2690,7 +2625,7 @@ body.light-mode .exp-seg-reset {
 .exp-voucher-tab-section {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   padding: 1.1rem 0.75rem 1.2rem;
   margin-bottom: 1.1rem;
 }
@@ -2727,7 +2662,7 @@ body.light-mode .exp-seg-reset {
   gap: 0.4rem;
   height: 46px;
   flex: 1;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
@@ -2754,7 +2689,7 @@ body.light-mode .exp-seg-reset {
   color: var(--text-muted);
   background: var(--bg);
   border: 1px dashed var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   text-align: center;
 }
 
@@ -2775,7 +2710,7 @@ body.light-mode .exp-seg-reset {
 .exp-pos-cart-line {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   position: relative;
   padding: 0.65rem 0.8rem 1.8rem;
   display: flex;
@@ -2832,7 +2767,7 @@ body.light-mode .exp-seg-reset {
   align-items: center;
   gap: 0.15rem;
   background: var(--surface-2);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 0.15rem 0.2rem;
   flex-shrink: 0;
   width: fit-content;
@@ -2871,7 +2806,7 @@ body.light-mode .exp-seg-reset {
   box-sizing: border-box;
   height: 34px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--bg);
   color: var(--text);
   font-size: 0.95rem;
@@ -2905,7 +2840,7 @@ body.light-mode .exp-seg-reset {
   justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: 1px solid rgba(248, 113, 113, 0.25);
   background: rgba(248, 113, 113, 0.08);
   color: #f87171;
@@ -2962,14 +2897,14 @@ body.light-mode .exp-seg-reset {
   .exp-pos-footer .exp-btn-primary {
     min-height: 52px;
     padding: 0.75rem 1rem;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     font-size: 0.88rem;
   }
 
   .exp-cart-overlay .exp-form-footer .exp-btn-primary {
     min-height: 56px;
     padding-inline: 1.25rem;
-    border-radius: 14px;
+    border-radius: var(--r-lg);
     font-size: 0.9rem;
   }
 }
@@ -3034,7 +2969,7 @@ body.light-mode .exp-seg-reset {
   flex-shrink: 0;
   width: 46px;
   height: 46px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--accent, #0b74ff);
@@ -3104,7 +3039,7 @@ body.light-mode .exp-seg-reset {
 .exp-pos-picker-handle {
   width: 36px;
   height: 4px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--border);
   margin: 0.65rem auto 0.4rem;
   flex-shrink: 0;
@@ -3148,7 +3083,7 @@ body.light-mode .exp-seg-reset {
     width: min(var(--exp-picker-width, 360px), calc(100vw - 2rem));
     max-height: min(480px, calc(100dvh - var(--exp-picker-top, 6rem) - 1rem));
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     translate: 0 -6px;
     transform-origin: top left;
     opacity: 0;
@@ -3212,7 +3147,7 @@ body.light-mode .exp-seg-reset {
     left: 50%;
     width: min(480px, calc(100vw - 2rem));
     max-height: min(640px, calc(100dvh - 4rem));
-    border-radius: 16px;
+    border-radius: var(--r-lg);
     translate: -50% -48%;
     transform-origin: center;
   }
@@ -3286,7 +3221,7 @@ body.light-mode .exp-seg-reset {
   margin: 0.35rem 0 0.5rem;
   padding: 0.5rem 0.6rem;
   background: var(--bg);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   display: flex;
   flex-direction: column;
   gap: 0.3rem;

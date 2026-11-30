@@ -34,9 +34,9 @@
 
 /* ── Hero Card: avatar on the left, details on the right ── */
 .prof-hero {
-  background: linear-gradient(160deg, #122448 0%, #07162f 100%);
-  border: 1px solid rgba(148, 190, 255, 0.22);
-  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
   padding: 1.25rem;
   display: flex;
   flex-direction: row;
@@ -225,7 +225,7 @@
   height: 44px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   color: var(--text);
   /* Same font as the rest of the app, at a normal reading size/weight while editing */
   font-family: inherit;
@@ -256,7 +256,7 @@
   gap: 0.35rem;
   height: 44px;
   padding: 0 0.9rem;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 1px solid transparent;
   font: inherit;
   font-size: 0.85rem;
@@ -353,10 +353,8 @@
 }
 
 .prof-hero-meta-label {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
   color: var(--text-muted);
 }
 
@@ -377,7 +375,7 @@
   font-size: 0.68rem;
   font-weight: 500;
   padding: 0.2rem 0.65rem;
-  border-radius: 100px;
+  border-radius: var(--r-pill);
   letter-spacing: 0.04em;
 }
 
@@ -403,7 +401,7 @@
 .prof-section {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   padding: 1.2rem 1.3rem;
   display: flex;
   flex-direction: column;
@@ -411,10 +409,8 @@
 }
 
 .prof-section-label {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -422,7 +418,7 @@
 .prof-list-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   overflow: hidden;
 }
 
@@ -533,7 +529,7 @@
 .prof-section-pill {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -574,11 +570,9 @@
 }
 
 .prof-card-label {
-  font-size: 0.68rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
+  color: var(--text);
 }
 
 /* Icon-only button (+ add, etc.) */
@@ -588,7 +582,7 @@
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: 1px solid rgba(11, 116, 255, 0.25);
   background: var(--accent-dim);
   color: var(--accent);
@@ -616,7 +610,7 @@
   background-position: right 0.75rem center;
   background-size: 16px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   color: var(--text);
   font-size: 0.88rem;
   padding: 0.72rem 2.4rem 0.72rem 0.9rem;
@@ -699,7 +693,7 @@
   background-position: right 0.45rem center;
   background-size: 13px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   color: var(--text-sub);
   font-size: 0.78rem;
   padding: 0.32rem 1.6rem 0.32rem 0.6rem;
@@ -729,7 +723,7 @@
 .prof-segment {
   display: flex;
   background: var(--surface-2);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   padding: 3px;
   gap: 2px;
 }
@@ -746,7 +740,7 @@
   flex: 1 1 auto;
   min-width: 0;
   padding: 0.48rem 0.65rem;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -789,7 +783,7 @@
   width: 100%;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   color: var(--text);
   font-size: 0.9rem;
   padding: 1.35rem 0.9rem 0.45rem;
@@ -872,7 +866,7 @@
 .prof-custom-list-panel {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   overflow: hidden;
 }
 
@@ -956,7 +950,7 @@
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   border: 1px solid rgba(248, 113, 113, 0.25);
   background: rgba(248, 113, 113, 0.08);
   color: var(--accent-2);
@@ -1044,7 +1038,7 @@
   color: var(--danger);
   background: transparent; /* outline only: the strongest action shouldn't be the loudest */
   border: 1.5px solid var(--danger);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1061,7 +1055,7 @@
   color: var(--accent);
   background: var(--accent-dim);
   border: 1px solid var(--accent-glow);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1112,7 +1106,7 @@ body.prof-bp-modal-open {
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--r-xl);
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.45);
   z-index: 1020;
   translate: -50% 0;
@@ -1230,7 +1224,7 @@ body.prof-bp-modal-open {
   width: 100%;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
   color: var(--text);
   font-size: 0.9rem;
   padding: 1.15rem 2.75rem 0.35rem 0.9rem;
@@ -1293,7 +1287,7 @@ body.prof-bp-modal-open {
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 12px 12px 0;
   transition: color 0.15s;
 }
 
@@ -1317,7 +1311,7 @@ body.prof-bp-modal-open {
   padding: 0.6rem 0.75rem;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
 }
 
 .prof-pw-req {
@@ -1357,7 +1351,7 @@ body.prof-bp-modal-open {
   font-size: 0.85rem;
   font-weight: 700;
   padding: 0.65rem 1.3rem;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   border: 1px solid transparent;
   background: var(--accent);
   color: #fff;
@@ -1411,7 +1405,7 @@ body.prof-bp-modal-open {
 /* ── Notifications ── */
 .prof-notification-section {
   border-color: rgba(11, 116, 255, 0.22);
-  background: linear-gradient(145deg, var(--surface), var(--accent-dim));
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
 }
 
 .prof-noti-header,
@@ -1444,7 +1438,7 @@ body.prof-bp-modal-open {
   color: var(--text-muted);
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   padding: 0.35rem 0.7rem;
   font-size: 0.7rem;
   font-weight: 800;
@@ -1463,7 +1457,7 @@ body.prof-bp-modal-open {
   gap: 1rem;
   border: 1px solid var(--border);
   background: var(--surface-2);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   padding: 0.85rem;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, opacity 0.15s;
@@ -1523,7 +1517,7 @@ body.prof-bp-modal-open {
 
 .prof-noti-mini-spinner,
 .prof-switch-spinner {
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   border: 2px solid rgba(148, 163, 184, 0.42);
   border-top-color: var(--accent);
   animation: prof-spin 0.7s linear infinite;
@@ -1559,7 +1553,7 @@ body.prof-bp-modal-open {
   position: relative;
   width: 50px;
   height: 28px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   border: 1px solid var(--border);
   background: rgba(148, 163, 184, 0.22);
   display: inline-flex;
@@ -1571,7 +1565,7 @@ body.prof-bp-modal-open {
 .prof-switch-thumb {
   width: 20px;
   height: 20px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--text-muted);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
   transform: translateX(0);
@@ -1635,7 +1629,7 @@ body.prof-bp-modal-open {
   gap: 0.3rem;
   min-height: 36px;
   padding: 0 0.8rem;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   border: 1px solid var(--accent-glow);
   background: var(--accent-dim);
   color: var(--accent);
@@ -1694,14 +1688,14 @@ body.prof-bp-modal-open {
   padding: 1.25rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
 }
 
 .prof-skel-hero {
   flex-direction: row;
   align-items: flex-start;
   gap: 1rem;
-  border-radius: 20px;
+  border-radius: var(--r-xl);
 }
 
 .prof-skel-lines {
@@ -1714,7 +1708,7 @@ body.prof-bp-modal-open {
 
 .prof-skel {
   display: block;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
   background-size: 200% 100%;
   animation: prof-skel-shimmer 1.3s ease-in-out infinite;
@@ -1733,7 +1727,7 @@ body.prof-bp-modal-open {
 
 .prof-skel-block {
   height: 2.75rem;
-  border-radius: 10px;
+  border-radius: var(--r-md);
 }
 
 .prof-skel-w40 { width: 40%; }

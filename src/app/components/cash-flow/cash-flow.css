@@ -37,40 +37,22 @@
 .cfw-neg { color: var(--loss-color) !important; }
 
 /* ── 1. Net cash flow hero ──
-   Mirrors the dashboard balance card: blue gradient when cash grew, coral
-   when more went out than came in. White text works in both themes. */
+   Mirrors the dashboard balance card: a light accent tint built from theme
+   tokens; a negative net only colours the amount. */
 .cfw-hero {
   position: relative;
   overflow: hidden;
   isolation: isolate;
   padding: 1.25rem 1.25rem 1.1rem;
-  border-radius: 20px;
-  color: #fff;
-  background:
-    radial-gradient(70% 90% at 100% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 60%),
-    linear-gradient(135deg, #2b5aa8 0%, #3d72c4 45%, #4A84D5 75%, #6c9ce3 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 16px 32px -18px rgba(74, 132, 213, 0.75);
+  border-radius: var(--r-xl);
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
 }
 
-.cfw-hero-neg {
-  background:
-    radial-gradient(70% 90% at 100% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 60%),
-    linear-gradient(135deg, #b8545a 0%, #d96a66 45%, #FD8876 75%, #ffa596 100%);
-  box-shadow: 0 16px 32px -18px rgba(253, 136, 118, 0.75);
-}
+/* Same card as a positive balance; only the amount signals the deficit. */
+.cfw-hero-neg .cfw-hero-amount { color: var(--loss-color); }
 
-.cfw-hero::before,
-.cfw-hero::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  pointer-events: none;
-}
-.cfw-hero::before { width: 220px; height: 220px; top: -110px; right: -70px; }
-.cfw-hero::after  { width: 150px; height: 150px; top: -75px;  right: -35px; }
 
 .cfw-hero-top {
   display: flex;
@@ -82,7 +64,7 @@
 .cfw-hero-label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--text-sub);
 }
 
 .cfw-hero-icon {
@@ -93,12 +75,11 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-  color: #2f63b8;
-  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--accent);
 }
 
-.cfw-hero-neg .cfw-hero-icon { color: #c9505a; }
 
 .cfw-hero-amount {
   margin: 0.35rem 0 1rem;
@@ -107,7 +88,6 @@
   line-height: 1.15;
   letter-spacing: -0.01em;
   word-break: break-word;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
 .cfw-flows {
@@ -122,9 +102,10 @@
   gap: 0.6rem;
   min-width: 0;
   padding: 0.65rem 0.7rem;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.13);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
 }
 
 .cfw-flow-icon {
@@ -135,11 +116,10 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: #fff;
 }
 
-.cfw-flow-in .cfw-flow-icon { color: #0f9f6e; }
-.cfw-flow-out .cfw-flow-icon { color: #e0524a; }
+.cfw-flow-in .cfw-flow-icon { background: var(--income-dim); color: var(--income-color); }
+.cfw-flow-out .cfw-flow-icon { background: var(--loss-dim); color: var(--loss-color); }
 
 .cfw-flow-text {
   display: flex;
@@ -151,7 +131,7 @@
 
 .cfw-flow-label {
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--text-muted);
 }
 
 .cfw-flow-amount {
@@ -165,7 +145,7 @@
 .cfw-ratio {
   margin-top: 0.95rem;
   padding-top: 0.85rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -176,19 +156,19 @@
   justify-content: space-between;
   align-items: baseline;
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--text-sub);
 }
 
 .cfw-ratio-pct {
   font-size: 0.95rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--text);
 }
 
 .cfw-ratio-bar {
   height: 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
   overflow: hidden;
 }
 
@@ -196,15 +176,15 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #fff;
+  background: var(--accent);
   transition: width 0.4s ease;
 }
 
-.cfw-ratio-bar > span.cfw-ratio-over { background: #ffe1db; }
+.cfw-ratio-bar > span.cfw-ratio-over { background: var(--loss-color); }
 
 .cfw-ratio-hint {
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--text-muted);
 }
 
 /* ── 2. Quick stats ── */
@@ -220,7 +200,7 @@
   gap: 0.2rem;
   min-width: 0;
   padding: 0.85rem 0.95rem;
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -247,7 +227,7 @@
 /* ── Shared card (same as dashboard .dov-card) ── */
 .cfw-card {
   padding: 1rem 1.1rem;
-  border-radius: 18px;
+  border-radius: var(--r-xl);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -276,7 +256,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: rgba(11, 116, 255, 0.1);
   color: var(--accent);
 }
@@ -387,7 +367,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   background: rgba(11, 116, 255, 0.1);
   color: var(--accent);
   margin-bottom: 0.25rem;

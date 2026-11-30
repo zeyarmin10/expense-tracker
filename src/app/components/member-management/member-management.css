@@ -9,7 +9,6 @@
 }
 
 .mm-wrapper {
-  /* font-family: Syne, sans-serif; */
   background: var(--bg);
   min-height: 100vh;
   padding: 1.5rem 1rem 5rem;
@@ -73,7 +72,7 @@
 .mm-panel {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   overflow: hidden;
   position: relative;
 }
@@ -85,7 +84,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent), transparent);
+  background: transparent;
   opacity: 0.45;
 }
 
@@ -120,10 +119,9 @@
 }
 
 .mm-badge {
-  /* font-family: DM Mono, monospace; */
   font-size: 0.7rem;
   padding: 0.18rem 0.6rem;
-  border-radius: 100px;
+  border-radius: var(--r-pill);
   background: var(--surface-2);
   border: 1px solid var(--border);
   color: var(--text-muted);
@@ -162,9 +160,8 @@
   height: 56px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   color: var(--text);
-  /* font-family: Syne, sans-serif; */
   font-size: 0.9rem;
   padding: 1.35rem 0.95rem 0.45rem;
   outline: none;
@@ -205,7 +202,6 @@
   position: absolute;
   left: 0.95rem;
   bottom: 0.9rem;
-  /* font-family: DM Mono, monospace; */
   font-size: 0.82rem;
   color: var(--text-muted);
   pointer-events: none;
@@ -227,26 +223,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: none;
   background: var(--accent);
   color: #fff;
   font-size: 1rem;
   cursor: pointer;
   transition: all 0.15s;
-  animation: mm-glow 2.5s ease-in-out infinite;
-}
-
-@keyframes mm-glow {
-
-  0%,
-  100% {
-    box-shadow: 0 0 6px rgba(11, 116, 255, 0.25);
-  }
-
-  50% {
-    box-shadow: 0 0 20px rgba(11, 116, 255, 0.5);
-  }
 }
 
 .mm-send-btn:hover:not(:disabled) {
@@ -333,7 +316,6 @@
 }
 
 .mm-avatar-letter {
-  /* font-family: Syne, sans-serif; */
   font-weight: 800;
   font-size: 1rem;
   line-height: 1;
@@ -369,7 +351,6 @@
 }
 
 .mm-item-sub {
-  /* font-family: DM Mono, monospace; */
   font-size: 0.68rem;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -391,7 +372,8 @@
 }
 
 .mm-invite-code {
-  font-family: 'DM Mono', 'SFMono-Regular', Consolas, monospace;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.08em;
   color: var(--text-sub, var(--text));
 }
@@ -407,7 +389,7 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   border: 1px solid transparent;
   cursor: pointer;
   font-size: 1rem;

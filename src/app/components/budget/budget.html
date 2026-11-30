@@ -2,8 +2,7 @@
   <div class="bgt-container" [attr.inert]="isAddModalOpen ? '' : null">
     <button *ngIf="canManageBudgets && !isDesktopView" #addBudgetButton type="button"
       class="exp-add-fab bgt-add-fab" [attr.aria-label]="'ADD_BUDGET' | translate" (click)="openAddModal()">
-      <lucide-icon [img]="iconPiggyBank" [size]="26" aria-hidden="true"></lucide-icon>
-      <span class="bgt-add-fab-badge" aria-hidden="true"><lucide-icon [img]="iconPlus" [size]="12"></lucide-icon></span>
+      <lucide-icon [img]="iconPlus" [size]="26" aria-hidden="true"></lucide-icon>
     </button>
 
     <div class="exp-filter-bar" [class.exp-filter-bar-expanded]="selectedDateFilter === 'custom' || isChoosingDateRange">

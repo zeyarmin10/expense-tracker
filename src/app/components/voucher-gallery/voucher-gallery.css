@@ -27,7 +27,7 @@
 .vg-header-icon {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -103,7 +103,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   overflow: hidden;
 }
 
@@ -162,7 +162,7 @@
   align-items: center;
   gap: 3px;
   padding: 2px 6px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-size: 0.68rem;
   font-weight: 700;
   color: #fff;
@@ -190,7 +190,7 @@
   text-align: center;
   color: var(--text-muted);
   border: 1px dashed var(--border);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
 }
 
 .vg-empty p {
@@ -253,7 +253,7 @@
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-size: 0.72rem;
   font-weight: 700;
   background: rgba(255, 255, 255, 0.14);
@@ -275,7 +275,7 @@
   gap: 0.3rem;
   max-width: 160px;
   padding: 0.1rem 0.5rem;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   font-size: 0.72rem;
   background: hsl(var(--cat-hue, 220) 80% 55% / 0.22);
   border: 1px solid hsl(var(--cat-hue, 220) 80% 60% / 0.45);
@@ -332,7 +332,7 @@
   gap: 0.25rem;
   padding: 0.35rem 0;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: none;
   color: rgba(255, 255, 255, 0.92);
   font-size: 0.72rem;
@@ -382,7 +382,7 @@
   height: 2.6rem;
   padding: 0 2.4rem 0 2.4rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface);
   color: var(--text);
   font-size: 0.9rem;
@@ -437,7 +437,7 @@
   height: 2rem;
   padding: 0 0.75rem;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--surface);
   color: var(--text);
   font-size: 0.78rem;
@@ -498,13 +498,13 @@
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  border: 2.5px solid rgba(255, 255, 255, 0.5);
-  background: linear-gradient(150deg, #ffcc4d, var(--expense-color, #f4b11a));
-  color: #0a1120;
+  border: none;
+  background: var(--accent);
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 22px rgba(244, 177, 26, 0.45);
+  box-shadow: 0 6px 16px -6px rgba(2, 8, 23, 0.55);
   z-index: 900;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -512,43 +512,6 @@
 
 .vg-add-fab:active {
   transform: scale(0.94);
-}
-
-.vg-add-fab:active::after {
-  animation-play-state: paused;
-}
-
-/* Same expanding-ring pulse as the expense page's add FAB. Animates
-   transform/opacity on a pseudo-element, not box-shadow — animated
-   box-shadow on a round element paints black on some Android WebViews. */
-.vg-add-fab::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid rgba(244, 177, 26, 0.65);
-  animation: vg-fab-pulse 4.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  pointer-events: none;
-}
-
-@keyframes vg-fab-pulse {
-  0%, 10% {
-    transform: translateZ(0) scale(0.92);
-    opacity: 0;
-  }
-  18% { opacity: 0.62; }
-  72%, 100% {
-    transform: translateZ(0) scale(1.45);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vg-add-fab::after {
-    animation: none;
-  }
 }
 
 .vg-add-btn {
@@ -560,7 +523,7 @@
   height: 2.5rem;
   padding: 0 1rem;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: #0b74ff;
   color: #fff;
   font-size: 0.85rem;

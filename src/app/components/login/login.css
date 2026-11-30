@@ -26,13 +26,9 @@
 }
 
 .lgn-root {
-  /* font-family: 'Syne', sans-serif; */
   min-height: 100vh;
   min-height: 100dvh;
-  background:
-    linear-gradient(145deg, rgba(11, 116, 255, 0.12), transparent 42%),
-    linear-gradient(320deg, rgba(244, 177, 26, 0.08), transparent 38%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
   display: flex;
   align-items: center;
@@ -42,44 +38,6 @@
   overflow: hidden;
 }
 
-/* ── Animated Background ── */
-.lgn-bg-grid {
-  position: fixed;
-  inset: 0;
-  background:
-    linear-gradient(122deg, transparent 0 12%, rgba(255, 255, 255, 0.055) 12.2%, transparent 26%),
-    linear-gradient(150deg, transparent 0 44%, rgba(11, 116, 255, 0.12) 44.4%, transparent 64%),
-    linear-gradient(32deg, transparent 0 56%, rgba(244, 177, 26, 0.10) 56.4%, transparent 74%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 42%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.lgn-bg-glow {
-  position: fixed;
-  inset: -18vh -22vw auto -22vw;
-  height: 62vh;
-  background:
-    linear-gradient(110deg, transparent 12%, rgba(11, 116, 255, 0.2) 34%, rgba(244, 177, 26, 0.10) 58%, transparent 82%);
-  filter: blur(28px);
-  pointer-events: none;
-  z-index: 0;
-  animation: lgn-pulse 6s ease-in-out infinite;
-}
-
-@keyframes lgn-pulse {
-
-  0%,
-  100% {
-    opacity: 0.7;
-    transform: translate3d(0, 0, 0) scaleY(1);
-  }
-
-  50% {
-    opacity: 1;
-    transform: translate3d(0, 10px, 0) scaleY(1.08);
-  }
-}
 
 .lgn-top-controls {
   position: fixed;
@@ -102,7 +60,7 @@
   gap: 0.4rem;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: var(--r-md);
   /* padding: 0.35rem 0.75rem 0.35rem 0.45rem; */
   padding: 0.35rem 0.75rem;
   cursor: pointer;
@@ -143,7 +101,7 @@
   padding: 0.35rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   box-shadow: 0 16px 42px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.12);
   overflow: hidden;
   animation: lgn-language-menu-in 0.16s ease;
@@ -169,7 +127,7 @@
   gap: 0.7rem;
   padding: 0.45rem 0.6rem;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: transparent;
   color: var(--text-sub);
   cursor: pointer;
@@ -195,7 +153,7 @@
   justify-content: center;
   flex-shrink: 0;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--surface-2);
   font-size: 1.2rem;
   line-height: 1;
@@ -252,7 +210,7 @@
 .lgn-brand-icon {
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--accent-dim);
   border: 1px solid rgba(11, 116, 255, 0.25);
   display: flex;
@@ -270,7 +228,6 @@
 }
 
 .lgn-logo-fallback {
-  /* font-family: 'DM Mono', monospace; */
   font-size: 1.4rem;
   color: var(--accent);
   align-items: center;
@@ -291,7 +248,6 @@
 }
 
 .lgn-brand-sub {
-  /* font-family: 'DM Mono', monospace; */
   font-size: 0.72rem;
   color: var(--accent);
   letter-spacing: 0.12em;
@@ -303,7 +259,7 @@
   width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--r-xl);
   padding: 1.75rem 1.5rem;
   box-shadow:
     0 0 0 1px rgba(11, 116, 255, 0.05),
@@ -323,7 +279,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent), var(--gold), transparent);
+  background: transparent;
 }
 
 /* ── Tab Switcher ── */
@@ -332,13 +288,12 @@
   display: flex;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   padding: 4px;
 }
 
 .lgn-tab {
   flex: 1;
-  /* font-family: 'Syne', sans-serif; */
   font-size: 0.82rem;
   font-weight: 700;
   padding: 0.55rem 0.5rem;
@@ -346,7 +301,7 @@
   background: none;
   color: var(--text-muted);
   cursor: pointer;
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   position: relative;
   z-index: 1;
   transition: color 0.2s;
@@ -365,7 +320,7 @@
   width: calc(50% - 4px);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -397,9 +352,8 @@
   height: 54px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   color: var(--text);
-  /* font-family: 'Syne', sans-serif; */
   font-size: 0.9rem;
   padding: 1.3rem 0.95rem 0.4rem;
   outline: none;
@@ -591,7 +545,7 @@
   margin-top: 0.15rem;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--r-md);
 }
 
 .lgn-pw-req {
@@ -622,7 +576,7 @@
 .lgn-alert {
   font-size: 0.8rem;
   padding: 0.7rem 0.9rem;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   font-weight: 500;
 }
 
@@ -646,28 +600,18 @@
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  /* font-family: 'Syne', sans-serif; */
   font-size: 0.88rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: none;
-  background: linear-gradient(135deg, var(--accent), #005eea);
+  background: var(--accent);
   color: #ffffff;
   cursor: pointer;
   transition: all 0.18s;
   margin-top: 0.25rem;
   position: relative;
   overflow: hidden;
-}
-
-.lgn-submit-btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), transparent);
-  opacity: 0;
-  transition: opacity 0.18s;
 }
 
 .lgn-submit-btn:hover:not(:disabled)::before {
@@ -686,19 +630,6 @@
 }
 
 .lgn-submit-btn:not(:disabled) {
-  animation: lgn-btn-glow 3s ease-in-out infinite;
-}
-
-@keyframes lgn-btn-glow {
-
-  0%,
-  100% {
-    box-shadow: 0 0 12px var(--accent-glow);
-  }
-
-  50% {
-    box-shadow: 0 0 24px var(--accent-glow), 0 0 40px rgba(244, 177, 26, 0.1);
-  }
 }
 
 .lgn-btn-arrow {
@@ -761,7 +692,7 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 0.65rem 0.75rem;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
@@ -809,7 +740,7 @@
   margin-bottom: 0.85rem;
   border: 1px solid var(--warning-dim, rgba(244, 177, 26, 0.25));
   background: var(--warning-dim, rgba(244, 177, 26, 0.1));
-  border-radius: 10px;
+  border-radius: var(--r-md);
 }
 
 .lgn-vpn-notice-icon {
@@ -856,7 +787,7 @@
   gap: 0.7rem;
   font-size: 0.85rem;
   font-weight: 700;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
@@ -908,7 +839,7 @@
   padding: 0 1rem;
   font-size: 0.85rem;
   font-weight: 600;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text-sub);
@@ -980,7 +911,7 @@
 .lgn-toggle-link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--r-xs);
 }
 
 .lgn-toggle-link:hover {
@@ -1003,7 +934,7 @@
   width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   padding: 0.9rem 1.5rem;
   box-shadow:
     0 0 0 1px rgba(11, 116, 255, 0.04),
@@ -1023,7 +954,7 @@
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent), var(--gold), transparent);
+  background: transparent;
   opacity: 0.5;
 }
 
@@ -1031,7 +962,7 @@
 @media (min-width: 480px) {
   .lgn-card {
     padding: 2rem 2rem;
-    border-radius: 24px;
+    border-radius: var(--r-xl);
   }
 
   .lgn-brand-name {

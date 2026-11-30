@@ -38,7 +38,7 @@
   position: fixed;
   z-index: 2001;
   border: 2.5px solid var(--accent, #0b74ff);
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   pointer-events: none;
   transition: top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease,
     border-radius 0.3s ease;
@@ -60,7 +60,7 @@
   max-width: calc(100vw - 24px);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--r-xl);
   padding: 1.4rem 1.25rem 1.15rem;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
   display: flex;
@@ -116,7 +116,7 @@
 .wt-dot {
   width: 6px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   border: none;
   background: var(--border);
   cursor: pointer;
@@ -140,7 +140,7 @@
   flex: 0 0 auto;
   height: 44px;
   padding: 0 1rem;
-  border-radius: 11px;
+  border-radius: var(--r-md);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
@@ -156,9 +156,9 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 11px;
+  border-radius: var(--r-md);
   border: none;
-  background: linear-gradient(135deg, var(--accent, #0b74ff), #005eea);
+  background: var(--accent, #0b74ff);
   color: #fff;
   font-size: 0.84rem;
   font-weight: 800;
