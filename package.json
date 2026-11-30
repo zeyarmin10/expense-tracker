@@ -1,6 +1,6 @@
 {
   "name": "spendwise",
-  "version": "41.0.0",
+  "version": "44.0.0",
   "engines": {
     "node": ">=20.11 <23"
   },
