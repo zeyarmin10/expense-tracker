@@ -537,9 +537,9 @@
 }
 
 .prof-section-pill-accent {
-  background: var(--accent-dim);
-  color: var(--accent);
-  border: 1px solid var(--accent-glow);
+  /* Section-header icon: plain, no tinted tile (DESIGN.md §6). */
+  background: none;
+  color: var(--text-muted);
 }
 
 .prof-section-pill-danger {
@@ -1405,7 +1405,7 @@ body.prof-bp-modal-open {
 /* ── Notifications ── */
 .prof-notification-section {
   border-color: rgba(11, 116, 255, 0.22);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  background: color-mix(in srgb, var(--accent) var(--tint-card), var(--surface));
 }
 
 .prof-noti-header,

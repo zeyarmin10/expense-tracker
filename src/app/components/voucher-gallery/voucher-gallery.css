@@ -562,3 +562,10 @@
 @keyframes vg-more-spin {
   to { rotate: 360deg; }
 }
+
+/* Phone: the fixed top bar already shows this page's name, so the in-page
+   title would only repeat it. Desktop has no such bar and keeps it. */
+@media (max-width: 991px) {
+  .vg-header-icon,
+  .vg-title { display: none; }
+}

@@ -970,6 +970,7 @@
   "VOUCHER_ERROR_MAX_IMAGES": "អាចផ្ទុកបានរហូតដល់ {{max}} រូបក្នុងមួយបង្កាន់ដៃ។",
   "PREFERENCES_LABEL": "ការកំណត់",
   "NAV_INVENTORY": "ស្តុកទំនិញ",
+  "NAV_INVENTORY_SHORT": "ស្តុកទំនិញ",
   "INVENTORY_TITLE": "ស្តុកទំនិញ",
   "ENABLE_INVENTORY_LABEL": "បើកដំណើរការ Mini Inventory",
   "ENABLE_INVENTORY_HINT": "តាមដានស្តុក និងប្រាក់ចំណេញសម្រាប់ផលិតផលនីមួយៗ — សម្រាប់ហាងលក់ទំនិញជាក់ស្តែង។",

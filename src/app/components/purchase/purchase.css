@@ -3249,3 +3249,16 @@ app-clamp-text.exp-item-name {
   white-space: normal;
   line-height: 1.45;
 }
+
+/* No totals for the period: hide the row; the list's own empty state below
+   already says there is nothing recorded. */
+.exp-totals-row:not(:has(.exp-total-chip)) {
+  display: none;
+}
+
+/* Nothing saved: a neutral badge, so an empty count doesn't draw the eye. */
+.exp-voucher-count.exp-voucher-count-zero {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+}

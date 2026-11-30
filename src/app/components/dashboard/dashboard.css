@@ -315,7 +315,7 @@
 /* Card variants */
 .dash-card-income {
   border-color: var(--income-border);
-  background: color-mix(in srgb, var(--income-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--income-color) var(--tint-card), var(--surface));
 }
 
 .dash-card-income::before {
@@ -325,7 +325,7 @@
 
 .dash-card-budget {
   border-color: var(--budget-border);
-  background: color-mix(in srgb, var(--budget-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--budget-color) var(--tint-card), var(--surface));
 }
 
 .dash-card-budget::before {
@@ -335,7 +335,7 @@
 
 .dash-card-expense {
   border-color: var(--expense-border);
-  background: color-mix(in srgb, var(--expense-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--expense-color) var(--tint-card), var(--surface));
 }
 
 .dash-card-expense::before {
@@ -346,7 +346,7 @@
 /* Profit/Loss dynamic classes */
 .dash-card-profit {
   border-color: var(--profit-border);
-  background: color-mix(in srgb, var(--profit-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--profit-color) var(--tint-card), var(--surface));
 }
 
 .dash-card-profit::before {
@@ -356,7 +356,7 @@
 
 .dash-card-loss {
   border-color: var(--loss-border);
-  background: color-mix(in srgb, var(--loss-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--loss-color) var(--tint-card), var(--surface));
 }
 
 .dash-card-loss::before {
@@ -456,7 +456,7 @@
 /* Profit/Loss card classes (used via ts getProfitLossCardClass) */
 .balance-positive {
   border-color: var(--profit-border) !important;
-  background: color-mix(in srgb, var(--profit-color) 12%, var(--surface)) !important;
+  background: color-mix(in srgb, var(--profit-color) var(--tint-card), var(--surface)) !important;
 }
 
 .balance-positive::before {
@@ -466,7 +466,7 @@
 
 .balance-negative {
   border-color: var(--loss-border) !important;
-  background: color-mix(in srgb, var(--loss-color) 12%, var(--surface)) !important;
+  background: color-mix(in srgb, var(--loss-color) var(--tint-card), var(--surface)) !important;
 }
 
 .balance-negative::before {
@@ -1025,7 +1025,7 @@
   padding: 1.25rem 1.25rem 1rem;
   border-radius: var(--r-xl);
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  background: color-mix(in srgb, var(--accent) var(--tint-hero), var(--surface));
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
 }
 

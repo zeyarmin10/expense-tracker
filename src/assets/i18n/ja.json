@@ -970,6 +970,7 @@
   "VOUCHER_ERROR_MAX_IMAGES": "1つのレシートにつき最大{{max}}枚までアップロードできます。",
   "PREFERENCES_LABEL": "設定",
   "NAV_INVENTORY": "在庫",
+  "NAV_INVENTORY_SHORT": "在庫",
   "INVENTORY_TITLE": "在庫管理",
   "ENABLE_INVENTORY_LABEL": "ミニ在庫管理を有効にする",
   "ENABLE_INVENTORY_HINT": "商品ごとの在庫と利益を追跡します — 実物商品を販売する店舗向けです。",

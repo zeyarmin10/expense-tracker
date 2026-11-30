@@ -2838,3 +2838,16 @@ textarea.exp-float-input.full-form-item-name {
     background: var(--surface);
   }
 }
+
+/* No totals for the period: hide the row; the list's own empty state below
+   already says there is nothing recorded. */
+.exp-totals-row:not(:has(.exp-total-chip)) {
+  display: none;
+}
+
+/* Nothing saved: a neutral badge, so an empty count doesn't draw the eye. */
+.exp-voucher-count.exp-voucher-count-zero {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+}

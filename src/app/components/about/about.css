@@ -193,14 +193,12 @@
   }
 }
 
+/* Plain list items inside the section card — no card-in-card boxes. */
 .ab-feature-card {
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  padding: 0.85rem 0.9rem;
+  padding: 0.5rem 0;
 }
 
 .ab-feature-icon {

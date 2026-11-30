@@ -709,7 +709,7 @@ body.pnl-add-modal-open {
 /* Card variants */
 .pnl-card-income {
   border-color: var(--income-border);
-  background: color-mix(in srgb, var(--income-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--income-color) var(--tint-card), var(--surface));
 }
 
 .pnl-card-income::before {
@@ -718,7 +718,7 @@ body.pnl-add-modal-open {
 
 .pnl-card-expense {
   border-color: var(--expense-border);
-  background: color-mix(in srgb, var(--expense-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--expense-color) var(--tint-card), var(--surface));
 }
 
 .pnl-card-expense::before {
@@ -727,7 +727,7 @@ body.pnl-add-modal-open {
 
 .pnl-card-budget {
   border-color: var(--budget-border);
-  background: color-mix(in srgb, var(--budget-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--budget-color) var(--tint-card), var(--surface));
 }
 
 .pnl-card-budget::before {
@@ -736,7 +736,7 @@ body.pnl-add-modal-open {
 
 .pnl-card-balance {
   border-color: var(--bal-border);
-  background: color-mix(in srgb, var(--bal-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--bal-color) var(--tint-card), var(--surface));
 }
 
 .pnl-card-balance::before {
@@ -745,7 +745,7 @@ body.pnl-add-modal-open {
 
 .pnl-card-balance-negative {
   border-color: var(--loss-border);
-  background: color-mix(in srgb, var(--loss-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--loss-color) var(--tint-card), var(--surface));
 }
 
 .pnl-card-balance-negative::before {
@@ -755,7 +755,7 @@ body.pnl-add-modal-open {
 /* Profit/Loss dynamic classes (from getProfitLossCardClass) */
 .profit-loss-card {
   border-color: var(--profit-border) !important;
-  background: color-mix(in srgb, var(--profit-color) 12%, var(--surface)) !important;
+  background: color-mix(in srgb, var(--profit-color) var(--tint-card), var(--surface)) !important;
 }
 
 .profit-loss-card::before {
@@ -764,7 +764,7 @@ body.pnl-add-modal-open {
 
 .profit-loss-card-loss {
   border-color: var(--loss-border) !important;
-  background: color-mix(in srgb, var(--loss-color) 12%, var(--surface)) !important;
+  background: color-mix(in srgb, var(--loss-color) var(--tint-card), var(--surface)) !important;
 }
 
 .profit-loss-card-loss::before {
@@ -869,14 +869,11 @@ body.pnl-add-modal-open {
   flex-shrink: 0;
 }
 
-.pnl-toggle-pill-income {
-  background: var(--income-dim);
-  color: var(--income-color);
-}
-
+.pnl-toggle-pill-income,
 .pnl-toggle-pill-accent {
-  background: rgba(11, 116, 255, 0.1);
-  color: var(--accent);
+  /* Section-header icon: plain, no tinted tile (DESIGN.md §6). */
+  background: none;
+  color: var(--text-muted);
 }
 
 /* ── List Empty State ── */
@@ -2123,14 +2120,14 @@ app-date-input .di-trigger {
   gap: 0.75rem;
   padding: 0.85rem 0.9rem;
   border-radius: var(--r-md);
+  /* Plain row: no coloured side stripe or tinted fill (the amount is already green). */
   border: 1px solid var(--border);
-  border-left: 3px solid color-mix(in srgb, var(--income-color) 55%, transparent);
-  background: var(--surface-2);
+  background: var(--surface);
   transition: background 0.15s;
 }
 
 .pnl-income-card:hover {
-  background: var(--surface);
+  background: var(--surface-2);
 }
 
 .pnl-income-card-body {

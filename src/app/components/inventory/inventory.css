@@ -1968,3 +1968,10 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
   border-radius: var(--r-sm);
   text-align: left;
 }
+
+/* Phone: the fixed top bar already shows this page's name, so the in-page
+   title would only repeat it. Desktop has no such bar and keeps it. */
+@media (max-width: 991px) {
+  .inv-page-title { display: none; }
+  .inv-page-header { justify-content: flex-end; }
+}

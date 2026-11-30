@@ -545,7 +545,7 @@
             {{ "VOUCHER_SAVED_TITLE" | translate }}
           </h3>
           <div class="exp-list-header-right">
-            <span class="exp-voucher-count" *ngIf="displayedVouchers$ | async as vl">
+            <span class="exp-voucher-count" *ngIf="displayedVouchers$ | async as vl" [class.exp-voucher-count-zero]="vl.length === 0">
               {{ formatCount(vl.length) }}
             </span>
             <svg class="exp-collapse-chevron" [class.open]="isSavedVoucherListOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg>
@@ -656,7 +656,7 @@
       <div class="exp-totals-row">
         <ng-container *ngIf="totalExpensesByCurrency$ | async as totals">
           <ng-container
-            *ngIf="(totals | keyvalue).length > 0; else noTotalsForDate"
+            *ngIf="(totals | keyvalue).length > 0"
           >
             <lucide-icon [img]="iconCoins" [size]="16" class="exp-icon-warning"></lucide-icon>
             <button
@@ -813,11 +813,6 @@
         </div>
       </ng-template>
 
-      <ng-template #noTotalsForDate>
-        <span class="exp-no-totals"
-          >{{ "NO_TOTALS_FOR_DATE" | translate }}</span
-        >
-      </ng-template>
     </div>
     <!-- ── END PURCHASE LIST ── -->
   </div>

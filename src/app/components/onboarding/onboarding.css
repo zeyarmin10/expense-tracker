@@ -229,8 +229,8 @@
 }
 
 .ob-action-button-secondary .ob-action-icon {
-  color: #a78bfa;
-  background: rgba(167, 139, 250, 0.14);
+  color: var(--accent);
+  background: var(--accent-dim);
 }
 
 .ob-action-label {
@@ -277,7 +277,7 @@
 /* Personal card */
 .ob-card-personal {
   border-color: rgba(11,116,255,0.25);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  background: color-mix(in srgb, var(--accent) var(--tint-card), var(--surface));
 }
 
 .ob-card-personal::before {
@@ -301,7 +301,7 @@
   background: transparent;
 }
 
-.ob-card-join:hover { border-color: rgba(167,139,250,0.3); }
+.ob-card-join:hover { border-color: var(--border); }
 
 .ob-card-spaces::before {
   background: transparent;
@@ -383,8 +383,8 @@
 }
 
 .ob-icon-join {
-  background: rgba(167,139,250,0.1);
-  border: 1px solid rgba(167,139,250,0.2);
+  background: var(--accent-dim);
+  border: 1px solid var(--border);
 }
 
 .ob-icon-space {
@@ -522,10 +522,8 @@
   background: rgba(11,116,255,0.14);
   border: 1px solid rgba(11,116,255,0.24);
   color: var(--accent, var(--accent));
-  font-size: 0.64rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .ob-space-avatar {
@@ -721,8 +719,8 @@
 }
 
 :host-context(body.light-mode) .ob-action-button-secondary .ob-action-icon {
-  background: rgba(124, 58, 237, 0.11);
-  color: #7c3aed;
+  background: var(--accent-dim);
+  color: var(--accent);
 }
 
 /* ── Input row ── */
@@ -844,14 +842,14 @@
 }
 
 .ob-btn-outline {
-  background: rgba(167,139,250,0.2);
-  color: #a78bfa;
-  border: 1px solid rgba(167,139,250,0.3);
+  background: transparent;
+  color: var(--text-sub);
+  border: 1px solid var(--border);
 }
 
 .ob-btn-outline:not(:disabled):hover {
-  background: #a78bfa;
-  color: #0a0c10;
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 .ob-btn-arrow {
@@ -1048,8 +1046,8 @@
   place-items: center;
   margin-bottom: 0.65rem;
   border-radius: 50%;
-  color: #a78bfa;
-  background: rgba(167, 139, 250, 0.12);
+  color: var(--accent);
+  background: var(--accent-dim);
 }
 
 .ob-join-modal-copy {

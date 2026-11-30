@@ -47,9 +47,11 @@ stays normal `--text`. Never use a saturated fill, white-on-colour or a gradient
 
 | Card | Background | Border |
 |---|---|---|
-| Hero (Dashboard balance, Cash Flow net) | `color-mix(in srgb, var(--accent) 14%, var(--surface))` | `color-mix(in srgb, var(--accent) 30%, var(--border))` |
-| Summary/stat cards (income, expense, budget, profit, loss…) | `color-mix(in srgb, var(--<meaning>-color) 12%, var(--surface))` | the card's existing `--<meaning>-border` / `--border` |
+| Hero (Dashboard balance, Cash Flow net) | `color-mix(in srgb, var(--accent) var(--tint-hero), var(--surface))` | `color-mix(in srgb, var(--accent) 30%, var(--border))` |
+| Summary/stat cards (income, expense, budget, profit, loss…) | `color-mix(in srgb, var(--<meaning>-color) var(--tint-card), var(--surface))` | the card's existing `--<meaning>-border` / `--border` |
 
+`--tint-hero` is 14% in both themes, and `--tint-card` is 12% in light mode and 9% in dark mode, because a warm
+colour mixed into navy turns muddy quickly. Don't hard-code percentages.
 A deficit keeps the same card and colours only the amount (`--loss-color`). Plain content cards (lists,
 forms, settings) stay `--surface` with no tint.
 

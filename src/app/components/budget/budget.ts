@@ -1555,7 +1555,18 @@ export class BudgetComponent implements OnInit, OnDestroy {
 
     const isLight = document.body.classList.contains('light-mode');
     const gridColor = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.05)';
-    const tickColor = getComputedStyle(canvas).getPropertyValue('--text-sub').trim();
+    const canvasStyle = getComputedStyle(canvas);
+    const tickColor = canvasStyle.getPropertyValue('--text-sub').trim();
+    // Bars use the app's meaning colours (budget blue, expense amber) for the
+    // current theme instead of Chart.js-style defaults.
+    const budgetColor = canvasStyle.getPropertyValue('--budget-color').trim() || '#60a5fa';
+    const expenseColor = canvasStyle.getPropertyValue('--expense-color').trim() || '#f4b11a';
+    data?.datasets?.forEach((ds: any, i: number) => {
+      const color = i === 0 ? budgetColor : expenseColor;
+      ds.backgroundColor = color;
+      ds.borderColor = color;
+      ds.borderWidth = 0;
+    });
 
     try {
       this.chartInstance = new Chart(canvas, {
@@ -1579,7 +1590,9 @@ export class BudgetComponent implements OnInit, OnDestroy {
               stacked: false,
               beginAtZero: true,
               grid: { display: false },
-              ticks: { color: tickColor },
+              // Flat month labels, thinned out when they don't fit, instead of
+              // a crowded 45° slant on phones.
+              ticks: { color: tickColor, maxRotation: 0, autoSkip: true, autoSkipPadding: 8 },
             },
             y: {
               stacked: false,

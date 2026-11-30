@@ -25,7 +25,7 @@
 
 .noti-admin-header {
   border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  background: color-mix(in srgb, var(--accent) var(--tint-card), var(--surface));
   border-radius: var(--r-sm);
   padding: 1.2rem;
 }

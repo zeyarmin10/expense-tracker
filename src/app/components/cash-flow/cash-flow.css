@@ -46,7 +46,7 @@
   padding: 1.25rem 1.25rem 1.1rem;
   border-radius: var(--r-xl);
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  background: color-mix(in srgb, var(--accent) var(--tint-hero), var(--surface));
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
 }
 

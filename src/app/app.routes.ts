@@ -86,7 +86,7 @@ export const routes: Routes = [
       {
         path: 'category',
         loadComponent: () => import('./components/category/category').then((m) => m.Category),
-        data: { titleKey: 'CREATE_CATEGORY_TITLE' },
+        data: { titleKey: 'NAV_CATEGORY' },
       },
       {
         path: 'inventory',

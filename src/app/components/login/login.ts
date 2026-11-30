@@ -1,7 +1,9 @@
 import {
   Component,
+  ElementRef,
   HostListener,
   OnInit,
+  ViewChild,
   inject,
   ChangeDetectorRef,
   OnDestroy,
@@ -140,6 +142,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   translate = inject(TranslateService);
   private cdr = inject(ChangeDetectorRef);
+  @ViewChild('authCard') private authCard?: ElementRef<HTMLElement>;
 
   currentLang: string;
   private inviteCode: string | null = null; // Variable to store invite code
@@ -562,6 +565,48 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   toggleMode(): void {
+    this.animateAuthCardHeight(() => this.applyModeToggle());
+  }
+
+  /**
+   * Runs `change`, then grows/shrinks the card from its old height to the new
+   * one instead of letting it jump (the Login and Register panes differ a lot
+   * in height). The panes themselves fade/slide in via CSS.
+   */
+  private animateAuthCardHeight(change: () => void): void {
+    const card = this.authCard?.nativeElement;
+    const reduceMotion = typeof window !== 'undefined'
+      && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!card || reduceMotion) {
+      change();
+      return;
+    }
+
+    const from = card.getBoundingClientRect().height;
+    card.style.transition = 'none';
+    card.style.height = '';
+    change();
+    this.cdr.detectChanges();
+    const to = card.getBoundingClientRect().height;
+    if (Math.abs(to - from) < 1) return;
+
+    card.style.height = `${from}px`;
+    void card.offsetHeight; // commit the start height before transitioning
+    card.style.transition = 'height 0.28s cubic-bezier(0.4, 0, 0.2, 1)';
+    card.style.height = `${to}px`;
+
+    const done = (event?: TransitionEvent) => {
+      if (event && (event.target !== card || event.propertyName !== 'height')) return;
+      card.removeEventListener('transitionend', done);
+      card.style.transition = '';
+      card.style.height = '';
+    };
+    card.addEventListener('transitionend', done);
+    // Fallback in case transitionend never fires (e.g. tab hidden mid-switch).
+    setTimeout(() => done(), 400);
+  }
+
+  private applyModeToggle(): void {
     this.isLoginMode = !this.isLoginMode;
     this.showEmailForm = false;
     this.errorMessage = null;

@@ -254,7 +254,7 @@
 
 .summary-card.highlight {
   border-color: var(--income-border);
-  background: color-mix(in srgb, var(--income-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--income-color) var(--tint-card), var(--surface));
 }
 
 .summary-card.highlight::before {
@@ -514,7 +514,7 @@
   padding: 1rem 1.1rem;
   border: 1px solid color-mix(in srgb, var(--success) 28%, var(--border));
   border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--success) 12%, var(--surface));
+  background: color-mix(in srgb, var(--success) var(--tint-card), var(--surface));
 }
 
 .srpt-margin-header {

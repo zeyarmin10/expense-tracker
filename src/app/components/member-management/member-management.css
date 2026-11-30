@@ -97,25 +97,24 @@
 }
 
 .mm-panel-title {
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  color: var(--text);
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
 .mm-title-accent {
-  color: var(--accent);
+  color: var(--text);
 }
 
 .mm-title-warning {
-  color: var(--warning);
+  color: var(--text);
 }
 
 .mm-title-success {
-  color: var(--success);
+  color: var(--text);
 }
 
 .mm-badge {
@@ -287,8 +286,8 @@
 /* Make the signed-in member easy to identify without changing the row's
    layout or obscuring the owner/admin role badges. */
 .mm-item.mm-item-current {
+  /* "You" row: a light tint only — no side stripe on top of it. */
   background: var(--accent-dim);
-  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .mm-item.mm-item-current:hover {
@@ -482,4 +481,10 @@
     width: 36px;
     height: 36px;
   }
+}
+
+/* Phone: the fixed top bar already shows this page's name, so the in-page
+   title would only repeat it. Desktop has no such bar and keeps it. */
+@media (max-width: 991px) {
+  .mm-page-title { display: none; }
 }

@@ -261,9 +261,8 @@
   border: 1px solid var(--border);
   border-radius: var(--r-xl);
   padding: 1.75rem 1.5rem;
-  box-shadow:
-    0 0 0 1px rgba(11, 116, 255, 0.05),
-    0 24px 60px rgba(0, 0, 0, 0.5);
+  /* Soft neutral lift — the heavy dark shadow looked dirty on light mode. */
+  box-shadow: 0 12px 32px -18px rgba(2, 8, 23, 0.45);
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -936,9 +935,7 @@
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: 0.9rem 1.5rem;
-  box-shadow:
-    0 0 0 1px rgba(11, 116, 255, 0.04),
-    0 8px 32px rgba(0, 0, 0, 0.3);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -977,5 +974,41 @@
 
   .lgn-card {
     padding: 2.25rem 2.25rem;
+  }
+}
+
+/* ── Login / Register switch ──
+   Each mode lives in its own pane (the card's direct flex child), laid out
+   like the card used to lay out its children. A new pane slides in from the
+   side of the tab that was tapped while the card's height eases (login.ts). */
+.lgn-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  animation: lgn-pane-in 0.28s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.lgn-pane-login {
+  --lgn-pane-from: -16px;
+}
+
+.lgn-pane-register {
+  --lgn-pane-from: 16px;
+}
+
+@keyframes lgn-pane-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--lgn-pane-from, 0));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lgn-pane {
+    animation: none;
   }
 }

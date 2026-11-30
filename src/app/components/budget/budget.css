@@ -108,12 +108,12 @@
   padding: var(--bgt-inset);
   border: 1px solid var(--budget-border);
   border-radius: var(--bgt-radius);
-  background: color-mix(in srgb, var(--budget-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--budget-color) var(--tint-card), var(--surface));
 }
 
 .bgt-overview[data-level='over'] {
   border-color: color-mix(in srgb, var(--danger) 36%, var(--border));
-  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  background: color-mix(in srgb, var(--danger) var(--tint-card), var(--surface));
 }
 
 .bgt-overview-main {
@@ -318,8 +318,9 @@ summary.bgt-panel-heading:hover {
   height: 33px;
   flex: none;
   border-radius: var(--r-md);
-  background: var(--budget-dim);
-  color: var(--budget-color);
+  /* Section-header icon: plain, no tinted tile (DESIGN.md §6). */
+  background: none;
+  color: var(--text-muted);
 }
 
 .bgt-panel-icon-spending {

@@ -86,7 +86,7 @@
     </div>
 
     <!-- Card -->
-    <div class="lgn-card" *ngIf="!showPreferencesStep && !showForgotPassword">
+    <div class="lgn-card" #authCard *ngIf="!showPreferencesStep && !showForgotPassword">
       <!-- Tab switcher -->
       <div class="lgn-tabs">
         <button class="lgn-tab" [class.active]="isLoginMode" type="button" (click)="isLoginMode || toggleMode()">
@@ -98,8 +98,9 @@
         <div class="lgn-tab-indicator" [class.right]="!isLoginMode"></div>
       </div>
 
-      <!-- LOGIN MODE: Google first, email collapsible -->
-      <ng-container *ngIf="isLoginMode">
+      <!-- LOGIN MODE: Google first, email collapsible.
+           Each mode is its own pane so it can slide/fade in on switch. -->
+      <div class="lgn-pane lgn-pane-login" *ngIf="isLoginMode">
         <!-- Proactive heads-up for Myanmar-based users — some ISPs there
              throttle/block Google's auth endpoints without a VPN. Shown
              up front so a failed sign-in doesn't leave the user guessing. -->
@@ -180,10 +181,10 @@
             </button>
           </form>
         </div>
-      </ng-container>
+      </div>
 
       <!-- REGISTER MODE: normal form -->
-      <ng-container *ngIf="!isLoginMode">
+      <div class="lgn-pane lgn-pane-register" *ngIf="!isLoginMode">
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="lgn-form" autocomplete="off">
           <!-- Name -->
           <div class="lgn-field">
@@ -256,7 +257,7 @@
             <span class="lgn-btn-arrow">→</span>
           </button>
         </form>
-      </ng-container>
+      </div>
     </div>
     <!-- END card -->
 

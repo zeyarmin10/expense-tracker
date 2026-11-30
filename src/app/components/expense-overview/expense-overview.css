@@ -382,7 +382,7 @@
 }
 
 .summary-card.highlight {
-  background: color-mix(in srgb, var(--expense-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--expense-color) var(--tint-card), var(--surface));
 }
 
 .summary-card.highlight::before {
@@ -424,13 +424,14 @@
 }
 
 .summary-sub span {
-  color: var(--info);
+  color: var(--text);
+  font-weight: 600;
   font-size: 0.82rem;
 }
 
 .category-highlight-card {
   grid-column: 1 / -1;
-  background: color-mix(in srgb, var(--expense-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--expense-color) var(--tint-card), var(--surface));
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -450,7 +451,7 @@
   width: 42px;
   height: 42px;
   border-radius: var(--r-md);
-  background: var(--surface-2);
+  background: var(--expense-dim);
   color: var(--expense-color);
   display: flex;
   align-items: center;

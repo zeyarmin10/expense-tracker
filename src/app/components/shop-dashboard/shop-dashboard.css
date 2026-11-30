@@ -13,9 +13,15 @@
   gap: 0.7rem;
 }
 
+/* Phone: sales and purchases side by side, net profit across the full width —
+   three stacked full-width cards took half the screen. */
 @media (max-width: 600px) {
   .shopdash-stats-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .shopdash-stats-row > .shopdash-stat-card:last-child {
+    grid-column: 1 / -1;
   }
 }
 
@@ -43,7 +49,7 @@
 .shopdash-stat-sales {
   color: var(--income-color);
   border-color: var(--income-border);
-  background: color-mix(in srgb, var(--income-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--income-color) var(--tint-card), var(--surface));
 }
 
 .shopdash-stat-sales::before {
@@ -57,7 +63,7 @@
 .shopdash-stat-purchases {
   color: var(--expense-color);
   border-color: var(--expense-border);
-  background: color-mix(in srgb, var(--expense-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--expense-color) var(--tint-card), var(--surface));
 }
 
 .shopdash-stat-purchases::before {
@@ -71,7 +77,7 @@
 .shopdash-stat-profit {
   color: var(--profit-color);
   border-color: var(--profit-border);
-  background: color-mix(in srgb, var(--profit-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--profit-color) var(--tint-card), var(--surface));
 }
 
 .shopdash-stat-profit::before {
@@ -85,7 +91,7 @@
 .shopdash-stat-loss {
   color: var(--loss-color);
   border-color: var(--loss-border);
-  background: color-mix(in srgb, var(--loss-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--loss-color) var(--tint-card), var(--surface));
 }
 
 .shopdash-stat-loss::before {
@@ -98,10 +104,8 @@
 
 .shopdash-stat-label {
   display: block;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -132,12 +136,16 @@
   color: #fff;
 }
 
+/* One accent: the sale is the primary action; purchase is the secondary one.
+   (White text on the light green/blue fills was hard to read in dark mode.) */
 .shopdash-quick-sale {
-  background: var(--success, #10b981);
+  background: var(--accent);
 }
 
 .shopdash-quick-purchase {
-  background: var(--info, #0b74ff);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--accent);
 }
 
 .shopdash-quick-btn-secondary {
@@ -150,15 +158,15 @@
   font-size: 0.82rem;
   font-weight: 700;
   text-decoration: none;
-  border: 1px solid var(--budget-border);
-  background: var(--budget-dim);
-  color: var(--budget-color);
+  border: 1px dashed var(--border);
+  background: transparent;
+  color: var(--text-sub);
   transition: border-color 0.15s, background 0.15s;
 }
 
 .shopdash-quick-btn-secondary:hover {
-  border-color: var(--budget-color);
-  background: var(--budget-dim);
+  border-color: var(--accent);
+  background: var(--surface-2);
 }
 
 .shopdash-stock-warning {
@@ -230,7 +238,7 @@
 
 .shopdash-panel-good {
   border-color: var(--income-border);
-  background: color-mix(in srgb, var(--income-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--income-color) var(--tint-card), var(--surface));
 }
 
 .shopdash-panel-good::before {
@@ -239,7 +247,7 @@
 
 .shopdash-panel-bad {
   border-color: var(--loss-border);
-  background: color-mix(in srgb, var(--loss-color) 12%, var(--surface));
+  background: color-mix(in srgb, var(--loss-color) var(--tint-card), var(--surface));
 }
 
 .shopdash-panel-bad::before {
@@ -251,15 +259,13 @@
   align-items: center;
   gap: 0.4rem;
   margin: 0 0 0.6rem;
-  font-size: 0.68rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text);
 }
 
 .shopdash-panel-title-good {
-  color: var(--success, #10b981);
+  color: var(--text);
 }
 
 .shopdash-panel-title-bad {

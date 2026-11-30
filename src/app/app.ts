@@ -299,6 +299,10 @@ export class App implements OnInit, AfterViewInit {
       '/privacy-policy':     'NAV_PRIVACY_POLICY',
       '/notification-admin': 'NOTI_ADMIN_TITLE',
       '/about':              'NAV_ABOUT',
+      '/inventory':          'NAV_INVENTORY',
+      '/sales':              'NAV_SALES',
+      '/purchase':           'NAV_PURCHASE',
+      '/sales-report':       'NAV_SALES_REPORT',
     };
 
     const currentUrl$ = this.router.events.pipe(

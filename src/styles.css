@@ -33,6 +33,10 @@
   --r-lg: 16px;
   --r-xl: 20px;
   --r-pill: 999px;
+  /* Light tint strength for summary/hero cards (see DESIGN.md §2). Dark mode
+     uses less: a warm colour mixed into navy turns muddy quickly. */
+  --tint-card: 9%;
+  --tint-hero: 14%;
   /* Set from app.ts while the native keyboard is visible. */
   --keyboard-inset: 0px;
   /* Android edge-to-edge WebViews can report a zero CSS safe-area inset even
@@ -575,6 +579,8 @@ body:has(.lb-overlay.lb-open) .swal2-container {
 
 /* ── Light Mode ── */
 body.light-mode {
+  --tint-card: 12%;
+  --tint-hero: 14%;
   background-color: #f4f8ff;
   color: #1a202c;
   --bg: #f4f8ff;

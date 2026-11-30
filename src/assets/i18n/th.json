@@ -970,6 +970,7 @@
   "VOUCHER_ERROR_MAX_IMAGES": "อัปโหลดได้สูงสุด {{max}} รูปต่อใบเสร็จ",
   "PREFERENCES_LABEL": "การตั้งค่า",
   "NAV_INVENTORY": "คลังสินค้า",
+  "NAV_INVENTORY_SHORT": "คลังสินค้า",
   "INVENTORY_TITLE": "คลังสินค้า",
   "ENABLE_INVENTORY_LABEL": "เปิดใช้งาน Mini Inventory",
   "ENABLE_INVENTORY_HINT": "ติดตามสต็อกและกำไรต่อสินค้าแต่ละชิ้น — สำหรับร้านค้าที่ขายสินค้าจริง",
