@@ -53,11 +53,6 @@ stays normal `--text`. Never use a saturated fill, white-on-colour or a gradient
 A deficit keeps the same card and colours only the amount (`--loss-color`). Plain content cards (lists,
 forms, settings) stay `--surface` with no tint.
 
-**Exception: Expense Overview highlight cards** (Total Expenses, Most Expensive Category) use a soft radial
-glow instead of a flat tint. The user asked for this explicitly:
-`radial-gradient(130% 150% at 100% 0%, color-mix(in srgb, var(--expense-color) 24%, var(--surface)) 0%, color-mix(in srgb, var(--expense-color) 6%, var(--surface)) 70%)`.
-Keep it this soft, and don't spread radial gradients to other cards unless the user asks for it.
-
 ## 3. Radius
 
 The radius tokens are also in `:root` in [src/styles.css](src/styles.css). Always use one of them:

@@ -382,10 +382,7 @@
 }
 
 .summary-card.highlight {
-  /* Soft radial glow from the top-right corner, fading to a light tint. */
-  background: radial-gradient(130% 150% at 100% 0%,
-    color-mix(in srgb, var(--expense-color) 24%, var(--surface)) 0%,
-    color-mix(in srgb, var(--expense-color) 6%, var(--surface)) 70%);
+  background: color-mix(in srgb, var(--expense-color) 12%, var(--surface));
 }
 
 .summary-card.highlight::before {
@@ -433,10 +430,7 @@
 
 .category-highlight-card {
   grid-column: 1 / -1;
-  /* Soft radial glow from the top-right corner, fading to a light tint. */
-  background: radial-gradient(130% 150% at 100% 0%,
-    color-mix(in srgb, var(--expense-color) 24%, var(--surface)) 0%,
-    color-mix(in srgb, var(--expense-color) 6%, var(--surface)) 70%);
+  background: color-mix(in srgb, var(--expense-color) 12%, var(--surface));
   display: flex;
   align-items: center;
   gap: 1rem;
