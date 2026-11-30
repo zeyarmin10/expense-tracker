@@ -162,7 +162,7 @@
             <section class="exp-personal-amount-card">
               <div class="exp-personal-field-heading">
                 <span>{{ 'AMOUNT' | translate }}</span>
-                <span class="exp-personal-currency-code">{{ userProfile?.currency || 'MMK' }}</span>
+                <span class="exp-personal-currency-code">{{ formatService.currencyLabel(userProfile?.currency || 'MMK') }}</span>
               </div>
               <div class="exp-amount-hero exp-float-field">
                 <input
@@ -173,7 +173,7 @@
                   [value]="priceDisplayValue"
                   (input)="onPriceInput($event, newExpenseForm, 'price')"
                   (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : ''); newExpenseForm.get('price')?.markAsTouched()"
-                  placeholder="12,345"
+                  [placeholder]="formatService.amountPlaceholder()"
                   [class.is-invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"
                 />
               </div>
@@ -212,7 +212,7 @@
             <section class="exp-personal-amount-card">
               <div class="exp-personal-field-heading">
                 <span>{{ 'AMOUNT' | translate }}</span>
-                <span class="exp-personal-currency-code">{{ userProfile?.currency || 'MMK' }}</span>
+                <span class="exp-personal-currency-code">{{ formatService.currencyLabel(userProfile?.currency || 'MMK') }}</span>
               </div>
               <div class="exp-amount-hero exp-float-field">
                 <input
@@ -223,7 +223,7 @@
                   [value]="priceDisplayValue"
                   (input)="onPriceInput($event, newExpenseForm, 'price')"
                   (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : ''); newExpenseForm.get('price')?.markAsTouched()"
-                  placeholder="12,345"
+                  [placeholder]="formatService.amountPlaceholder()"
                   [class.is-invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"
                 />
               </div>
@@ -318,8 +318,10 @@
             </div>
 
             <div class="exp-form-row exp-form-row-qty-unit">
-              <!-- Quantity -->
+              <!-- Quantity — visible label, because the field starts filled ("1")
+                   so a placeholder alone never shows. -->
               <div class="exp-float-field">
+                <label class="exp-mini-label" for="quantity">{{ 'QUANTITY_LABEL' | translate }}</label>
                 <input
                   type="number"
                   class="exp-float-input full-form-quantity"
@@ -337,12 +339,13 @@
               </div>
               <!-- Unit -->
               <div class="exp-float-field">
+                <label class="exp-mini-label" for="unit">{{ 'EXPENSE_UNIT_LABEL' | translate }}</label>
                 <input
                   type="text"
                   class="exp-float-input full-form-unit"
                   id="unit"
                   formControlName="unit"
-                  [placeholder]="('EXPENSE_UNIT_LABEL' | translate) + ' (' + ('OPTIONAL' | translate) + ')'"
+                  [placeholder]="'OPTIONAL' | translate"
                   maxlength="20"
                 />
               </div>
@@ -352,7 +355,7 @@
             <section class="exp-personal-full-amount exp-personal-amount-card">
               <div class="exp-personal-field-heading">
                 <span>{{ 'AMOUNT' | translate }}</span>
-                <span class="exp-personal-currency-code">{{ userProfile?.currency || 'MMK' }}</span>
+                <span class="exp-personal-currency-code">{{ formatService.currencyLabel(userProfile?.currency || 'MMK') }}</span>
               </div>
               <div class="exp-amount-hero exp-float-field">
                 <input
@@ -363,7 +366,7 @@
                   [value]="priceDisplayValue"
                   (input)="onPriceInput($event, newExpenseForm, 'price')"
                   (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : ''); newExpenseForm.get('price')?.markAsTouched()"
-                  placeholder="12,345"
+                  [placeholder]="formatService.amountPlaceholder()"
                   [class.is-invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"
                 />
               </div>
@@ -375,7 +378,7 @@
             <!-- Live total (quantity × price) -->
             <div class="exp-total-hint" *ngIf="fullFormTotal !== null">
               {{ 'TOTAL_COST_LABEL' | translate }}:
-              <span class="exp-total-hint-amount">{{ formatWithCommas(fullFormTotal) }} {{ userProfile?.currency || 'MMK' }}</span>
+              <span class="exp-total-hint-amount">{{ formatService.formatAmountWithSymbol(fullFormTotal, userProfile?.currency || 'MMK') }}</span>
             </div>
           </ng-container>
 
@@ -662,7 +665,7 @@
                 class="exp-voucher-multi-badge"
               >
                 <lucide-icon [img]="iconImage" [size]="14"></lucide-icon>
-                {{ voucher.imageCount }}
+                {{ formatService.formatCount(voucher.imageCount ?? 0) }}
               </span>
             </button>
 

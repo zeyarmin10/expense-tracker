@@ -155,7 +155,7 @@ export class App implements OnInit, AfterViewInit {
   private themeService = inject(ThemeService);
   private notificationService = inject(NotificationService);
   private appUpdateService = inject(AppUpdateService);
-  private formatService = inject(FormatService);
+  protected formatService = inject(FormatService);
   private documentTitle = inject(Title);
   private ngZone = inject(NgZone);
 

@@ -47,7 +47,7 @@
           <section class="pnl-amount-card">
             <div class="pnl-amount-card-heading">
               <span>{{ 'AMOUNT' | translate }}</span>
-              <span>{{ userProfile?.currency || 'MMK' }}</span>
+              <span>{{ formatService.currencyLabel(userProfile?.currency || 'MMK') }}</span>
             </div>
             <div class="pnl-amount-hero pnl-float-field">
               <input type="text" inputmode="decimal" id="incomeAmount"
@@ -55,7 +55,7 @@
                 [value]="incomeAmountDisplay"
                 (input)="onIncomeAmountInput($event)"
                 (focus)="incomeAmountDisplay = (incomeForm.get('amount')?.value > 0 ? formatWithCommas(incomeForm.get('amount')?.value) : ''); incomeForm.get('amount')?.markAsTouched()"
-                placeholder="12,345"
+                [placeholder]="formatService.amountPlaceholder()"
                 [class.is-invalid]="incomeForm.controls['amount'].invalid && incomeForm.controls['amount'].touched" />
             </div>
           </section>

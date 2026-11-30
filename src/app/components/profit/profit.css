@@ -2156,3 +2156,44 @@ app-date-input .di-trigger {
   font-style: italic;
   min-width: 0;
 }
+
+/* Income totals use the income colour, not the amber expense styling they
+   inherit from expense.css (loaded after this file, hence two classes). */
+.pnl-income-page .exp-total-chip {
+  border-color: var(--income-border);
+  background: var(--income-dim);
+}
+
+.pnl-income-page .exp-total-amt,
+.pnl-income-page .exp-date-total {
+  color: var(--income-color);
+}
+
+.pnl-income-page .exp-date-total {
+  border-color: var(--income-border);
+  background: var(--income-dim);
+}
+
+/* Phone: the form fills the sheet and the Save button sits at the bottom
+   (thumb reach), staying visible while the fields scroll. */
+@media (max-width: 991.98px) {
+  .pnl-add-modal-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pnl-add-modal-body > .pnl-form {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pnl-add-modal-body .pnl-form-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    background: var(--surface);
+  }
+}

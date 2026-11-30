@@ -2243,6 +2243,15 @@ body.light-mode .exp-item {
   flex-direction: column;
 }
 
+/* Small always-visible label above a field (used where a placeholder
+   alone would disappear, e.g. a pre-filled quantity). */
+.exp-mini-label {
+  margin: 0 0 0.3rem 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
 /* When used as a group (currency badge + input side by side) */
 .exp-float-group {
   flex-direction: row;
@@ -2804,4 +2813,28 @@ textarea.exp-float-input.full-form-item-name {
   overflow: hidden;
   overflow-wrap: anywhere;
   font-family: inherit;
+}
+
+/* Phone: the form fills the sheet and the Save button sits at the bottom
+   (thumb reach), staying visible while the fields scroll. */
+@media (max-width: 991.98px) {
+  .exp-add-modal-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .exp-add-modal-body > .exp-form {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .exp-add-modal-body .exp-form-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    background: var(--surface);
+  }
 }

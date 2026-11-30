@@ -578,7 +578,7 @@
                 class="exp-voucher-multi-badge"
               >
                 <lucide-icon [img]="iconImage" [size]="14"></lucide-icon>
-                {{ voucher.imageCount }}
+                {{ formatService.formatCount(voucher.imageCount ?? 0) }}
               </span>
             </button>
 
@@ -1027,7 +1027,7 @@
       </div>
 
       <div class="exp-amount-hero exp-float-field exp-float-group">
-        <span class="exp-currency-badge exp-amount-hero-currency">{{ userProfile?.currency || 'MMK' }}</span>
+        <span class="exp-currency-badge exp-amount-hero-currency">{{ formatService.currencyLabel(userProfile?.currency || 'MMK') }}</span>
         <div class="exp-float-field" style="flex: 1; min-width: 0">
           <input type="text" inputmode="decimal" class="exp-float-input exp-float-input-joined exp-amount-hero-input"
             id="edit-price"
@@ -1044,7 +1044,7 @@
 
       <div class="exp-total-hint" *ngIf="fullFormTotal !== null">
         {{ 'TOTAL_COST_LABEL' | translate }}:
-        <span class="exp-total-hint-amount">{{ formatWithCommas(fullFormTotal) }} {{ userProfile?.currency || 'MMK' }}</span>
+        <span class="exp-total-hint-amount">{{ formatService.formatAmountWithSymbol(fullFormTotal, userProfile?.currency || 'MMK') }}</span>
       </div>
 
       <div class="exp-form-footer">

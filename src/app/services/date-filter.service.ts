@@ -89,8 +89,15 @@ export function formatDateFilterLabel(
   today = new Date(),
 ): string {
   const { full, short, month, abbreviatedMonths, wideMonths } = getDateLabelFormatters(language);
-  const formatFull = (date: Date) => formatDateLabel(date, full, abbreviatedMonths);
-  const formatShort = (date: Date) => formatDateLabel(date, short, abbreviatedMonths);
+  // Browser ICU often has no my-MM date pattern and falls back to "Mon d, y".
+  // Burmese reads day-month-year ("၃၀ နို ၂၀၂၆"), matching FormatService.
+  const isMy = (language || '').toLowerCase().split('-')[0] === 'my';
+  const myNum = (n: number) => new Intl.NumberFormat('my-MM', { numberingSystem: 'mymr', useGrouping: false }).format(n);
+  const myShort = (date: Date) => `${myNum(date.getDate())} ${abbreviatedMonths?.[date.getMonth()] ?? ''}`;
+  const formatFull = (date: Date) => isMy
+    ? `${myShort(date)} ${myNum(date.getFullYear())}`
+    : formatDateLabel(date, full, abbreviatedMonths);
+  const formatShort = (date: Date) => isMy ? myShort(date) : formatDateLabel(date, short, abbreviatedMonths);
   const formatRange = (start: Date, end: Date) =>
     `${start.getFullYear() === end.getFullYear() ? formatShort(start) : formatFull(start)} – ${formatFull(end)}`;
 

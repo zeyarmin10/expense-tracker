@@ -60,7 +60,7 @@ import {
   getCurrentSpaceRole,
   isPersonalContext,
 } from '../../services/user-data';
-import { BURMESE_MONTH_FULL_NAMES } from '../../core/constants/app.constants';
+import { BURMESE_MONTH_ABBREVIATIONS, BURMESE_MONTH_FULL_NAMES } from '../../core/constants/app.constants';
 import { DateRangeInputComponent } from '../common/date-range-input/date-range-input.component';
 import { FormatService } from '../../services/format.service';
 import { CurrentSpaceTitleComponent } from '../common/current-space-title/current-space-title.component';
@@ -1177,10 +1177,15 @@ export class Expense implements OnInit, OnDestroy {
       return BURMESE_MONTH_FULL_NAMES[en] ?? en;
     };
 
-    // Returns localized date string; withYear controls whether year is appended
+    const myMonthShort = (d: Date): string => {
+      const en = this.datePipe.transform(d, 'MMM', undefined, 'en') as keyof typeof BURMESE_MONTH_ABBREVIATIONS;
+      return BURMESE_MONTH_ABBREVIATIONS[en] ?? en;
+    };
+
+    // Same pattern as FormatService/date filter labels: "၃၀ နို ၂၀၂၆" / "Nov 30, 2026".
     const fmt = (d: Date, withYear = true): string => {
       if (isMy) {
-        const base = `${toMy(d.getDate())} ${myMonth(d)}`;
+        const base = `${toMy(d.getDate())} ${myMonthShort(d)}`;
         return withYear ? `${base} ${toMy(d.getFullYear())}` : base;
       }
       return withYear

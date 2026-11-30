@@ -795,7 +795,9 @@ export class BudgetComponent implements OnInit, OnDestroy {
         });
 
         return Array.from(monthlyDataMap.values()).sort((a, b) => b.sortDate.getTime() - a.sortDate.getTime());
-      })
+      }),
+      // Read by both the panel's count badge and its list.
+      shareReplay({ bufferSize: 1, refCount: true }),
     );
 
     this.budgetOverview$ = filteredData$.pipe(

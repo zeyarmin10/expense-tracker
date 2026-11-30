@@ -157,6 +157,11 @@ budget blue, or `--danger` when over).
 - Format through `FormatService`: `formatCount`, `formatFixed`, `formatAmountShort*`,
   `formatAmountWithSymbol*` and `formatLocalized*`. They switch to Myanmar (or Thai/Khmer) digits based on
   the app language. Don't call `toLocaleString` / `toFixed` directly in templates.
+- **Dates use one pattern everywhere.** English is `Nov 30, 2026`, Burmese is `၃၀ နို ၂၀၂၆` (day, short month,
+  year), and a whole month is `November 2026` / `နိုဝင်ဘာ ၂၀၂၆`. Use `formatLocalizedDate` or
+  `formatDateFilterLabel`, and don't build new date strings by hand.
+- Show the currency as `formatService.currencyLabel(code)` ("ကျပ်" / "Kyat"), never the raw code `MMK`.
+  Amount placeholders use `formatService.amountPlaceholder()`.
 - Number inputs accept local digits (see [src/app/utils/local-digits.ts](src/app/utils/local-digits.ts)).
 - Use light haptics only for confirmations and swipe-close (see [src/app/utils/haptics.ts](src/app/utils/haptics.ts)).
 

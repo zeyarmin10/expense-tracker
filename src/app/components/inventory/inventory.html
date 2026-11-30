@@ -130,6 +130,9 @@
           </button>
           </div>
 
+          <!-- Subscribes the stock summary on this tab too, so each row can show its
+               current stock (the object wrapper keeps the list visible while it loads). -->
+          <ng-container *ngIf="{ stock: stockSummary$ | async } as stockVm">
           <ng-container *ngIf="filteredProducts(products) as filteredProducts">
             <div class="inv-empty" *ngIf="!isLoadingProducts && filteredProducts.length === 0">
               {{ (products.length === 0 ? 'INVENTORY_EMPTY_PRODUCTS' : 'CUSTOM_SELECT_NO_RESULTS') | translate }}
@@ -165,6 +168,18 @@
                         [innerHTML]="formatService.formatAmountShortHtml(product.sellingPrice, currency)"></span>
                     </span>
                   </div>
+                  <ng-container *ngIf="productStock(product.id) as stock">
+                    <span class="inv-product-stock" *ngIf="product.isActive !== false"
+                      [class.inv-product-stock-out]="isOutOfStock(stock) || stock.currentStock < 0"
+                      [class.inv-product-stock-low]="isLowStock(stock)"
+                      [class.inv-product-stock-none]="isNeverPurchased(stock) && stock.currentStock === 0">
+                      <ng-container *ngIf="isOutOfStock(stock); else stockQty">{{ 'INVENTORY_FILTER_OUT_OF_STOCK' | translate }}</ng-container>
+                      <ng-template #stockQty>
+                        <ng-container *ngIf="isNeverPurchased(stock) && stock.currentStock === 0; else stockNum">{{ 'STOCK_SUMMARY_NEVER_PURCHASED' | translate }}</ng-container>
+                        <ng-template #stockNum>{{ formatService.formatQuantity(stock.currentStock, stock.unit) }}</ng-template>
+                      </ng-template>
+                    </span>
+                  </ng-container>
                   <div class="inv-product-actions"
                     [class.inv-product-actions-open]="openActionMenuProductId === product.id">
                     <button type="button" class="inv-action-menu-trigger"
@@ -232,6 +247,7 @@
                 </ng-template>
               </li>
             </ul>
+          </ng-container>
           </ng-container>
         </ng-container>
       </ng-container>
@@ -483,11 +499,11 @@
           <section class="inv-shop-expense-amount-card">
             <div class="inv-shop-expense-amount-heading">
               <span>{{ 'AMOUNT' | translate }}</span>
-              <span>{{ currency }}</span>
+              <span>{{ formatService.currencyLabel(currency) }}</span>
             </div>
             <div class="inv-shop-amount-field">
               <input type="text" inputmode="decimal" class="inv-input" formControlName="amount"
-                (input)="onShopExpenseAmountInput($event)" placeholder="12,345" />
+                (input)="onShopExpenseAmountInput($event)" [placeholder]="formatService.amountPlaceholder()" />
             </div>
           </section>
           <div class="inv-shop-expense-category-row">

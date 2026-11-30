@@ -83,7 +83,7 @@ export class DateInputComponent implements ControlValueAccessor, OnDestroy {
     const [y, m, d] = this.value.split('-').map(Number);
     const lang = this.translate.currentLang || this.translate.getDefaultLang();
     if (lang === 'my') return `${toMy(d)} ${MONTHS_MY[m - 1]} ${toMy(y)}`;
-    return `${d} ${MONTHS_EN[m - 1]} ${y}`;
+    return `${MONTHS_EN[m - 1]} ${d}, ${y}`;
   }
 
   open(): void {

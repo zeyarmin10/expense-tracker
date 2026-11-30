@@ -125,6 +125,11 @@ export class FormatService {
     return { amountText, label: symbol, labelFirst: true };
   }
 
+  /** Currency name/symbol on its own, as amounts show it ("ကျပ်", "Kyat", "$"). */
+  currencyLabel(currencyCode: string): string {
+    return this.buildAmountWithSymbolParts(0, currencyCode).label;
+  }
+
   formatAmountWithSymbol(amount: number, currencyCode: string): string {
     const { amountText, label, labelFirst } = this.buildAmountWithSymbolParts(amount, currencyCode);
     return labelFirst ? `${label}${amountText}` : `${amountText} ${label}`;
@@ -167,6 +172,11 @@ export class FormatService {
         : parts.find(part => part.type === 'currency')?.value ?? currency;
       return `${number} ${name}`;
     });
+  }
+
+  /** Example amount for empty amount inputs ("12,345" in the app's digits). */
+  amountPlaceholder(): string {
+    return `${this.formatCount(12)},${this.formatCount(345)}`;
   }
 
   // Plain integer counts (quantities, list counts) — not a currency amount,

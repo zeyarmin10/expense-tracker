@@ -30,11 +30,6 @@ const MONTHS_MY = ['ဇန်','ဖေ','မတ်','ဧပြီ','မေ','ဇ
 const MY_DIGITS = '၀၁၂၃၄၅၆၇၈၉';
 function toMy(n: number): string { return String(n).replace(/\d/g, d => MY_DIGITS[+d]); }
 
-function fmt(s: string): string {
-  if (!s) return '';
-  const [y, m, d] = s.split('-').map(Number);
-  return `${d} ${MONTHS_EN[m - 1]} ${y}`;
-}
 
 @Component({
   selector: 'app-date-range-input',
@@ -102,7 +97,7 @@ export class DateRangeInputComponent implements OnChanges, OnDestroy {
     const yy = compact ? y % 100 : y;
     if (lang === 'my') return `${toMy(d)} ${MONTHS_MY[m - 1]} ${toMy(yy)}`;
     const year = compact ? String(y).slice(-2) : String(y);
-    return `${d} ${MONTHS_EN[m - 1]} ${year}`;
+    return `${MONTHS_EN[m - 1]} ${d}, ${year}`;
   }
 
   ngOnChanges(_changes: SimpleChanges): void {
@@ -113,8 +108,8 @@ export class DateRangeInputComponent implements OnChanges, OnDestroy {
   }
 
   get displayLabel(): string {
-    if (this.startDate && this.endDate) return `${fmt(this.startDate)} – ${fmt(this.endDate)}`;
-    if (this.startDate) return `${fmt(this.startDate)} – ?`;
+    if (this.startDate && this.endDate) return `${this.formatDate(this.startDate)} – ${this.formatDate(this.endDate)}`;
+    if (this.startDate) return `${this.formatDate(this.startDate)} – ?`;
     if (this.startLabel && this.endLabel) return `${this.startLabel} – ${this.endLabel}`;
     return '';
   }

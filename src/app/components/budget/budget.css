@@ -68,6 +68,17 @@
   cursor: wait;
 }
 
+/* Save that can't be used yet (form incomplete) — same grey disabled look as
+   the Expense/Income forms. While saving (.bgt-busy) it stays blue with the spinner. */
+.bgt-primary-action.bgt-save:disabled:not(.bgt-busy) {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-color: var(--border);
+  box-shadow: none;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
 .bgt-wrapper :is(button, summary, input, textarea):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -1203,5 +1214,28 @@ summary.bgt-panel-heading:hover {
   .bgt-selection-bottom-sheet {
     transition: none;
     animation: none;
+  }
+}
+
+/* Phone: the form fills the sheet and the Save button sits at the bottom
+   (thumb reach), staying visible while the fields scroll. */
+@media (max-width: 991.98px) {
+  .bgt-add-modal-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bgt-add-modal-body > .bgt-form {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The button is itself the sticky element, so it keeps its own fill. */
+  .bgt-add-modal-body .bgt-save {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-top: auto;
   }
 }

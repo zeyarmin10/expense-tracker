@@ -100,13 +100,14 @@
       <summary class="bgt-panel-heading">
         <span class="bgt-panel-icon" aria-hidden="true"><lucide-icon [img]="iconListChecks" [size]="17"></lucide-icon></span>
         <h2>{{ 'BUDGET_BY_MONTH' | translate }}</h2>
-        <span *ngIf="filteredBudgets$ | async as records" class="bgt-record-count">{{ formatCount(records.length) }}</span>
+        <!-- Counts the month rows listed below (not budget records), so a month that only has spending still matches. -->
+        <span *ngIf="spendingMonitorData$ | async as months" class="bgt-record-count">{{ formatCount(months.length) }}</span>
         <lucide-icon [img]="iconChevronDown" [size]="17" class="bgt-panel-chevron" aria-hidden="true"></lucide-icon>
       </summary>
       <div class="bgt-monitor">
         <ng-container *ngIf="spendingMonitorData$ | async as monitorData; else budgetLoading">
           <section class="bgt-monitor-period" *ngFor="let monthData of monitorData; trackBy: trackByMonthCurrency">
-            <h3>{{ monthData.month }} <span class="bgt-currency-code">{{ monthData.currency }}</span></h3>
+            <h3>{{ monthData.month }} <span class="bgt-currency-code">{{ formatService.currencyLabel(monthData.currency) }}</span></h3>
 
             <ng-container *ngIf="monthData.total.budget > 0 || monthData.total.spent !== 0">
               <ng-container *ngTemplateOutlet="spendingProgress; context: { $implicit: monthData.total, currency: monthData.currency }"></ng-container>
@@ -296,11 +297,11 @@
             <div class="exp-personal-amount-card">
               <div class="exp-personal-field-heading">
                 <label for="budget-amount">{{ 'AMOUNT' | translate }}</label>
-                <span id="budget-amount-currency" class="exp-personal-currency-code">{{ budgetForm.get('currency')?.value || 'MMK' }}</span>
+                <span id="budget-amount-currency" class="exp-personal-currency-code">{{ formatService.currencyLabel(budgetForm.get('currency')?.value || 'MMK') }}</span>
               </div>
               <input #budgetAmountInput type="text" inputmode="decimal" id="budget-amount" class="bgt-input exp-amount-hero-input"
                 [value]="amountDisplayValue" (input)="onAmountInput($event)" (blur)="budgetForm.controls['amount'].markAsTouched()"
-                placeholder="12,345" aria-required="true" [attr.aria-invalid]="showAmountError"
+                [placeholder]="formatService.amountPlaceholder()" aria-required="true" [attr.aria-invalid]="showAmountError"
                 [attr.aria-describedby]="showAmountError ? 'budget-amount-currency budget-amount-error' : 'budget-amount-currency'" />
             </div>
             <p *ngIf="showAmountError" id="budget-amount-error" class="bgt-field-error" role="alert">
@@ -314,7 +315,8 @@
             <label class="bgt-description-label" for="budget-description">{{ 'DESCRIPTION' | translate }} ({{ 'OPTIONAL' | translate }})</label>
           </div>
 
-          <button type="submit" class="bgt-primary-action bgt-save" [disabled]="isSubmittingBudget">
+          <button type="submit" class="bgt-primary-action bgt-save" [class.bgt-busy]="isSubmittingBudget"
+            [disabled]="isSubmittingBudget || budgetForm.invalid">
             <span *ngIf="isSubmittingBudget; else saveIcon" class="bgt-spinner" aria-hidden="true"></span>
             <ng-template #saveIcon><lucide-icon [img]="iconSave" [size]="17" aria-hidden="true"></lucide-icon></ng-template>
             {{ (editingBudget ? 'UPDATE_BUTTON_LABEL' : 'SAVE_BUTTON_LABEL') | translate }}

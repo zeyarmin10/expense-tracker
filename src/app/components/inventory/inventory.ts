@@ -852,6 +852,10 @@ export class Inventory implements OnInit, OnDestroy {
   // that's "not yet stocked", not an alert. Stocked items at exactly zero
   // use the dashboard's red out-of-stock treatment; only positive balances
   // below the threshold use the yellow low-stock treatment.
+  productStock(productId: string | undefined): ProductStockSummary | undefined {
+    return productId ? this.stockByProductId.get(productId) : undefined;
+  }
+
   isOutOfStock(row: ProductStockSummary): boolean {
     return row.totalPurchasedQty > 0 && row.currentStock === 0;
   }
