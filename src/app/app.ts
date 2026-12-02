@@ -80,7 +80,6 @@ export class App implements OnInit, AfterViewInit {
   currentSpaceName$: Observable<string | null>;
   currentSpaceId$: Observable<string | null>;
   currentSpaceLabel$: Observable<string | null>;
-  showFab$: Observable<boolean>;
   isDrawerRouteActive$!: Observable<boolean>;
   spaceSwitchLoading$: Observable<boolean>;
   pendingSyncCount$: Observable<number>;
@@ -350,38 +349,6 @@ export class App implements OnInit, AfterViewInit {
       document.body.style.removeProperty('padding-right');
     });
 
-    // ✅ BUG FIX: /expense-overview ပါ exclude လုပ်ထည့်ပါ
-    const isExpenseRoute$ = this.router.events.pipe(
-      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      map((event: NavigationEnd) => event.urlAfterRedirects),
-      startWith(this.router.url)
-    ).pipe(
-      map(url => {
-        // /expense နဲ့ /expense-overview နှစ်ခုလုံး check လုပ်ပါ
-        // /expense ကိုသာ hide လုပ်ပြီး /expense-overview မှာ FAB ပြရမယ်
-        const isExactExpense = url === '/expense' ||
-                               url.startsWith('/expense/') ||
-                               (url.includes('/expense') && !url.includes('/expense-overview'));
-        // Shop mode's FAB targets /purchase (not /expense) — same "on the
-        // FAB's own page" rule so its icon swaps from + to the page icon there.
-        const isPurchaseRoute = url === '/purchase' || url.startsWith('/purchase/');
-        return isExactExpense || isPurchaseRoute;
-      }),
-      // Without this, a late subscriber (e.g. the shop-mode Purchase FAB,
-      // which only renders once the async inventoryEnabled$ check resolves)
-      // misses the initial NavigationEnd and falls back to the frozen
-      // startWith() snapshot forever — shareReplay hands it the latest
-      // known value instead. Subscribed eagerly below so that value is
-      // always up to date by the time a late subscriber arrives.
-      shareReplay(1)
-    );
-    isExpenseRoute$.subscribe();
-
-    this.showFab$ = combineLatest([isLoggedIn$, isSpecialRoute$, isExpenseRoute$]).pipe(
-      map(([isLoggedIn, isSpecialRoute, isExpense]) =>
-        isLoggedIn && !isSpecialRoute && !isExpense
-      )
-    );
 
     const drawerRoutes = ['/expense-overview', '/sales-report', '/vouchers', '/category', '/member-management', '/profile', '/privacy-policy', '/about'];
     const routeBase$ = this.router.events.pipe(
@@ -1597,6 +1564,11 @@ export class App implements OnInit, AfterViewInit {
       this.spaceSwitchLoadingService.cancelSwitch(loadingToken);
       this.toastService.showError('Failed to switch space.');
     }
+  }
+
+  /** The active space, for the navbar space button's icon/photo. */
+  currentSpace(spaces: UserSpaceSummary[] | null | undefined, currentId: string | null | undefined): UserSpaceSummary | null {
+    return spaces?.find((s) => s.id === currentId) ?? null;
   }
 
   trackBySpaceId(index: number, space: UserSpaceSummary): string {

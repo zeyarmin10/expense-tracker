@@ -117,9 +117,20 @@
         </button>
       </li>
       <li class="dropdown" *ngIf="userSpaces$ | async as spaces">
-        <a class="space-switcher-btn" href="#" id="spaceDropdown" role="button" data-bs-toggle="dropdown"
+        <!-- Space switcher = "where am I": square space icon · name · ∨.
+             Deliberately unlike the round, name-less profile avatar beside it. -->
+        <a class="space-switcher-btn nav-pill-btn" href="#" id="spaceDropdown" role="button" data-bs-toggle="dropdown"
           aria-expanded="false">
-          <span class="space-switcher-label">{{ (currentSpaceLabel$ | async) || ('SPACE_MY_PERSONAL' | translate)
+          <ng-container *ngIf="currentSpace(spaces, currentSpaceId$ | async) as activeSpace; else spaceIconFallback">
+            <span class="nav-space-icon">
+              <img *ngIf="activeSpace.imageUrl" [src]="activeSpace.imageUrl" alt="">
+              <lucide-icon *ngIf="!activeSpace.imageUrl" [img]="activeSpace.type === 'group' ? iconUsers : iconUser" [size]="16"></lucide-icon>
+            </span>
+          </ng-container>
+          <ng-template #spaceIconFallback>
+            <span class="nav-space-icon"><lucide-icon [img]="iconUser" [size]="16"></lucide-icon></span>
+          </ng-template>
+          <span class="nav-pill-label">{{ (currentSpaceLabel$ | async) || ('SPACE_MY_PERSONAL' | translate)
             }}</span>
           <lucide-icon [img]="iconChevronDown" [size]="11" style="opacity: 0.6"></lucide-icon>
         </a>
@@ -151,47 +162,23 @@
         </ul>
       </li>
 
-      <!-- Group Members Dropdown -->
-      <li class="dropdown" *ngIf="isGroupAccount$ | async">
-        <a class="nav-icon-btn" href="#" id="groupMemberDropdown" role="button" data-bs-toggle="dropdown"
-          aria-expanded="false">
-          <lucide-icon [img]="iconUsers" [size]="16"></lucide-icon>
-        </a>
-        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="groupMemberDropdown">
-          <!-- Group Name Header -->
-          <li *ngIf="groupName$ | async as gName">
-            <div class="dropdown-group-name">
-              <!-- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;flex-shrink:0;">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                <circle cx="9" cy="7" r="4"/>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-              </svg> -->
-              <lucide-icon [img]="iconUsers" [size]="16"></lucide-icon>
-              {{ gName }}
-            </div>
-          </li>
-          <li>
-            <hr class="dropdown-divider my-1">
-          </li>
-          <li *ngFor="let member of groupMembers$ | async; trackBy: trackByMemberUid">
-            <span class="dropdown-item" [class.text-info]="member.uid === user.uid">
-              {{ member.displayName }} ({{ (member.role === 'admin' || member.role === 'owner') ? ('NAV_ADMIN' | translate) : ('NAV_MEMBER' |
-              translate) }})
-              <span *ngIf="member.uid === user.uid">({{ 'NAV_YOU' | translate }})</span>
-            </span>
-          </li>
-        </ul>
-      </li>
 
       <!-- User Dropdown -->
       <li class="dropdown">
-        <a class="user-btn" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-          <app-user-avatar [name]="user.displayName || 'User'" [photoUrl]="userPhotoUrl$ | async" [size]="28"></app-user-avatar>
-          <span class="d-none d-lg-inline">{{ user.displayName || 'Profile' }}</span>
-          <lucide-icon [img]="iconChevronDown" [size]="11" style="opacity: 0.6"></lucide-icon>
+        <!-- Profile = "who am I": just the round avatar (name shows in its menu). -->
+        <a class="user-btn nav-avatar-btn" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+          [attr.aria-label]="user.displayName || ('NAV_PROFILE_AND_SETTING' | translate)" [title]="user.displayName || ''">
+          <app-user-avatar [name]="user.displayName || 'User'" [photoUrl]="userPhotoUrl$ | async" [size]="34"></app-user-avatar>
         </a>
         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+          <!-- The button is avatar-only, so say whose account this is here. -->
+          <li class="nav-account-head">
+            <span class="nav-account-name">{{ user.displayName || ('NAV_PROFILE_AND_SETTING' | translate) }}</span>
+            <span class="nav-account-email" *ngIf="user.email">{{ user.email }}</span>
+          </li>
+          <li>
+            <hr class="dropdown-divider" />
+          </li>
           <li><a class="dropdown-item" routerLink="/profile" (click)="closeNavbarMenu()">{{ 'NAV_PROFILE_AND_SETTING' |
               translate
               }}</a></li>
@@ -268,24 +255,12 @@
       <span class="mob-nav-label">{{ 'NAV_PROFIT' | translate }}</span>
     </a>
 
-    <!-- FAB Center: Expense -->
-    <a id="tour-nav-add" class="mob-nav-item mob-nav-fab" routerLink="/expense" routerLinkActive="mob-nav-fab-active">
-      <ng-container *ngIf="showFab$ | async; else expenseActiveIcon">
-        <!-- Plus FAB: တခြား page မှာ ပြ -->
-        <span class="mob-fab-circle">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-            stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-        </span>
-      </ng-container>
-      <ng-template #expenseActiveIcon>
-        <!-- Expense active icon: receipt/list style -->
-        <span class="mob-nav-icon">
-          <lucide-icon [img]="iconShoppingCart" [size]="24"></lucide-icon>
-        </span>
-      </ng-template>
+    <!-- Expense — a regular tab. The page's own FAB is the only "+" on
+         screen, so "+" always means "add something here" (not "go to Expenses"). -->
+    <a id="tour-nav-add" class="mob-nav-item" routerLink="/expense" routerLinkActive="mob-nav-active">
+      <span class="mob-nav-icon">
+        <lucide-icon [img]="iconShoppingCart" [size]="24"></lucide-icon>
+      </span>
       <span class="mob-nav-label">{{ 'NAV_EXPENSE' | translate }}</span>
     </a>
 
@@ -308,22 +283,11 @@
       <span class="mob-nav-label">{{ 'NAV_SALES' | translate }}</span>
     </a>
 
-    <!-- FAB Center: Purchase -->
-    <a id="tour-nav-purchase" class="mob-nav-item mob-nav-fab" routerLink="/purchase" routerLinkActive="mob-nav-fab-active">
-      <ng-container *ngIf="showFab$ | async; else purchaseActiveIcon">
-        <span class="mob-fab-circle">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-            stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-        </span>
-      </ng-container>
-      <ng-template #purchaseActiveIcon>
-        <span class="mob-nav-icon">
-          <lucide-icon [img]="iconShoppingCart" [size]="24"></lucide-icon>
-        </span>
-      </ng-template>
+    <!-- Purchase — a regular tab (see the Expense tab above). -->
+    <a id="tour-nav-purchase" class="mob-nav-item" routerLink="/purchase" routerLinkActive="mob-nav-active">
+      <span class="mob-nav-icon">
+        <lucide-icon [img]="iconShoppingCart" [size]="24"></lucide-icon>
+      </span>
       <span class="mob-nav-label">{{ 'NAV_PURCHASE' | translate }}</span>
     </a>
 

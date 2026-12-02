@@ -4,8 +4,10 @@
     <app-shop-dashboard *ngIf="inventoryEnabled; else personalDashboard"></app-shop-dashboard>
     <ng-template #personalDashboard>
 
-    <!-- ── Header ── -->
-    <div class="dash-header">
+    <!-- ── Header ── (hidden for a brand-new account: the start screen
+         below has its own title, and "Yearly Summary" of nothing reads odd.
+         Still shown while loading so the page doesn't jump once data lands.) -->
+    <div class="dash-header" *ngIf="(overview$ | async)?.hasAny !== false">
       <div class="dash-header-left">
         <h2 class="dash-title">
           <span class="dash-title-text" [title]="currentSummaryTitle$ | async">{{ currentSummaryTitle$ | async }}</span>

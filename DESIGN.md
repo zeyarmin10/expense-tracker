@@ -123,8 +123,9 @@ new one.
 - It's the same on every page: no page-specific colours, no badge, no pulse ring.
 - Hide it at `min-width: 992px`, where the desktop layout shows an inline button instead.
 
-**Bottom nav.** It has five items. The centre item is a blue circle with "+" that goes to Expense, and on the
-Expense page it changes to the cart icon. Use the active colour `--nav-active`.
+**Bottom nav.** It has five equal tabs (icon + label), and the active tab uses `--nav-active`. The tabs are
+for destinations only. There is no raised "+" centre button: Expense (or Purchase in a shop space) is a normal
+cart tab. The page's FAB is the only "+" on screen, so "+" always means "add something on this page".
 
 **Modals / sheets**
 - Use `--surface` with `--r-xl`. On phones they slide up from the bottom.

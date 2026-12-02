@@ -580,3 +580,12 @@
     background: var(--surface);
   }
 }
+
+/* Desktop: no camera to take a voucher photo with — keep only "choose
+   from files". (Two classes so this beats the buttons' own display rules.) */
+@media (min-width: 992px) {
+  .vfs-upload-actions .vfs-upload-camera,
+  .vfs-add-more .vfs-upload-camera {
+    display: none;
+  }
+}

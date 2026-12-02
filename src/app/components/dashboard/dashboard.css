@@ -5,7 +5,7 @@
 :host {
   display: block;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip; /* see .dash-wrapper */
 }
 
 .dash-wrapper {
@@ -14,7 +14,12 @@
   padding: 1.5rem 1rem 5rem;
   color: var(--text);
   max-width: 100vw;
-  overflow-x: hidden;
+  /* clip, not hidden: overflow-x: hidden silently makes overflow-y "auto",
+     turning this wrapper into a nested scroll container. On Android WebView
+     that container grabs the touch first and only then hands the scroll to
+     the page — on the short empty-state page this showed as a stuttering,
+     jumpy scroll. clip trims sideways overflow without creating a scroller. */
+  overflow-x: clip;
 }
 
 .dash-container {
@@ -25,7 +30,7 @@
   flex-direction: column;
   gap: 1.5rem;
   min-width: 0;
-  overflow-x: hidden;
+  overflow-x: clip; /* see .dash-wrapper */
 }
 
 /* ── Header ── */

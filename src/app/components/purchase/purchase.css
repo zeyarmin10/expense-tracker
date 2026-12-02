@@ -3262,3 +3262,12 @@ app-clamp-text.exp-item-name {
   background: var(--surface-2);
   color: var(--text-muted);
 }
+
+/* Desktop: no camera to take a voucher photo with — keep only "choose
+   from files". (Two classes so this beats the buttons' own display rules.) */
+@media (min-width: 992px) {
+  .exp-upload-actions .exp-upload-btn-camera,
+  .exp-image-add-more-wrap .exp-image-add-camera {
+    display: none;
+  }
+}

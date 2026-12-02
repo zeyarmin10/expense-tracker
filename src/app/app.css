@@ -883,50 +883,6 @@ body.light-mode .group-offline-lock-card { box-shadow: 0 24px 70px rgba(15, 23, 
   color: var(--nav-active, #0b74ff);
 }
 
-/* ── FAB (Floating Action Button) Center Item ── */
-.mob-nav-fab {
-  flex: 1.2;
-  position: relative;
-  justify-content: center;
-  padding-bottom: 4px;
-}
-
-.mob-fab-circle {
-  width: 45px;
-  height: 45px;
-  min-width: 45px;
-  min-height: 45px;
-  border-radius: 50%;
-  background: var(--nav-active, #0b74ff);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px -4px rgba(2, 8, 23, 0.5);
-  flex-shrink: 0;
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-
-.mob-fab-circle svg {
-  width: 22px;
-  height: 22px;
-  min-width: 22px;
-  min-height: 22px;
-}
-
-.mob-nav-fab:active .mob-fab-circle {
-  transform: scale(0.9);
-  box-shadow: 0 2px 8px rgba(11, 116, 255, 0.2);
-}
-
-.mob-nav-fab-active .mob-fab-circle {
-  background: #005bd1;
-}
-
-.mob-nav-fab .mob-nav-label {
-  color: var(--nav-text, #9ca3af);
-}
-
 /* ═══════════════════════════════════════════════════
    MOBILE SLIDE-UP DRAWER
    ═══════════════════════════════════════════════════ */
@@ -1323,35 +1279,6 @@ body.light-mode .mob-drawer-backdrop {
   color: var(--nav-active, #0b74ff) !important;
 }
 
-/* FAB circle defined above */
-
-/* ✅ Fix 3: FAB active state */
-.mob-nav-fab.mob-nav-fab-active .mob-nav-icon svg {
-  stroke: var(--nav-active, #0b74ff) !important;
-}
-
-.mob-nav-fab.mob-nav-fab-active .mob-nav-icon .ng-fa-icon {
-  stroke: var(--nav-active, #0b74ff) !important;
-  color: var(--nav-active, #0b74ff) !important;
-}
-
-.mob-nav-fab.mob-nav-fab-active .mob-nav-label {
-  color: var(--nav-active, #0b74ff) !important;
-}
-
-/* ✅ Fix 4: FAB label - same size as other nav labels */
-.mob-nav-fab .mob-nav-label {
-  font-size: 0.75rem !important;
-  font-weight: 600 !important;
-  margin-top: 1px;
-  color: var(--nav-text, #9ca3af);
-  max-width: 64px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: center;
-}
-
 /* ✅ Fix 5: More button active */
 .mob-nav-more-btn.mob-nav-active {
   color: var(--nav-active, #0b74ff) !important;
@@ -1372,7 +1299,6 @@ body.light-mode .mob-drawer-backdrop {
 
 /* ✅ Fix 7: Lucide icons active color (use color, not stroke, because lucide uses stroke="currentColor") */
 .mob-nav-item.mob-nav-active .mob-nav-icon lucide-icon,
-.mob-nav-fab.mob-nav-fab-active .mob-nav-icon lucide-icon,
 .mob-nav-more-btn.mob-nav-active .mob-nav-icon lucide-icon {
   color: var(--nav-active, #0b74ff) !important;
 }
@@ -1500,4 +1426,103 @@ button.offline-sync-badge {
 
 .offline-sync-badge.mobile.conflict {
   right: calc(env(safe-area-inset-right, 0px) + 112px);
+}
+
+/* ── Navbar: space switcher pill vs. profile avatar ──
+   Two different jobs, two different shapes: the space switcher is a labelled
+   pill with a square space icon ("where am I"); the profile is a bare round
+   avatar ("who am I"). Two-class selectors placed last so they win over
+   .space-switcher-btn and .app-navbar .user-btn above. */
+.app-navbar .nav-pill-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 40px;
+  min-width: 0;
+  padding: 0 0.6rem 0 0.3rem;
+  border: 1px solid var(--nav-border);
+  border-radius: var(--r-md);
+  background: var(--nav-surface);
+  color: var(--nav-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.app-navbar .nav-pill-btn:hover {
+  color: var(--nav-text-hover);
+  border-color: color-mix(in srgb, var(--nav-active) 35%, var(--nav-border));
+}
+
+.app-navbar .nav-pill-label {
+  min-width: 0;
+  max-width: min(22vw, 220px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-navbar .nav-space-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--nav-accent-dim);
+  color: var(--nav-active);
+}
+
+.app-navbar .nav-space-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.app-navbar .nav-avatar-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--nav-border);
+  border-radius: 50%;
+  background: var(--nav-surface);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.app-navbar .nav-avatar-btn:hover,
+.app-navbar .nav-avatar-btn[aria-expanded="true"] {
+  border-color: var(--nav-active);
+}
+
+.app-navbar .nav-account-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 220px;
+  max-width: 280px;
+  padding: 0.45rem 0.75rem 0.3rem;
+}
+
+.app-navbar .nav-account-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-navbar .nav-account-email {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
