@@ -611,9 +611,10 @@
   border-radius: var(--r-xl);
   padding: 1.5rem 1.25rem 1.4rem;
   text-align: center;
-  color: #fff;
-  background: #2f66c4;
-  box-shadow: 0 8px 20px -14px rgba(15, 40, 90, 0.6);
+  /* Light accent tint like the balance card (DESIGN.md §2), not a solid fill. */
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) var(--tint-hero), var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
   animation: dash-fadein 0.5s ease both;
 }
 
@@ -623,7 +624,7 @@
   font-size: 1.2rem;
   font-weight: 800;
   line-height: 1.5;
-  color: #fff;
+  color: var(--text);
 }
 
 .dash-start-sub {
@@ -632,7 +633,7 @@
   max-width: 34ch;
   font-size: 0.85rem;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--text-sub);
 }
 
 .dash-start-cta {
@@ -644,18 +645,16 @@
   min-height: 48px;
   padding: 0.6rem 1.5rem;
   border-radius: var(--r-lg);
-  background: #fff;
-  color: #0b5fd6;
+  background: var(--accent);
+  color: #fff;
   font-size: 0.92rem;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 6px 18px rgba(3, 20, 60, 0.25);
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition: transform 0.15s;
 }
 
 .dash-start-cta:hover {
-  color: #0b5fd6;
-  box-shadow: 0 10px 24px rgba(3, 20, 60, 0.3);
+  color: #fff;
 }
 
 .dash-start-cta:active {
@@ -676,10 +675,8 @@
 
 .dsp-card {
   border-radius: var(--r-lg);
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: var(--surface);
+  border: 1px solid var(--border);
   padding: 0.65rem;
 }
 
@@ -689,14 +686,13 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0.45rem;
-  background: rgba(255, 255, 255, 0.95);
 }
 
 .dsp-line {
   display: block;
   height: 8px;
   border-radius: var(--r-xs);
-  background: #d7e3f8;
+  background: var(--surface-2);
 }
 
 .dsp-line-sm { width: 45%; }
@@ -704,7 +700,7 @@
 .dsp-line-lg {
   width: 85%;
   height: 14px;
-  background: #2f66c4;
+  background: var(--accent);
 }
 
 .dsp-split {
@@ -723,8 +719,8 @@
   border-radius: var(--r-sm);
 }
 
-.dsp-chip-in  { background: rgba(16, 185, 129, 0.15); color: #059669; }
-.dsp-chip-out { background: rgba(239, 68, 68, 0.13); color: #dc2626; }
+.dsp-chip-in  { background: var(--income-dim); color: var(--income-color); }
+.dsp-chip-out { background: var(--loss-dim); color: var(--loss-color); }
 
 .dsp-bars {
   display: flex;
@@ -737,14 +733,14 @@
   flex: 1;
   height: var(--h);
   border-radius: 3px 3px 1px 1px;
-  background: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--accent) 45%, var(--surface));
   transform-origin: bottom;
   animation: dash-bar-grow 0.9s cubic-bezier(0.34, 1.4, 0.64, 1) both;
 }
 
 .dsp-bars span:nth-child(2) { animation-delay: 0.08s; }
 .dsp-bars span:nth-child(3) { animation-delay: 0.16s; }
-.dsp-bars span:nth-child(4) { animation-delay: 0.24s; background: #fde68a; }
+.dsp-bars span:nth-child(4) { animation-delay: 0.24s; background: var(--expense-color); }
 .dsp-bars span:nth-child(5) { animation-delay: 0.32s; }
 
 @keyframes dash-bar-grow {
@@ -763,7 +759,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: conic-gradient(#fde68a 0 35%, #fff 35% 62%, #7dd3fc 62% 82%, #fda4af 82% 100%);
+  background: conic-gradient(var(--expense-color) 0 35%, var(--income-color) 35% 62%, var(--budget-color) 62% 82%, var(--loss-color) 82% 100%);
   -webkit-mask: radial-gradient(circle, transparent 11px, #000 12px);
   mask: radial-gradient(circle, transparent 11px, #000 12px);
   animation: dash-spin-in 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;

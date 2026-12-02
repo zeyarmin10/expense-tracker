@@ -79,6 +79,33 @@
         </app-custom-select>
       </div>
 
+      <!-- How they'll use the app. "For my shop" takes them straight to creating
+           a shop space with Mini Inventory switched on, so shop owners learn on
+           day one that it exists (it otherwise sits behind Create Space). -->
+      <div class="lgn-pref-field">
+        <span class="lgn-pref-label">{{ 'PREFERENCES_USAGE_LABEL' | translate }}</span>
+        <div class="lgn-pref-usage" role="radiogroup" [attr.aria-label]="'PREFERENCES_USAGE_LABEL' | translate">
+          <button type="button" class="lgn-pref-usage-option" role="radio"
+            [class.active]="preferencesUsage === 'personal'" [attr.aria-checked]="preferencesUsage === 'personal'"
+            (click)="preferencesUsage = 'personal'">
+            <span class="lgn-pref-usage-icon"><lucide-icon [img]="iconWallet" [size]="20"></lucide-icon></span>
+            <span class="lgn-pref-usage-text">
+              <span class="lgn-pref-usage-title">{{ 'PREFERENCES_USAGE_PERSONAL' | translate }}</span>
+              <span class="lgn-pref-usage-hint">{{ 'PREFERENCES_USAGE_PERSONAL_HINT' | translate }}</span>
+            </span>
+          </button>
+          <button type="button" class="lgn-pref-usage-option" role="radio"
+            [class.active]="preferencesUsage === 'shop'" [attr.aria-checked]="preferencesUsage === 'shop'"
+            (click)="preferencesUsage = 'shop'">
+            <span class="lgn-pref-usage-icon"><lucide-icon [img]="iconStore" [size]="20"></lucide-icon></span>
+            <span class="lgn-pref-usage-text">
+              <span class="lgn-pref-usage-title">{{ 'PREFERENCES_USAGE_SHOP' | translate }}</span>
+              <span class="lgn-pref-usage-hint">{{ 'PREFERENCES_USAGE_SHOP_HINT' | translate }}</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
       <button type="button" class="lgn-submit-btn" [disabled]="isSavingPreferences" (click)="confirmPreferences()">
         <span class="lgn-btn-text">{{ 'CONTINUE_BUTTON' | translate }}</span>
         <span class="lgn-btn-arrow">→</span>

@@ -49,6 +49,23 @@
         </button>
       </div>
 
+      <!-- Shop owners: make Mini Inventory discoverable here instead of only
+           behind the Create Space sheet's toggle. Hidden once they have a shop. -->
+      <ng-container *ngIf="userSpaces$ | async as spacesForShop">
+        <button type="button" class="ob-shop-card" *ngIf="!hasShopSpace(spacesForShop)"
+          (click)="openCreateSpaceModal({ inventory: true })" [disabled]="!!isOpeningSpaceAction">
+          <span class="ob-shop-icon"><lucide-icon [img]="iconStore" [size]="22"></lucide-icon></span>
+          <span class="ob-shop-text">
+            <span class="ob-shop-title">{{ 'ONBOARDING_SHOP_TITLE' | translate }}</span>
+            <span class="ob-shop-desc">{{ 'ONBOARDING_SHOP_DESC' | translate }}</span>
+            <span class="ob-shop-cta">
+              {{ 'ONBOARDING_SHOP_CTA' | translate }}
+              <lucide-icon [img]="iconChevronRight" [size]="16"></lucide-icon>
+            </span>
+          </span>
+        </button>
+      </ng-container>
+
       <div class="ob-cards">
         <div class="ob-card ob-card-spaces" *ngIf="userProfile$ | async as profile">
           <div class="ob-card-inner">
@@ -160,7 +177,7 @@
         class="ob-modal-input"
         [(ngModel)]="createSpaceName"
         [attr.maxlength]="maxSpaceNameLength"
-        [placeholder]="'ONBOARDING.ENTER_GROUP_NAME' | translate"
+        [placeholder]="(createSpaceEnableInventory ? 'SHOP_NAME_LABEL' : 'ONBOARDING.ENTER_GROUP_NAME') | translate"
         [disabled]="isCreatingSpace"
         (keyup.enter)="submitCreateSpace()"
         autocomplete="off" />

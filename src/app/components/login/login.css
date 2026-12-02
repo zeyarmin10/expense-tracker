@@ -1012,3 +1012,63 @@
     animation: none;
   }
 }
+
+/* First-run "how will you use it" choice (personal / shop) */
+.lgn-pref-usage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.lgn-pref-usage-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.lgn-pref-usage-option.active {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.lgn-pref-usage-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.lgn-pref-usage-option.active .lgn-pref-usage-icon {
+  color: var(--accent);
+}
+
+.lgn-pref-usage-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.lgn-pref-usage-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.lgn-pref-usage-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}

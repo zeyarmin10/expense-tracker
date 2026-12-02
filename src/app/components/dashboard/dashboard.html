@@ -207,11 +207,21 @@
             </span>
             <lucide-icon class="dash-step-chev" [img]="iconChevronRight" [size]="18"></lucide-icon>
           </a>
-          <a *ngIf="canManageBudgetActions" routerLink="/budget" class="dash-step" style="--step-color: #a855f7">
+          <a *ngIf="canManageBudgetActions" routerLink="/budget" class="dash-step" style="--step-color: var(--budget-color)">
             <span class="dash-step-icon"><lucide-icon [img]="iconPiggyBank" [size]="18"></lucide-icon></span>
             <span class="dash-step-text">
               <span class="dash-step-name">{{ 'SET_BUDGET' | translate }}</span>
               <span class="dash-step-desc">{{ 'DASH_STEP_BUDGET_DESC' | translate }}</span>
+            </span>
+            <lucide-icon class="dash-step-chev" [img]="iconChevronRight" [size]="18"></lucide-icon>
+          </a>
+          <!-- Shop owners: Mini Inventory lives in its own shop space, so point
+               them to creating one (opens Create Space with inventory on). -->
+          <a *ngIf="isPersonalSpace" routerLink="/onboarding" [queryParams]="{ setup: 'shop' }" class="dash-step" style="--step-color: var(--accent)">
+            <span class="dash-step-icon"><lucide-icon [img]="iconStore" [size]="18"></lucide-icon></span>
+            <span class="dash-step-text">
+              <span class="dash-step-name">{{ 'DASH_STEP_SHOP' | translate }}</span>
+              <span class="dash-step-desc">{{ 'DASH_STEP_SHOP_DESC' | translate }}</span>
             </span>
             <lucide-icon class="dash-step-chev" [img]="iconChevronRight" [size]="18"></lucide-icon>
           </a>

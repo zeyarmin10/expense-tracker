@@ -24,7 +24,7 @@ import { CategoryService } from '../../services/category';
 import { debounceTime, Subject, takeUntil, firstValueFrom } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SessionManagementService } from '../../services/session-management';
-import { LucideAngularModule, Eye, EyeOff, Sun, Moon, Mail, Info, X, ArrowLeft, KeyRound, CircleCheckBig, Circle } from 'lucide-angular';
+import { LucideAngularModule, Eye, EyeOff, Sun, Moon, Mail, Info, X, ArrowLeft, KeyRound, CircleCheckBig, Circle, Wallet, Store } from 'lucide-angular';
 import { passwordComplexityValidator } from '../../utils/form-validators';
 import { User } from '@angular/fire/auth';
 import { ToastService } from '../../services/toast'; // Import ToastService
@@ -154,6 +154,11 @@ export class LoginComponent implements OnInit, OnDestroy {
   // they don't inherit a guessed currency (see handlePostLogin) before ever
   // seeing the dashboard.
   showPreferencesStep = false;
+  /** First-run choice: a shop owner is sent to create a shop space (Mini Inventory on). */
+  preferencesUsage: 'personal' | 'shop' = 'personal';
+  private startShopSetupAfterLogin = false;
+  readonly iconWallet = Wallet;
+  readonly iconStore = Store;
   isSavingPreferences = false;
   preferencesLang: string = 'my';
   preferencesCurrency: string = 'MMK';
@@ -438,6 +443,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.isSavingPreferences = false;
     this.showPreferencesStep = false;
     this.pendingPreferencesUser = null;
+    this.startShopSetupAfterLogin = this.preferencesUsage === 'shop';
 
     await this.continueAfterProfileReady(user);
   }
@@ -499,7 +505,13 @@ export class LoginComponent implements OnInit, OnDestroy {
       }
     } else {
       this.sessionService.recordActivity();
-      this.router.navigate(['/dashboard']);
+      if (this.startShopSetupAfterLogin) {
+        // Onboarding opens its Create Space sheet with Mini Inventory on.
+        this.startShopSetupAfterLogin = false;
+        this.router.navigate(['/onboarding'], { queryParams: { setup: 'shop' } });
+      } else {
+        this.router.navigate(['/dashboard']);
+      }
     }
   }
 

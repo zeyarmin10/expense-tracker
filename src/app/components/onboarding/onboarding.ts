@@ -2,7 +2,7 @@ import { Component, HostListener, inject, OnDestroy, OnInit } from '@angular/cor
 import { SwipeToCloseDirective } from '../../directives/swipe-to-close.directive';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { AuthService } from '../../services/auth';
 import { UserDataService, UserProfile } from '../../services/user-data';
@@ -15,7 +15,7 @@ import { APP_LANGUAGE_CODES } from '../../core/constants/app.constants';
 import { UserSpaceSummary } from '../../services/space.model';
 import { ModalStateService } from '../../services/modal-state.service';
 import Swal from 'sweetalert2';
-import { LucideAngularModule, ArrowLeft, CircleCheck, Link, EllipsisVertical, Pencil, Trash2, User, Users, X } from 'lucide-angular';
+import { LucideAngularModule, ArrowLeft, ChevronRight, CircleCheck, Link, EllipsisVertical, Pencil, Store, Trash2, User, Users, X } from 'lucide-angular';
 import { CurrentSpaceTitleComponent } from '../common/current-space-title/current-space-title.component';
 import { FormatService } from '../../services/format.service';
 import { NetworkService } from '../../services/network.service';
@@ -34,6 +34,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   private userDataService = inject(UserDataService);
   private dataManager = inject(DataManagerService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private translate = inject(TranslateService);
   private invitationService = inject(InvitationService);
   private spaceContextService = inject(SpaceContextService);
@@ -44,6 +45,8 @@ export class OnboardingComponent implements OnInit, OnDestroy {
 
   readonly iconUser = User;
   readonly iconArrowLeft = ArrowLeft;
+  readonly iconStore = Store;
+  readonly iconChevronRight = ChevronRight;
   readonly iconUsers = Users;
   readonly iconLink = Link;
   readonly iconCircleCheck = CircleCheck;
@@ -79,6 +82,20 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       }
       this.userSpaces$ = this.spaceContextService.getUserSpaces(user.uid);
     });
+
+    // Arrived from the first-run "For my shop" choice: drop the flag from the
+    // URL (so back/refresh don't reopen it), then open Create Space with
+    // Mini Inventory already switched on.
+    if (this.route.snapshot.queryParamMap.get('setup') === 'shop') {
+      void this.router
+        .navigate([], { queryParams: { setup: null }, queryParamsHandling: 'merge', replaceUrl: true })
+        .then(() => this.openCreateSpaceModal({ inventory: true }));
+    }
+  }
+
+  /** True once the user owns or belongs to a space with Mini Inventory on. */
+  hasShopSpace(spaces: UserSpaceSummary[] | null | undefined): boolean {
+    return !!spaces?.some((space) => space.type === 'group' && space.inventoryEnabled);
   }
 
   trackBySpaceId(index: number, space: UserSpaceSummary): string {
@@ -357,7 +374,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   createSpaceImagePreview: string | null = null;
   createSpaceEnableInventory = false;
 
-  async openCreateSpaceModal(): Promise<void> {
+  async openCreateSpaceModal(options?: { inventory?: boolean }): Promise<void> {
     if (this.isOpeningSpaceAction || this.isCreateSpaceModalOpen || this.isJoinSpaceModalOpen || this.isEditSpaceModalOpen) return;
     this.isOpeningSpaceAction = 'create';
     try {
@@ -377,7 +394,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
 
       this.createSpaceName = '';
       this.createSpaceError = null;
-      this.createSpaceEnableInventory = false;
+      this.createSpaceEnableInventory = !!options?.inventory;
       this.clearCreateSpaceImage();
       // Push a history entry so the Android hardware back button — which
       // otherwise exits the app entirely while on /onboarding, see app.ts's

@@ -54,8 +54,9 @@ import {
   UserProfile,
   UserDataService,
   canManageSharedSpace,
+  isPersonalContext,
 } from '../../services/user-data';
-import { LucideAngularModule, TrendingUp, TrendingDown, Banknote, PiggyBank, ShoppingCart, ChartColumn, ChartPie, RotateCw, Eye, EyeOff, ArrowDown, ArrowUp, ChevronRight, CalendarClock, Plus, LucideIconData } from 'lucide-angular';
+import { LucideAngularModule, TrendingUp, TrendingDown, Banknote, PiggyBank, ShoppingCart, ChartColumn, ChartPie, RotateCw, Eye, EyeOff, ArrowDown, ArrowUp, ChevronRight, CalendarClock, Plus, Store, LucideIconData } from 'lucide-angular';
 import { getCategoryHue, getIconData, getIconHue } from '../../utils/category-icons';
 import { FormatService } from '../../services/format.service';
 import { CurrentSpaceTitleComponent } from '../common/current-space-title/current-space-title.component';
@@ -194,6 +195,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly iconChevronRight = ChevronRight;
   readonly iconCalendarClock = CalendarClock;
   readonly iconPlus = Plus;
+  readonly iconStore = Store;
 
   // Banking-app style eye toggle: hides every amount on the balance card
   // (balance, money in, money out). Persisted across visits.
@@ -218,6 +220,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   userProfile: UserProfile | null = null;
   private activeSpaceModeKey: string | null = null;
   get canManageBudgetActions(): boolean { return canManageSharedSpace(this.userProfile); }
+  /** Personal space: offer the shop (Mini Inventory) setup on the start screen. */
+  get isPersonalSpace(): boolean { return isPersonalContext(this.userProfile); }
 
   constructor(private cdr: ChangeDetectorRef, private datePipe: DatePipe) {
     this._startDate$ = new BehaviorSubject<string | null>(null);
