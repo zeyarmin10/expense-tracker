@@ -423,18 +423,29 @@
 }
 
 /* Row with text on the left and a button on the right (e.g. change password) */
-/* Title + description on top, the action button full width underneath —
-   side by side, a long label (e.g. "Change Password") squeezed the text. */
-/* Two classes: .prof-list-item (later in this file) sets align-items: center. */
-.prof-list-item.prof-action-item {
-  flex-direction: column;
-  align-items: stretch;
+/* Text on the left, button on the right where there is room. */
+.prof-action-item {
+  justify-content: space-between;
 }
 
 .prof-action-item .prof-change-password-btn {
+  flex-shrink: 0;
   justify-content: center;
-  width: 100%;
   min-height: 44px;
+}
+
+/* Phone: title + description on top, the button full width underneath —
+   side by side, a long label (e.g. "Change Password") squeezed the text.
+   Two classes: .prof-list-item (later in this file) sets align-items: center. */
+@media (max-width: 575.98px) {
+  .prof-list-item.prof-action-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .prof-action-item .prof-change-password-btn {
+    width: 100%;
+  }
 }
 
 /* Currency title + select on one line, hint underneath */
