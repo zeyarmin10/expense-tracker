@@ -359,6 +359,7 @@
   "DAILY_AVERAGE": "เฉลี่ยต่อวัน",
   "ALL_CATEGORIES": "ทุกหมวดหมู่",
   "INVENTORY_FILTER_OUT_OF_STOCK": "สินค้าหมดสต็อก",
+  "INVENTORY_STOCK_OUT_SHORT": "หมด",
   "INVENTORY_FILTER_LOW_STOCK": "สินค้าใกล้หมด",
   "INVENTORY_FILTER_NEVER_PURCHASED": "สินค้าที่ยังไม่เคยซื้อ",
   "BUDGET_TITLE": "งบประมาณ",

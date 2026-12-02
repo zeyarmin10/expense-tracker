@@ -1744,3 +1744,52 @@ body .swal2-popup.swal2-toast.swal2-icon-error .swal2-timer-progress-bar { backg
 body .swal2-popup.swal2-toast.swal2-icon-warning .swal2-timer-progress-bar { background: #f39c4f !important; }
 body .swal2-popup.swal2-toast.swal2-icon-info .swal2-timer-progress-bar { background: #1fb2e3 !important; }
 body .swal2-popup.swal2-toast.swal2-icon-question .swal2-timer-progress-bar { background: #6b97aa !important; }
+
+/* ── Primary Save button in full-screen overlays / sheets ──
+   One look for every overlay's main action (Expense, Income, Budget, Sales,
+   Purchase checkout, Category, Product, Inventory, Voucher). Use
+   class="app-save-btn app-save-btn-block" for a full-width button; add
+   [class.is-busy] while saving so it stays blue with its spinner instead of
+   turning grey like an incomplete form. Don't restyle it per component. */
+.app-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-lg);
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.app-save-btn-block {
+  width: 100%;
+}
+
+.app-save-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.app-save-btn:disabled:not(.is-busy) {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.app-save-btn.is-busy {
+  opacity: 0.85;
+  cursor: wait;
+}

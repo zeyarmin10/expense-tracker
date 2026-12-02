@@ -359,6 +359,7 @@
   "DAILY_AVERAGE": "មធ្យមប្រចាំថ្ងៃ",
   "ALL_CATEGORIES": "ប្រភេទទាំងអស់",
   "INVENTORY_FILTER_OUT_OF_STOCK": "អស់ស្តុក",
+  "INVENTORY_STOCK_OUT_SHORT": "អស់ស្តុក",
   "INVENTORY_FILTER_LOW_STOCK": "ស្តុកទាប",
   "INVENTORY_FILTER_NEVER_PURCHASED": "ផលិតផលមិនទាន់ធ្លាប់ទិញ",
   "BUDGET_TITLE": "ថវិកា",

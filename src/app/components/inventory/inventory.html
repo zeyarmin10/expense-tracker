@@ -82,10 +82,12 @@
                 </button>
               </div>
             </div>
-            <button type="submit" class="inv-add-btn" [disabled]="addProductForm.invalid || isSavingProduct">
-              <lucide-icon *ngIf="!isSavingProduct" [img]="iconPlus" [size]="18"></lucide-icon>
-              {{ isSavingProduct ? ('LOADING_DATA' | translate) : ('ADD_PRODUCT' | translate) }}
-            </button>
+            <div class="inv-form-footer">
+              <button type="submit" class="app-save-btn app-save-btn-block" [class.is-busy]="isSavingProduct" [disabled]="addProductForm.invalid || isSavingProduct">
+                <lucide-icon *ngIf="!isSavingProduct" [img]="iconPlus" [size]="18"></lucide-icon>
+                {{ isSavingProduct ? ('LOADING_DATA' | translate) : ('ADD_PRODUCT' | translate) }}
+              </button>
+            </div>
           </form>
         </div>
       </div>
@@ -173,7 +175,7 @@
                       [class.inv-product-stock-out]="isOutOfStock(stock) || stock.currentStock < 0"
                       [class.inv-product-stock-low]="isLowStock(stock)"
                       [class.inv-product-stock-none]="isNeverPurchased(stock) && stock.currentStock === 0">
-                      <ng-container *ngIf="isOutOfStock(stock); else stockQty">{{ 'INVENTORY_FILTER_OUT_OF_STOCK' | translate }}</ng-container>
+                      <ng-container *ngIf="isOutOfStock(stock); else stockQty">{{ 'INVENTORY_STOCK_OUT_SHORT' | translate }}</ng-container>
                       <ng-template #stockQty>
                         <ng-container *ngIf="isNeverPurchased(stock) && stock.currentStock === 0; else stockNum">{{ 'STOCK_SUMMARY_NEVER_PURCHASED' | translate }}</ng-container>
                         <ng-template #stockNum>{{ formatService.formatQuantity(stock.currentStock, stock.unit) }}</ng-template>
@@ -532,10 +534,12 @@
             </div>
           </div>
         </div>
-        <button type="submit" class="inv-add-btn inv-shop-expense-save" [disabled]="shopExpenseForm.invalid || isSavingShopExpense">
-          <lucide-icon *ngIf="!isSavingShopExpense" [img]="iconSave" [size]="17"></lucide-icon>
-          {{ isSavingShopExpense ? ('LOADING_DATA' | translate) : ((editingShopExpense ? 'SAVE_BUTTON_LABEL' : 'SHOP_EXPENSE_SAVE') | translate) }}
-        </button>
+        <div class="inv-form-footer inv-shop-expense-footer">
+          <button type="submit" class="app-save-btn app-save-btn-block" [class.is-busy]="isSavingShopExpense" [disabled]="shopExpenseForm.invalid || isSavingShopExpense">
+            <lucide-icon *ngIf="!isSavingShopExpense" [img]="iconSave" [size]="17"></lucide-icon>
+            {{ isSavingShopExpense ? ('LOADING_DATA' | translate) : ((editingShopExpense ? 'SAVE_BUTTON_LABEL' : 'SHOP_EXPENSE_SAVE') | translate) }}
+          </button>
+        </div>
         </form>
         </div>
       </div>
@@ -636,7 +640,7 @@
             <input type="text" class="inv-input inv-shopinfo-phone" [(ngModel)]="shopPhone" maxlength="30"
               autocomplete="off" [placeholder]="'SHOP_PHONE_LABEL' | translate" />
           </div>
-          <button type="button" class="inv-threshold-save-btn" [disabled]="isSavingShopInfo" (click)="saveShopInfo()">
+          <button type="button" class="app-save-btn app-save-btn-block" [class.is-busy]="isSavingShopInfo" [disabled]="isSavingShopInfo" (click)="saveShopInfo()">
             {{ 'SAVE_BUTTON_LABEL' | translate }}
           </button>
         </section>

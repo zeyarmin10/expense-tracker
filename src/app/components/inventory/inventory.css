@@ -773,28 +773,12 @@ body.inv-settings-modal-open {
 .inv-shop-receipt-preview img { width: 100%; height: 100%; border-radius: var(--r-sm); object-fit: cover; }
 .inv-shop-receipt-preview button { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: var(--danger); color: #fff; }
 
-.inv-shop-expense-save {
-  width: 100%;
-  min-height: 56px;
-  margin-top: 1rem;
-  padding: 0.7rem 1.2rem;
-  border: 1px solid var(--accent);
-  border-radius: var(--r-lg);
-  background: var(--accent);
-  color: #fff;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  justify-content: center;
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 24%, transparent);
+.inv-form-footer {
+  align-self: stretch;
 }
 
-.inv-shop-expense-save:disabled {
-  border-color: var(--border);
-  background: var(--surface-2);
-  color: var(--text-muted);
-  opacity: 1;
-  cursor: not-allowed;
+.inv-shop-expense-footer {
+  margin-top: 1rem;
 }
 
 .inv-shop-expense-date-trigger {
@@ -906,7 +890,6 @@ body.inv-settings-modal-open {
   .inv-shop-amount-field .inv-input { background: transparent; font-size: clamp(1.8rem, 8vw, 2.45rem); }
   .inv-shop-expense-category-add { flex-basis: 52px; }
   .inv-shop-receipt-upload { min-height: 54px; }
-  .inv-shop-expense-save { width: 100%; min-height: 56px; margin-top: 1rem; }
 }
 
 @media (max-width: 991.98px) {
@@ -1303,6 +1286,10 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
   font-weight: 700;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  /* Never let the pill squeeze the product name away. */
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .inv-product-stock.inv-product-stock-low {
@@ -1974,4 +1961,35 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
 @media (max-width: 991px) {
   .inv-page-title { display: none; }
   .inv-page-header { justify-content: flex-end; }
+}
+
+/* Phone: the form fills the overlay and its Save button sits at the bottom
+   with the same gap as Add Expense. The gap lives on the sticky footer (not
+   the scrolling container) so it holds whether or not the form scrolls. */
+@media (max-width: 991.98px) {
+  .inv-add-overlay-scroll:has(> .inv-add-form),
+  .inv-add-overlay-scroll:has(> .inv-shop-expense-form) {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+
+  .inv-add-overlay-scroll > .inv-add-form,
+  .inv-add-overlay-scroll > .inv-shop-expense-form {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .inv-add-overlay-scroll .inv-form-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+    /* Same fill as this overlay on phones (--bg, not --surface), so the
+       footer doesn't show as a lighter band around the button. */
+    background: var(--bg);
+  }
 }

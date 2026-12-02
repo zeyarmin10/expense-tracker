@@ -359,6 +359,7 @@
   "DAILY_AVERAGE": "နေ့စဉ်ပျမ်းမျှအသုံးစရိတ်",
   "ALL_CATEGORIES": "အမျိုးအစားအားလုံး",
   "INVENTORY_FILTER_OUT_OF_STOCK": "လက်ကျန်ကုန်နေသောပစ္စည်း",
+  "INVENTORY_STOCK_OUT_SHORT": "လက်ကျန်မရှိ",
   "INVENTORY_FILTER_LOW_STOCK": "လက်ကျန်နည်းနေသောပစ္စည်း",
   "INVENTORY_FILTER_NEVER_PURCHASED": "ဝယ်ယူဖူးခြင်းမရှိသေးသောပစ္စည်း",
   "BUDGET_TITLE": "ဘတ်ဂျက်",

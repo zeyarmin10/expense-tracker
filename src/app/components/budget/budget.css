@@ -68,17 +68,6 @@
   cursor: wait;
 }
 
-/* Save that can't be used yet (form incomplete) — same grey disabled look as
-   the Expense/Income forms. While saving (.bgt-busy) it stays blue with the spinner. */
-.bgt-primary-action.bgt-save:disabled:not(.bgt-busy) {
-  background: var(--surface-2);
-  color: var(--text-muted);
-  border-color: var(--border);
-  box-shadow: none;
-  opacity: 1;
-  cursor: not-allowed;
-}
-
 .bgt-wrapper :is(button, summary, input, textarea):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -1203,10 +1192,7 @@ summary.bgt-panel-heading:hover {
   text-transform: uppercase;
 }
 
-.bgt-save {
-  width: 100%;
-  min-height: 48px;
-}
+/* Look comes from the shared .app-save-btn (styles.css). */
 
 @media (prefers-reduced-motion: reduce) {
   .bgt-description-label,
@@ -1219,11 +1205,14 @@ summary.bgt-panel-heading:hover {
 }
 
 /* Phone: the form fills the sheet and the Save button sits at the bottom
-   (thumb reach), staying visible while the fields scroll. */
+   (thumb reach), staying visible while the fields scroll. The bottom gap lives
+   on the sticky footer (not the scrolling body), so the button keeps the same
+   distance from the screen edge whether or not the form scrolls. */
 @media (max-width: 991.98px) {
-  .bgt-add-modal-body {
+  .bgt-add-modal-body:has(> .bgt-form) {
     display: flex;
     flex-direction: column;
+    padding-bottom: 0;
   }
 
   .bgt-add-modal-body > .bgt-form {
@@ -1232,11 +1221,13 @@ summary.bgt-panel-heading:hover {
     flex-direction: column;
   }
 
-  /* The button is itself the sticky element, so it keeps its own fill. */
-  .bgt-add-modal-body .bgt-save {
+  .bgt-add-modal-body .bgt-form-footer {
     position: sticky;
     bottom: 0;
     z-index: 1;
     margin-top: auto;
+    padding-top: 0.75rem;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+    background: var(--surface);
   }
 }

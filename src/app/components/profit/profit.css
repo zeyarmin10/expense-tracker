@@ -2172,11 +2172,14 @@ app-date-input .di-trigger {
 }
 
 /* Phone: the form fills the sheet and the Save button sits at the bottom
-   (thumb reach), staying visible while the fields scroll. */
+   (thumb reach), staying visible while the fields scroll. The bottom gap lives
+   on the sticky footer (not the scrolling body), so the button keeps the same
+   distance from the screen edge whether or not the form scrolls. */
 @media (max-width: 991.98px) {
-  .pnl-add-modal-body {
+  .pnl-add-modal-body:has(> .pnl-form) {
     display: flex;
     flex-direction: column;
+    padding-bottom: 0;
   }
 
   .pnl-add-modal-body > .pnl-form {
@@ -2191,6 +2194,7 @@ app-date-input .di-trigger {
     z-index: 1;
     margin-top: auto;
     padding-top: 0.75rem;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
     background: var(--surface);
   }
 }

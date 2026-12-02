@@ -359,6 +359,7 @@
   "DAILY_AVERAGE": "Daily Average",
   "ALL_CATEGORIES": "All Categories",
   "INVENTORY_FILTER_OUT_OF_STOCK": "Out of stock",
+  "INVENTORY_STOCK_OUT_SHORT": "Out of stock",
   "INVENTORY_FILTER_LOW_STOCK": "Low stock",
   "INVENTORY_FILTER_NEVER_PURCHASED": "Never purchased",
   "BUDGET_TITLE": "Budget",

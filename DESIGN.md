@@ -137,6 +137,13 @@ Expense page it changes to the cart icon. Use the active colour `--nav-active`.
 - A tinted square tile behind an icon is allowed only where the colour *identifies* something, such as a
   category, the in/out pills or a budget chip. Don't use it for decoration in section headers.
 
+**Save button (overlays and sheets).** Every overlay's main action uses the shared `.app-save-btn` from
+`src/styles.css`: 56px tall, `--r-lg`, `--accent` fill, white text with a leading icon, and full width with
+`app-save-btn-block`. Disabled (form incomplete) is grey (`--surface-2` / `--text-muted`). Add
+`[class.is-busy]` while saving so it stays blue with its spinner. Don't give a save button its own
+component styles. Only layout (margins, sticky position) belongs to the component. On phones the button
+sits at the bottom of the sheet.
+
 **Empty states.** Use a muted icon (about 40px, `--text-muted`) and one short sentence. Don't say where the
 add button is ("above" or "below"), because the position is different on phone and desktop.
 

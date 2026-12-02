@@ -154,7 +154,7 @@
           <span class="exp-pos-total-label">{{ 'POS_TOTAL_LABEL' | translate }}</span>
           <span class="exp-pos-total-value" [innerHTML]="formatService.formatAmountWithSymbolHtml(cartTotal, userProfile?.currency || 'MMK')"></span>
         </div>
-        <button type="button" class="exp-btn exp-btn-primary" [disabled]="isCheckingOut" (click)="onCheckout()">
+        <button type="button" class="app-save-btn" [class.is-busy]="isCheckingOut" [disabled]="isCheckingOut" (click)="onCheckout()">
           <span *ngIf="isCheckingOut" class="exp-btn-spinner"></span>
           <lucide-icon *ngIf="!isCheckingOut" [img]="iconSave" [size]="16"></lucide-icon>
           {{ 'POS_CHECKOUT_BUTTON' | translate }}
@@ -290,7 +290,7 @@
           <div class="exp-form-footer">
             <button
               type="submit"
-              class="exp-btn exp-btn-primary"
+              class="app-save-btn app-save-btn-block" [class.is-busy]="isVoucherSaving"
               [disabled]="voucherForm.invalid || selectedVoucherFiles.length === 0 || isVoucherSaving"
             >
               <lucide-icon [img]="iconSave" [size]="16"></lucide-icon>
@@ -305,7 +305,7 @@
           <span class="exp-pos-total-label">{{ 'POS_TOTAL_LABEL' | translate }}</span>
           <span class="exp-pos-total-value" [innerHTML]="formatService.formatAmountWithSymbolHtml(cartTotal, userProfile?.currency || 'MMK')"></span>
         </div>
-        <button type="button" class="exp-btn exp-btn-primary" [disabled]="isCheckingOut" (click)="onCheckout()">
+        <button type="button" class="app-save-btn" [class.is-busy]="isCheckingOut" [disabled]="isCheckingOut" (click)="onCheckout()">
           <span *ngIf="isCheckingOut" class="exp-btn-spinner"></span>
           <lucide-icon *ngIf="!isCheckingOut" [img]="iconSave" [size]="16"></lucide-icon>
           {{ 'POS_CHECKOUT_BUTTON' | translate }}
@@ -1043,7 +1043,7 @@
       </div>
 
       <div class="exp-form-footer">
-        <button type="submit" class="exp-btn exp-btn-primary" [disabled]="newExpenseForm.invalid">
+        <button type="submit" class="app-save-btn app-save-btn-block" [disabled]="newExpenseForm.invalid">
           <lucide-icon [img]="iconSave" [size]="16"></lucide-icon>
           {{ "SAVE_BUTTON_LABEL" | translate }}
         </button>

@@ -559,3 +559,24 @@
   -webkit-backdrop-filter: blur(6px);
   z-index: 10000;
 }
+
+/* Phone: the form (itself the scrolling body here) fills the sheet and its
+   Save button sits at the bottom with the same gap as Add Expense. The gap
+   lives on the sticky footer so it holds whether or not the form scrolls. */
+@media (max-width: 991.98px) {
+  .vfs-body.vfs-form {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+
+  .vfs-form .vfs-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+    background: var(--surface);
+  }
+}

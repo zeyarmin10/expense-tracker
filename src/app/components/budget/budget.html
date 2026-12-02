@@ -315,12 +315,14 @@
             <label class="bgt-description-label" for="budget-description">{{ 'DESCRIPTION' | translate }} ({{ 'OPTIONAL' | translate }})</label>
           </div>
 
-          <button type="submit" class="bgt-primary-action bgt-save" [class.bgt-busy]="isSubmittingBudget"
-            [disabled]="isSubmittingBudget || budgetForm.invalid">
-            <span *ngIf="isSubmittingBudget; else saveIcon" class="bgt-spinner" aria-hidden="true"></span>
-            <ng-template #saveIcon><lucide-icon [img]="iconSave" [size]="17" aria-hidden="true"></lucide-icon></ng-template>
-            {{ (editingBudget ? 'UPDATE_BUTTON_LABEL' : 'SAVE_BUTTON_LABEL') | translate }}
-          </button>
+          <div class="bgt-form-footer">
+            <button type="submit" class="app-save-btn app-save-btn-block bgt-save" [class.is-busy]="isSubmittingBudget"
+              [disabled]="isSubmittingBudget || budgetForm.invalid">
+              <span *ngIf="isSubmittingBudget; else saveIcon" class="bgt-spinner" aria-hidden="true"></span>
+              <ng-template #saveIcon><lucide-icon [img]="iconSave" [size]="17" aria-hidden="true"></lucide-icon></ng-template>
+              {{ (editingBudget ? 'UPDATE_BUTTON_LABEL' : 'SAVE_BUTTON_LABEL') | translate }}
+            </button>
+          </div>
         </form>
       </div>
     </div>

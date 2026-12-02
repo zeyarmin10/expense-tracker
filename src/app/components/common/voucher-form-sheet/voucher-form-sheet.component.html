@@ -110,7 +110,7 @@
     </ng-container>
 
     <div class="vfs-footer">
-      <button type="submit" class="vfs-primary-btn" [disabled]="form.invalid || imageCount === 0 || isSaving">
+      <button type="submit" class="app-save-btn app-save-btn-block" [class.is-busy]="isSaving" [disabled]="form.invalid || imageCount === 0 || isSaving">
         <span *ngIf="isSaving" class="vfs-spinner" aria-hidden="true"></span>
         <lucide-icon *ngIf="!isSaving" [img]="iconSave" [size]="16"></lucide-icon>
         {{ (editing ? 'VOUCHER_UPDATE_BUTTON' : 'VOUCHER_SAVE_BUTTON') | translate }}

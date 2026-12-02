@@ -338,15 +338,12 @@
 }
 
 @media (min-width: 576px) {
+  /* One card per currency; a single card spans the full width. */
   .summary-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   }
 
   .summary-card {
-    align-self: stretch;
-  }
-
-  .category-highlight-card {
     align-self: stretch;
   }
 }
@@ -427,43 +424,6 @@
   color: var(--text);
   font-weight: 600;
   font-size: 0.82rem;
-}
-
-.category-highlight-card {
-  grid-column: 1 / -1;
-  background: color-mix(in srgb, var(--expense-color) var(--tint-card), var(--surface));
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-@media (min-width: 576px) {
-  .category-highlight-card {
-    grid-column: auto;
-  }
-}
-
-.category-highlight-card::before {
-  background: transparent;
-}
-
-.category-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--r-md);
-  background: var(--expense-dim);
-  color: var(--expense-color);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-  flex-shrink: 0;
-}
-
-.category-highlight-card .summary-amount {
-  /* font-size: 1.1rem; */
-  font-weight: 700;
-  color: var(--text);
 }
 
 /* ── Category Breakdown Bars ── */

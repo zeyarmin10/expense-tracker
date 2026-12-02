@@ -22,7 +22,7 @@ import { DateFilterService, DateRange, getCustomBudgetPeriodRange, getDefaultCus
 import { AuthService } from '../../services/auth';
 import { UserDataService, UserProfile } from '../../services/user-data';
 import { CategoryService, ServiceICategory } from '../../services/category';
-import { LucideAngularModule, Search, ChartColumn, List, Flame, CalendarDays, RotateCcw } from 'lucide-angular';
+import { LucideAngularModule, Search, ChartColumn, List, CalendarDays, RotateCcw } from 'lucide-angular';
 import { getIconData, getIconHue } from '../../utils/category-icons';
 import { UserAvatarComponent } from '../common/user-avatar/user-avatar.component';
 import { CustomSelectComponent, SelectOption } from '../common/custom-select/custom-select.component';
@@ -82,7 +82,6 @@ export class ExpenseOverview implements OnInit, OnDestroy {
   readonly iconSearch = Search;
   readonly iconChartColumn = ChartColumn;
   readonly iconList = List;
-  readonly iconFlame = Flame;
   readonly iconCalendarDays = CalendarDays;
   readonly iconRotateCcw = RotateCcw;
 
@@ -142,7 +141,6 @@ export class ExpenseOverview implements OnInit, OnDestroy {
 
   // --- Summary Statistics Properties ---
   currencySummaries: CurrencySummary[] = [];
-  mostExpenseCategory: string = 'N/A';
   categoryTotals: CategoryTotal[] = [];
   categoryTotalsSum = 0;
   allCategoriesTotal: { amount: number; currency: string }[] = [];
@@ -470,7 +468,6 @@ export class ExpenseOverview implements OnInit, OnDestroy {
       this.categoryTotals     = [];
       this.categoryTotalsSum  = 0;
       this.allCategoriesTotal = [];
-      this.mostExpenseCategory = 'N/A';
       return;
     }
 
@@ -512,7 +509,6 @@ export class ExpenseOverview implements OnInit, OnDestroy {
     this.allCategoriesTotal = Object.entries(currencyMap)
       .map(([currency, amount]) => ({ amount, currency }));
 
-    this.mostExpenseCategory = this.categoryTotals[0]?.category || 'N/A';
   }
 
   trackByCurrency(index: number, item: { currency: string }): string {

@@ -155,9 +155,8 @@
             </button>
           </div>
 
-          <!-- Personal expenses are deliberately limited to the two pieces
-               of information needed to record one: amount and category.
-               `price` remains only as the persisted field name. -->
+          <!-- Personal quick add: amount and category, plus an optional item
+               name. `price` remains only as the persisted field name. -->
           <ng-container *ngIf="isPersonalExpenseSpace && isQuickMode">
             <section class="exp-personal-amount-card">
               <div class="exp-personal-field-heading">
@@ -201,6 +200,18 @@
                   <lucide-icon [img]="iconPlus" [size]="18"></lucide-icon>
                 </button>
               </div>
+            </div>
+
+            <!-- Item name (optional) — same field as the group quick form -->
+            <div class="exp-float-field exp-personal-note-field">
+              <input
+                type="text"
+                class="exp-float-input"
+                id="itemName-personal-quick"
+                formControlName="itemName"
+                [placeholder]="('EXPENSE_ITEM_NAME_LABEL' | translate) + ' (' + ('OPTIONAL' | translate) + ')'"
+                maxlength="100"
+              />
             </div>
           </ng-container>
 
@@ -385,7 +396,7 @@
           <div class="exp-form-footer">
             <button
               type="submit"
-              class="exp-btn exp-btn-primary"
+              class="app-save-btn app-save-btn-block"
               [disabled]="newExpenseForm.invalid"
             >
               <lucide-icon [img]="iconSave" [size]="16"></lucide-icon>
@@ -536,7 +547,7 @@
           <div class="exp-form-footer">
             <button
               type="submit"
-              class="exp-btn exp-btn-primary"
+              class="app-save-btn app-save-btn-block" [class.is-busy]="isVoucherSaving"
               [disabled]="voucherForm.invalid || voucherImageCount === 0 || isVoucherSaving"
             >
               <lucide-icon [img]="iconSave" [size]="16"></lucide-icon>
