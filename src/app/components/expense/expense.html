@@ -204,14 +204,18 @@
 
             <!-- Item name (optional) — same field as the group quick form -->
             <div class="exp-float-field exp-personal-note-field">
-              <input
-                type="text"
-                class="exp-float-input"
+              <!-- Same auto-growing field as Full mode: a long name wraps onto
+                   more lines instead of scrolling sideways. -->
+              <textarea
+                appAutoGrow
+                rows="1"
+                enterkeyhint="done"
+                class="exp-float-input full-form-item-name"
                 id="itemName-personal-quick"
                 formControlName="itemName"
                 [placeholder]="('EXPENSE_ITEM_NAME_LABEL' | translate) + ' (' + ('OPTIONAL' | translate) + ')'"
                 maxlength="100"
-              />
+              ></textarea>
             </div>
           </ng-container>
 
@@ -272,14 +276,18 @@
 
             <!-- Item name (optional) -->
             <div class="exp-float-field exp-personal-note-field">
-              <input
-                type="text"
-                class="exp-float-input"
+              <!-- Same auto-growing field as Full mode: a long name wraps onto
+                   more lines instead of scrolling sideways. -->
+              <textarea
+                appAutoGrow
+                rows="1"
+                enterkeyhint="done"
+                class="exp-float-input full-form-item-name"
                 id="itemName-quick"
                 formControlName="itemName"
                 [placeholder]="('EXPENSE_ITEM_NAME_LABEL' | translate) + ' (' + ('OPTIONAL' | translate) + ')'"
                 maxlength="100"
-              />
+              ></textarea>
             </div>
           </ng-container>
 

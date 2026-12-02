@@ -2815,6 +2815,12 @@ textarea.exp-float-input.full-form-item-name {
   font-family: inherit;
 }
 
+/* Quick-mode item name keeps the quick form's 56px touch height
+   (same as the category field above it). */
+.exp-personal-note-field textarea.exp-float-input.full-form-item-name {
+  min-height: 56px;
+}
+
 /* Phone: the form fills the sheet and the Save button sits at the bottom
    (thumb reach), staying visible while the fields scroll. The bottom gap lives
    on the sticky footer (not the scrolling body), so the button keeps the same

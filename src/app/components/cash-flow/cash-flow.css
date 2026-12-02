@@ -194,6 +194,19 @@
   gap: 0.75rem;
 }
 
+/* Phone: two columns. When the "toughest day" card is shown (3 cards), the
+   average spans the top row so best/toughest sit side by side as a pair —
+   no lone half-width card left on its own row. */
+@media (max-width: 575.98px) {
+  .cfw-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .cfw-stats > .cfw-stat:first-child:nth-last-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
 .cfw-stat {
   display: flex;
   flex-direction: column;
