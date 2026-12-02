@@ -25,7 +25,7 @@ import { NotificationService } from './services/notification.service';
 import { AppUpdateService, AppUpdateStatus } from './services/app-update.service';
 import { FlexibleUpdateInstallStatus } from '@capawesome/capacitor-app-update';
 import { StatusBar, Style } from '@capacitor/status-bar';
-import { APP_LANGUAGES } from './core/constants/app.constants';
+import { APP_LANGUAGES, APP_LANGUAGE_CODES } from './core/constants/app.constants';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { Capacitor, SystemBars, SystemBarType, SystemBarsStyle } from '@capacitor/core';
 import { Camera } from '@capacitor/camera';
@@ -162,7 +162,7 @@ export class App implements OnInit, AfterViewInit {
     // Number fields accept Myanmar/Thai/Khmer/full-width digits app-wide.
     this.ngZone.runOutsideAngular(() => installLocalDigitInput());
     this.translate.setDefaultLang('en');
-    const savedLang = localStorage.getItem('selectedLanguage') || 'en';
+    const savedLang = this.getActiveLang();
     this.translate.use(savedLang);
     this.currentLang = savedLang;
     this.spaceSwitchLoading$ = this.spaceSwitchLoadingService.loading$;
@@ -967,12 +967,14 @@ export class App implements OnInit, AfterViewInit {
   // networks right after startup), when translate.currentLang is still
   // unset and would fall back to the English default — so read the
   // persisted language choice directly.
+  // With no saved choice, use the same fallback as the dashboard and profile
+  // (supported device language, else Myanmar). Falling back to 'en' here made
+  // the startup update prompt English while the rest of the UI was Myanmar.
   getActiveLang(): string {
-    return (
-      localStorage.getItem('selectedLanguage') ||
-      this.translate.currentLang ||
-      this.translate.getDefaultLang()
-    );
+    const saved = localStorage.getItem('selectedLanguage');
+    if (saved) return saved;
+    const browserLang = this.translate.getBrowserLang();
+    return browserLang && APP_LANGUAGE_CODES.includes(browserLang) ? browserLang : 'my';
   }
 
   private showAppUpdateAlert(status: AppUpdateStatus): void {
@@ -994,15 +996,15 @@ export class App implements OnInit, AfterViewInit {
         <path d="M14 48 L50 48" stroke-width="4.5"/>
       </svg>`;
 
-    const title = isMy ? 'App အသစ်တစ်ခု ရနိုင်ပါပြီ' : 'A New Update is Available';
+    const title = isMy ? 'ဗားရှင်းအသစ် ရနိုင်ပါပြီ' : 'A New Update is Available';
     const versionLine = status.latestVersionName
       ? (isMy ? `\nဗားရှင်း ${status.latestVersionName} ရရှိနိုင်ပါပြီ` : `\nVersion ${status.latestVersionName} is now available`)
       : '';
     const text = isMy
-      ? `App ကို နောက်ဆုံးဗားရှင်းအသစ်သို့ အပ်ဒိတ်လုပ်ပြီး အသုံးပြုပါ${versionLine}`
+      ? `ပိုမိုကောင်းမွန်စွာ အသုံးပြုနိုင်ရန် နောက်ဆုံးဗားရှင်းသို့ အဆင့်မြှင့်တင်ပါ${versionLine}`
       : `Update to the latest version for the best experience.${versionLine}`;
 
-    const updateBtnText = isMy ? 'အခုပဲ အပ်ဒိတ်လုပ်မယ်' : 'Update Now';
+    const updateBtnText = isMy ? 'အဆင့်မြှင့်တင်ပါ' : 'Update Now';
     const laterBtnText = isMy ? 'နောက်မှ' : 'Later';
 
     Swal.fire({
@@ -1078,11 +1080,11 @@ export class App implements OnInit, AfterViewInit {
         <path d="M16 32 L27 43 L48 20" />
       </svg>`;
 
-    const title = isMy ? 'အပ်ဒိတ် ရယူပြီးပါပြီ' : 'Update Downloaded';
+    const title = isMy ? 'ဗားရှင်းအသစ် ရယူပြီးပါပြီ' : 'Update Downloaded';
     const text = isMy
-      ? 'အသစ်ဖြင့် ပြန်စတင်ရန် App ကို Restart လုပ်ပါ'
+      ? 'အဆင့်မြှင့်တင်မှု ပြီးဆုံးစေရန် အက်ပ်ကို ပြန်လည်စတင်ပါ'
       : 'Restart the app to finish installing the update.';
-    const restartBtnText = isMy ? 'Restart လုပ်မယ်' : 'Restart Now';
+    const restartBtnText = isMy ? 'ပြန်လည်စတင်ပါ' : 'Restart Now';
     const laterBtnText = isMy ? 'နောက်မှ' : 'Later';
 
     Swal.fire({
