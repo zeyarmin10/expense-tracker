@@ -1764,3 +1764,26 @@ body.prof-bp-modal-open {
     animation: none;
   }
 }
+
+/* Same scrim as .exp-overlay / .vfs-saving-overlay so every blocking save
+   looks alike. */
+.prof-busy-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: rgba(10, 12, 16, 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 10000;
+}
+
+.prof-busy-text {
+  margin: 0;
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+}

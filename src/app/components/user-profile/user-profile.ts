@@ -41,6 +41,7 @@ import { CustomSelectComponent, SelectOption } from '../common/custom-select/cus
 import { passwordComplexityValidator, passwordsMatchValidator } from '../../utils/form-validators';
 
 import { SwipeToCloseDirective } from '../../directives/swipe-to-close.directive';
+import { BrandLoaderComponent } from '../common/brand-loader/brand-loader.component';
 import { focusAfterOpen } from '../../utils/focus-after-open';
 export const AVAILABLE_BUDGET_PERIODS = [
   { code: null, nameKey: 'BUDGET_PERIOD.NONE' },
@@ -66,6 +67,7 @@ const Toast = createAppToast();
     ImageCropperComponent,
     CustomSelectComponent,
     RouterModule,
+    BrandLoaderComponent,
   ],
   providers: [DatePipe],
   templateUrl: './user-profile.html',

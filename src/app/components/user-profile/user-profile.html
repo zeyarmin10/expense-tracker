@@ -510,6 +510,13 @@
   </div>
 </div>
 
+<!-- Account deletion runs many sequential writes (groups, data, auth user):
+     cover the page so nothing can be tapped mid-way, same as the save overlays. -->
+<div class="prof-busy-overlay" *ngIf="isDeletingAccount" aria-live="polite">
+  <app-brand-loader [label]="'DELETING_LABEL' | translate"></app-brand-loader>
+  <p class="prof-busy-text">{{ 'DELETING_LABEL' | translate }}…</p>
+</div>
+
 <!-- 1:1 crop dialog for profile photo uploads (camera + gallery) -->
 <app-image-cropper
   *ngIf="pendingAvatarCropFile"
