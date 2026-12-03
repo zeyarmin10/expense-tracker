@@ -575,7 +575,6 @@ summary.bgt-panel-heading:hover {
   visibility: hidden;
 }
 
-.bgt-empty-text,
 .bgt-loading {
   margin: 0;
   padding: 0.65rem 0;
@@ -583,10 +582,6 @@ summary.bgt-panel-heading:hover {
   font-size: 0.82rem;
   text-align: center;
   line-height: 1.65;
-}
-
-.bgt-empty-text p {
-  margin: 0;
 }
 
 .bgt-spinner {

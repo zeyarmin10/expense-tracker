@@ -169,7 +169,11 @@
 
       </div>
       <div class="table-section" *ngIf="!isLoadingExpenses && !hasLoadError && expenses.length === 0">
-        <div class="no-data">{{ "NO_EXPENSES_FOUND" | translate }}</div>
+        <!-- Same empty state as the other list pages (expense.css is loaded here). -->
+        <div class="exp-empty-state">
+          <lucide-icon [img]="iconChartColumn" [size]="34" class="exp-empty-state-icon"></lucide-icon>
+          <p>{{ "NO_EXPENSES_FOUND" | translate }}</p>
+        </div>
       </div>
     </ng-container>
   </div>

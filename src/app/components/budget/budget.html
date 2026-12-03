@@ -167,7 +167,11 @@
               </ul>
             </details>
           </section>
-          <p *ngIf="!monitorData.length" class="bgt-empty-text">{{ 'NO_BUDGETS_FOUND' | translate }}</p>
+          <!-- Same empty state as the other list pages (expense.css is loaded here). -->
+          <div *ngIf="!monitorData.length" class="exp-empty-state">
+            <lucide-icon [img]="iconListChecks" [size]="34" class="exp-empty-state-icon" aria-hidden="true"></lucide-icon>
+            <p>{{ 'NO_BUDGETS_FOUND' | translate }}</p>
+          </div>
         </ng-container>
       </div>
     </details>
@@ -179,7 +183,10 @@
       </header>
       <div class="bgt-chart-container" [class.bgt-chart-empty]="!hasChartData">
         <canvas #budgetChart role="img" aria-labelledby="budget-chart-heading" [attr.aria-hidden]="!hasChartData"></canvas>
-        <p *ngIf="isChartDataLoaded && !hasChartData" class="bgt-empty-text">{{ 'NO_BUDGET_CHART_DATA' | translate }}</p>
+        <div *ngIf="isChartDataLoaded && !hasChartData" class="exp-empty-state">
+          <lucide-icon [img]="iconChartColumn" [size]="34" class="exp-empty-state-icon" aria-hidden="true"></lucide-icon>
+          <p>{{ 'NO_BUDGET_CHART_DATA' | translate }}</p>
+        </div>
         <ng-container *ngIf="!isChartDataLoaded" [ngTemplateOutlet]="budgetLoading"></ng-container>
       </div>
     </section>
