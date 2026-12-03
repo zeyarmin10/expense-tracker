@@ -185,148 +185,150 @@
     </section>
   </div>
 
-  <ng-container *ngIf="isAddModalOpen">
-    <div class="bgt-add-modal-backdrop open" (click)="closeAddModal()"></div>
-    <div appSwipeToClose
-      (swipeClose)="isDatePickerOpen ? closeDatePicker(true) : closeAddModal()" [swipeSubview]="isDatePickerOpen"
-      class="bgt-add-modal-sheet open" [class.date-picker-open]="isDatePickerOpen"
-      role="dialog" aria-modal="true" aria-labelledby="budget-dialog-title" cdkTrapFocus
-      (keydown.escape)="onDialogEscape($event)">
+  <!-- Kept rendered and toggled with .open (like the Expense/Income overlays)
+       so the slide-up transition also plays in reverse on close; inert keeps
+       the hidden sheet out of tab order and the accessibility tree. -->
+  <div class="bgt-add-modal-backdrop" [class.open]="isAddModalOpen" (click)="closeAddModal()"></div>
+  <div appSwipeToClose
+    (swipeClose)="isDatePickerOpen ? closeDatePicker(true) : closeAddModal()" [swipeSubview]="isDatePickerOpen"
+    class="bgt-add-modal-sheet" [class.open]="isAddModalOpen" [class.date-picker-open]="isDatePickerOpen"
+    [attr.inert]="isAddModalOpen ? null : ''"
+    role="dialog" aria-modal="true" aria-labelledby="budget-dialog-title" [cdkTrapFocus]="isAddModalOpen"
+    (keydown.escape)="onDialogEscape($event)">
+    <div class="bgt-add-modal-header">
+      <button *ngIf="isDatePickerOpen" #dateBackButton type="button" class="bgt-add-modal-back"
+        (click)="closeDatePicker(true)" [attr.aria-label]="'BACK_BUTTON' | translate">
+        <lucide-icon [img]="iconChevronDown" [size]="18" class="bgt-add-modal-back-icon" aria-hidden="true"></lucide-icon>
+      </button>
+      <h2 id="budget-dialog-title" class="bgt-add-modal-header-title">
+        {{ (isDatePickerOpen ? 'DATE_LABEL' : editingBudget ? 'EDIT_BUDGET' : 'ADD_BUDGET') | translate }}
+      </h2>
+      <button *ngIf="!isDatePickerOpen" #closeBudgetButton type="button" class="bgt-add-modal-close"
+        (click)="closeAddModal()" [attr.aria-label]="'CANCEL_BUTTON_LABEL' | translate">
+        <lucide-icon [img]="iconX" [size]="18" aria-hidden="true"></lucide-icon>
+      </button>
+    </div>
+
+    <div class="bgt-add-modal-body bgt-date-picker-body" *ngIf="isDatePickerOpen">
+      <div id="bgt-date-picker-container"></div>
+      <div class="app-date-adjustment-notice" *ngIf="datePickerAdjustmentNotice" role="status">
+        {{ 'EXPENSE_DATE_MONTH_ADJUSTED' | translate }}
+      </div>
+    </div>
+
+    <div class="bgt-selection-picker-backdrop" [class.open]="isCategoryPickerOpen" (click)="closeCategoryPicker(true)"></div>
+    <div appSwipeToClose (swipeClose)="closeCategoryPicker(true)" class="bgt-selection-bottom-sheet bgt-category-floating-menu"
+      id="budget-category-picker" [class.open]="isCategoryPickerOpen" [attr.inert]="isCategoryPickerOpen ? null : ''"
+      [style.--bgt-picker-top.px]="budgetPickerMenuTop" [style.--bgt-picker-left.px]="budgetPickerMenuLeft"
+      [style.--bgt-picker-width.px]="budgetPickerMenuWidth">
+      <div class="bgt-selection-sheet-handle"></div>
       <div class="bgt-add-modal-header">
-        <button *ngIf="isDatePickerOpen" #dateBackButton type="button" class="bgt-add-modal-back"
-          (click)="closeDatePicker(true)" [attr.aria-label]="'BACK_BUTTON' | translate">
-          <lucide-icon [img]="iconChevronDown" [size]="18" class="bgt-add-modal-back-icon" aria-hidden="true"></lucide-icon>
-        </button>
-        <h2 id="budget-dialog-title" class="bgt-add-modal-header-title">
-          {{ (isDatePickerOpen ? 'DATE_LABEL' : editingBudget ? 'EDIT_BUDGET' : 'ADD_BUDGET') | translate }}
-        </h2>
-        <button *ngIf="!isDatePickerOpen" #closeBudgetButton type="button" class="bgt-add-modal-close"
-          (click)="closeAddModal()" [attr.aria-label]="'CANCEL_BUTTON_LABEL' | translate">
+        <h3 class="bgt-add-modal-header-title">{{ 'CATEGORY' | translate }}</h3>
+        <button #closeCategoryButton type="button" class="bgt-add-modal-close" (click)="closeCategoryPicker(true)"
+          [attr.aria-label]="'BACK_BUTTON' | translate">
           <lucide-icon [img]="iconX" [size]="18" aria-hidden="true"></lucide-icon>
         </button>
       </div>
-
-      <div class="bgt-add-modal-body bgt-date-picker-body" *ngIf="isDatePickerOpen">
-        <div id="bgt-date-picker-container"></div>
-        <div class="app-date-adjustment-notice" *ngIf="datePickerAdjustmentNotice" role="status">
-          {{ 'EXPENSE_DATE_MONTH_ADJUSTED' | translate }}
+      <div class="bgt-add-modal-body bgt-cat-picker-body">
+        <div class="bgt-cat-picker-search">
+          <lucide-icon [img]="iconSearch" [size]="15" class="bgt-cat-picker-search-icon" aria-hidden="true"></lucide-icon>
+          <input #categorySearchInput type="search" [(ngModel)]="categoryPickerSearch" [ngModelOptions]="{standalone: true}"
+            [placeholder]="'CUSTOM_SELECT_SEARCH' | translate" [attr.aria-label]="'CUSTOM_SELECT_SEARCH' | translate"
+            class="bgt-cat-picker-search-input" />
         </div>
-      </div>
-
-      <div class="bgt-selection-picker-backdrop" [class.open]="isCategoryPickerOpen" (click)="closeCategoryPicker(true)"></div>
-      <div appSwipeToClose (swipeClose)="closeCategoryPicker(true)" class="bgt-selection-bottom-sheet bgt-category-floating-menu"
-        id="budget-category-picker" [class.open]="isCategoryPickerOpen" [attr.inert]="isCategoryPickerOpen ? null : ''"
-        [style.--bgt-picker-top.px]="budgetPickerMenuTop" [style.--bgt-picker-left.px]="budgetPickerMenuLeft"
-        [style.--bgt-picker-width.px]="budgetPickerMenuWidth">
-        <div class="bgt-selection-sheet-handle"></div>
-        <div class="bgt-add-modal-header">
-          <h3 class="bgt-add-modal-header-title">{{ 'CATEGORY' | translate }}</h3>
-          <button #closeCategoryButton type="button" class="bgt-add-modal-close" (click)="closeCategoryPicker(true)"
-            [attr.aria-label]="'BACK_BUTTON' | translate">
-            <lucide-icon [img]="iconX" [size]="18" aria-hidden="true"></lucide-icon>
+        <div class="bgt-cat-picker-list">
+          <p class="bgt-cat-picker-empty" *ngIf="filteredPickerCategories.length === 0">
+            {{ 'CUSTOM_SELECT_NO_RESULTS' | translate }}
+          </p>
+          <button *ngFor="let cat of filteredPickerCategories; trackBy: trackByCategoryName" type="button" class="bgt-cat-picker-item"
+            [class.bgt-cat-picker-item-selected]="budgetForm.get('category')?.value === cat.id"
+            [attr.aria-pressed]="budgetForm.get('category')?.value === cat.id"
+            [style.--cat-hue]="cat.id === 'all' ? null : getIconHueForCategoryId(cat.id)"
+            (click)="selectBudgetCategory(cat.id || '')">
+            <span class="bgt-cat-picker-item-icon" aria-hidden="true">
+              <img *ngIf="getIconUrlForCategoryId(cat.id) as iconUrl; else pickerIcon" [src]="iconUrl" alt="" class="bgt-picker-image" />
+              <ng-template #pickerIcon><lucide-icon [img]="getIconForCategoryId(cat.id)" [size]="15"></lucide-icon></ng-template>
+            </span>
+            <span class="bgt-cat-picker-item-label">{{ cat.name }}</span>
+            <lucide-icon *ngIf="budgetForm.get('category')?.value === cat.id" [img]="iconCheck" [size]="16"
+              class="bgt-cat-picker-item-check" aria-hidden="true"></lucide-icon>
           </button>
         </div>
-        <div class="bgt-add-modal-body bgt-cat-picker-body">
-          <div class="bgt-cat-picker-search">
-            <lucide-icon [img]="iconSearch" [size]="15" class="bgt-cat-picker-search-icon" aria-hidden="true"></lucide-icon>
-            <input #categorySearchInput type="search" [(ngModel)]="categoryPickerSearch" [ngModelOptions]="{standalone: true}"
-              [placeholder]="'CUSTOM_SELECT_SEARCH' | translate" [attr.aria-label]="'CUSTOM_SELECT_SEARCH' | translate"
-              class="bgt-cat-picker-search-input" />
-          </div>
-          <div class="bgt-cat-picker-list">
-            <p class="bgt-cat-picker-empty" *ngIf="filteredPickerCategories.length === 0">
-              {{ 'CUSTOM_SELECT_NO_RESULTS' | translate }}
-            </p>
-            <button *ngFor="let cat of filteredPickerCategories; trackBy: trackByCategoryName" type="button" class="bgt-cat-picker-item"
-              [class.bgt-cat-picker-item-selected]="budgetForm.get('category')?.value === cat.id"
-              [attr.aria-pressed]="budgetForm.get('category')?.value === cat.id"
-              [style.--cat-hue]="cat.id === 'all' ? null : getIconHueForCategoryId(cat.id)"
-              (click)="selectBudgetCategory(cat.id || '')">
-              <span class="bgt-cat-picker-item-icon" aria-hidden="true">
-                <img *ngIf="getIconUrlForCategoryId(cat.id) as iconUrl; else pickerIcon" [src]="iconUrl" alt="" class="bgt-picker-image" />
-                <ng-template #pickerIcon><lucide-icon [img]="getIconForCategoryId(cat.id)" [size]="15"></lucide-icon></ng-template>
-              </span>
-              <span class="bgt-cat-picker-item-label">{{ cat.name }}</span>
-              <lucide-icon *ngIf="budgetForm.get('category')?.value === cat.id" [img]="iconCheck" [size]="16"
-                class="bgt-cat-picker-item-check" aria-hidden="true"></lucide-icon>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="bgt-add-modal-body" *ngIf="!isDatePickerOpen" [attr.inert]="isCategoryPickerOpen ? '' : null">
-        <form [formGroup]="budgetForm" (ngSubmit)="onSubmitBudget()" class="bgt-form" [attr.aria-busy]="isSubmittingBudget">
-          <div class="exp-mode-date-row exp-mode-date-row-solo">
-            <button #budgetDateButton type="button" class="exp-date-pill" (click)="openDatePicker()">
-              <lucide-icon [img]="iconCalendarDays" [size]="13" aria-hidden="true"></lucide-icon>
-              <span class="visually-hidden">{{ 'DATE_LABEL' | translate }}</span>
-              <span>{{ formatService.formatLocalizedDate(budgetForm.get('period')?.value) }}</span>
-            </button>
-          </div>
-
-          <fieldset class="bgt-form-field">
-            <legend class="bgt-field-label">{{ 'BUDGET_TYPE' | translate }}</legend>
-            <div class="bgt-type-options">
-              <label *ngFor="let option of budgetTypeOptions">
-                <input type="radio" name="type" class="visually-hidden" formControlName="type" [value]="option.value"
-                  (change)="onBudgetTypeChange(option.value)" />
-                <span>
-                  <lucide-icon [img]="option.value === 'monthly' ? iconCalendarDays : iconCalendarRange" [size]="16" aria-hidden="true"></lucide-icon>
-                  {{ option.labelKey | translate }}
-                </span>
-              </label>
-            </div>
-          </fieldset>
-
-          <div class="bgt-form-field">
-            <span id="budget-category-label" class="bgt-field-label">{{ 'CATEGORY' | translate }}</span>
-            <button #budgetCategoryButton type="button" class="bgt-cat-select-trigger" aria-controls="budget-category-picker"
-              [attr.aria-expanded]="isCategoryPickerOpen" aria-labelledby="budget-category-label budget-category-value"
-              (click)="openCategoryPicker($event)">
-              <span class="bgt-cat-select-trigger-icon" [style.--cat-hue]="getIconHueForCategoryId(budgetForm.get('category')?.value)" aria-hidden="true">
-                <img *ngIf="getIconUrlForCategoryId(budgetForm.get('category')?.value) as iconUrl; else formCategoryIcon"
-                  [src]="iconUrl" alt="" class="bgt-picker-image" />
-                <ng-template #formCategoryIcon><lucide-icon [img]="getIconForCategoryId(budgetForm.get('category')?.value)" [size]="15"></lucide-icon></ng-template>
-              </span>
-              <span id="budget-category-value" class="bgt-cat-select-trigger-value">{{ selectedCategoryName }}</span>
-              <lucide-icon [img]="iconChevronDown" [size]="15" class="bgt-cat-select-trigger-chevron" aria-hidden="true"></lucide-icon>
-            </button>
-          </div>
-
-          <div class="bgt-form-field">
-            <div class="exp-personal-amount-card">
-              <div class="exp-personal-field-heading">
-                <label for="budget-amount">{{ 'AMOUNT' | translate }}</label>
-                <span id="budget-amount-currency" class="exp-personal-currency-code">{{ formatService.currencyLabel(budgetForm.get('currency')?.value || 'MMK') }}</span>
-              </div>
-              <input #budgetAmountInput type="text" inputmode="decimal" id="budget-amount" class="bgt-input exp-amount-hero-input"
-                [value]="amountDisplayValue" (input)="onAmountInput($event)" (blur)="budgetForm.controls['amount'].markAsTouched()"
-                [placeholder]="formatService.amountPlaceholder()" aria-required="true" [attr.aria-invalid]="showAmountError"
-                [attr.aria-describedby]="showAmountError ? 'budget-amount-currency budget-amount-error' : 'budget-amount-currency'" />
-            </div>
-            <p *ngIf="showAmountError" id="budget-amount-error" class="bgt-field-error" role="alert">
-              {{ budgetAmountErrorKey | translate: { min: formatService.formatCount(minimumAmount), max: formatService.formatCount(maximumAmount) } }}
-            </p>
-          </div>
-
-          <div class="exp-float-field">
-            <textarea appAutoGrow="multi" id="budget-description" formControlName="description" class="bgt-input bgt-textarea"
-              rows="2" maxlength="250" placeholder=" "></textarea>
-            <label class="bgt-description-label" for="budget-description">{{ 'DESCRIPTION' | translate }} ({{ 'OPTIONAL' | translate }})</label>
-          </div>
-
-          <div class="bgt-form-footer">
-            <button type="submit" class="app-save-btn app-save-btn-block bgt-save" [class.is-busy]="isSubmittingBudget"
-              [disabled]="isSubmittingBudget || budgetForm.invalid">
-              <span *ngIf="isSubmittingBudget; else saveIcon" class="bgt-spinner" aria-hidden="true"></span>
-              <ng-template #saveIcon><lucide-icon [img]="iconSave" [size]="17" aria-hidden="true"></lucide-icon></ng-template>
-              {{ (editingBudget ? 'UPDATE_BUTTON_LABEL' : 'SAVE_BUTTON_LABEL') | translate }}
-            </button>
-          </div>
-        </form>
       </div>
     </div>
-  </ng-container>
+
+    <div class="bgt-add-modal-body" *ngIf="!isDatePickerOpen" [attr.inert]="isCategoryPickerOpen ? '' : null">
+      <form [formGroup]="budgetForm" (ngSubmit)="onSubmitBudget()" class="bgt-form" [attr.aria-busy]="isSubmittingBudget">
+        <div class="exp-mode-date-row exp-mode-date-row-solo">
+          <button #budgetDateButton type="button" class="exp-date-pill" (click)="openDatePicker()">
+            <lucide-icon [img]="iconCalendarDays" [size]="13" aria-hidden="true"></lucide-icon>
+            <span class="visually-hidden">{{ 'DATE_LABEL' | translate }}</span>
+            <span>{{ formatService.formatLocalizedDate(budgetForm.get('period')?.value) }}</span>
+          </button>
+        </div>
+
+        <fieldset class="bgt-form-field">
+          <legend class="bgt-field-label">{{ 'BUDGET_TYPE' | translate }}</legend>
+          <div class="bgt-type-options">
+            <label *ngFor="let option of budgetTypeOptions">
+              <input type="radio" name="type" class="visually-hidden" formControlName="type" [value]="option.value"
+                (change)="onBudgetTypeChange(option.value)" />
+              <span>
+                <lucide-icon [img]="option.value === 'monthly' ? iconCalendarDays : iconCalendarRange" [size]="16" aria-hidden="true"></lucide-icon>
+                {{ option.labelKey | translate }}
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="bgt-form-field">
+          <span id="budget-category-label" class="bgt-field-label">{{ 'CATEGORY' | translate }}</span>
+          <button #budgetCategoryButton type="button" class="bgt-cat-select-trigger" aria-controls="budget-category-picker"
+            [attr.aria-expanded]="isCategoryPickerOpen" aria-labelledby="budget-category-label budget-category-value"
+            (click)="openCategoryPicker($event)">
+            <span class="bgt-cat-select-trigger-icon" [style.--cat-hue]="getIconHueForCategoryId(budgetForm.get('category')?.value)" aria-hidden="true">
+              <img *ngIf="getIconUrlForCategoryId(budgetForm.get('category')?.value) as iconUrl; else formCategoryIcon"
+                [src]="iconUrl" alt="" class="bgt-picker-image" />
+              <ng-template #formCategoryIcon><lucide-icon [img]="getIconForCategoryId(budgetForm.get('category')?.value)" [size]="15"></lucide-icon></ng-template>
+            </span>
+            <span id="budget-category-value" class="bgt-cat-select-trigger-value">{{ selectedCategoryName }}</span>
+            <lucide-icon [img]="iconChevronDown" [size]="15" class="bgt-cat-select-trigger-chevron" aria-hidden="true"></lucide-icon>
+          </button>
+        </div>
+
+        <div class="bgt-form-field">
+          <div class="exp-personal-amount-card">
+            <div class="exp-personal-field-heading">
+              <label for="budget-amount">{{ 'AMOUNT' | translate }}</label>
+              <span id="budget-amount-currency" class="exp-personal-currency-code">{{ formatService.currencyLabel(budgetForm.get('currency')?.value || 'MMK') }}</span>
+            </div>
+            <input #budgetAmountInput type="text" inputmode="decimal" id="budget-amount" class="bgt-input exp-amount-hero-input"
+              [value]="amountDisplayValue" (input)="onAmountInput($event)" (blur)="budgetForm.controls['amount'].markAsTouched()"
+              [placeholder]="formatService.amountPlaceholder()" aria-required="true" [attr.aria-invalid]="showAmountError"
+              [attr.aria-describedby]="showAmountError ? 'budget-amount-currency budget-amount-error' : 'budget-amount-currency'" />
+          </div>
+          <p *ngIf="showAmountError" id="budget-amount-error" class="bgt-field-error" role="alert">
+            {{ budgetAmountErrorKey | translate: { min: formatService.formatCount(minimumAmount), max: formatService.formatCount(maximumAmount) } }}
+          </p>
+        </div>
+
+        <div class="exp-float-field">
+          <textarea appAutoGrow="multi" id="budget-description" formControlName="description" class="bgt-input bgt-textarea"
+            rows="2" maxlength="250" placeholder=" "></textarea>
+          <label class="bgt-description-label" for="budget-description">{{ 'DESCRIPTION' | translate }} ({{ 'OPTIONAL' | translate }})</label>
+        </div>
+
+        <div class="bgt-form-footer">
+          <button type="submit" class="app-save-btn app-save-btn-block bgt-save" [class.is-busy]="isSubmittingBudget"
+            [disabled]="isSubmittingBudget || budgetForm.invalid">
+            <span *ngIf="isSubmittingBudget; else saveIcon" class="bgt-spinner" aria-hidden="true"></span>
+            <ng-template #saveIcon><lucide-icon [img]="iconSave" [size]="17" aria-hidden="true"></lucide-icon></ng-template>
+            {{ (editingBudget ? 'UPDATE_BUTTON_LABEL' : 'SAVE_BUTTON_LABEL') | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
 
 <ng-template #usageBar let-percentage>

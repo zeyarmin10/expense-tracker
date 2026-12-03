@@ -1030,23 +1030,7 @@ summary.bgt-panel-heading:hover {
   height: 44px;
 }
 
-.bgt-add-modal-sheet.open {
-  animation: bgt-modal-enter 0.18s ease-out;
-}
-
-@keyframes bgt-modal-enter {
-  from { opacity: 0; scale: 0.98; }
-}
-
 @media (max-width: 991.98px) {
-  .bgt-add-modal-sheet.open {
-    animation-name: bgt-mobile-modal-enter;
-  }
-
-  @keyframes bgt-mobile-modal-enter {
-    from { translate: 0 100%; }
-  }
-
   .bgt-add-modal-sheet > .bgt-add-modal-body {
     padding-inline: clamp(0.85rem, 4vw, 1.5rem);
   }
@@ -1197,7 +1181,7 @@ summary.bgt-panel-heading:hover {
 @media (prefers-reduced-motion: reduce) {
   .bgt-description-label,
   .bgt-usage-track span,
-  .bgt-add-modal-sheet.open,
+  .bgt-add-modal-sheet,
   .bgt-selection-bottom-sheet {
     transition: none;
     animation: none;
