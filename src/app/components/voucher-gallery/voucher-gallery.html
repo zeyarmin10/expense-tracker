@@ -7,7 +7,7 @@
       <div class="vg-header-text">
         <h1 class="vg-title">{{ 'VOUCHER_GALLERY_TITLE' | translate }}</h1>
         <p class="vg-subtitle">
-          <span *ngIf="spaceName$ | async as spaceName" class="vg-space-name">{{ spaceName }}</span>
+          <span *ngIf="spaceName$ | async as spaceName" class="vg-space-name">{{ (isPersonalSpace$ | async) ? ('SPACE_MY_PERSONAL' | translate) : spaceName }}</span>
           <ng-container *ngIf="vouchers$ | async as vouchers">
             <span class="vg-dot" *ngIf="spaceName$ | async">·</span>
             <ng-container *ngIf="hasActiveFilter && (filtered$ | async) as shown; else totalCount">

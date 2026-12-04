@@ -114,6 +114,11 @@ export class VoucherGallery implements OnDestroy {
     tap(profile => (this.profile = profile)),
     shareReplay({ bufferSize: 1, refCount: true }),
   );
+  // The personal space's stored name is the English seed "My Personal";
+  // show the translated label instead (same rule as Onboarding's space list).
+  readonly isPersonalSpace$ = this.profile$.pipe(
+    map(profile => profile?.currentSpaceType === 'personal' || profile?.currentSpaceName === 'My Personal'),
+  );
   readonly spaceName$ = this.profile$.pipe(map(profile => profile?.currentSpaceName || ''));
 
   // ── Filters ──

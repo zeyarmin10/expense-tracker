@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd, RouterOutlet, RouterModule, ActivatedRoute } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
-import { Observable, combineLatest, of, firstValueFrom, timer } from 'rxjs';
+import { Observable, combineLatest, defer, of, firstValueFrom, timer } from 'rxjs';
 import { map, filter, startWith, switchMap, distinctUntilChanged, debounceTime, take, shareReplay } from 'rxjs/operators';
 import { AuthService } from './services/auth';
 import { User } from '@angular/fire/auth';
@@ -306,11 +306,16 @@ export class App implements OnInit, AfterViewInit {
       '/sales-report':       'NAV_SALES_REPORT',
     };
 
-    const currentUrl$ = this.router.events.pipe(
+    // defer: the topbar (and its async pipe) only mounts once signed in,
+    // after the NavigationEnd to /dashboard has already fired. A plain
+    // startWith(this.router.url) is read once here at construction ('/'),
+    // so the first screen after login showed the app name instead of
+    // the page title.
+    const currentUrl$ = defer(() => this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       map((e: NavigationEnd) => e.urlAfterRedirects.split('?')[0]),
       startWith(this.router.url.split('?')[0])
-    );
+    ));
 
     this.pageTitle$ = combineLatest([
       currentUrl$,
