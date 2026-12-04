@@ -286,7 +286,8 @@
 .search-input {
   flex: 1;
   background: var(--surface);
-  border: 1px solid var(--accent);
+  /* Neutral at rest — an accent border here read as already focused. */
+  border: 1px solid var(--border);
   border-right: none;
   color: var(--text);
   font-size: 0.88rem;
@@ -301,19 +302,21 @@
   color: var(--text-muted);
 }
 
-.search-input:focus {
+/* Input and button share one outline, so light both up together. */
+.search-group:focus-within .search-input,
+.search-group:focus-within .search-btn {
   border-color: var(--accent);
 }
 
 .search-btn {
   background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-  border: 1px solid var(--accent);
+  border: 1px solid var(--border);
   color: var(--accent);
   font-size: 0.9rem;
   padding: 0 1.1rem;
   border-radius: 0 12px 12px 0;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
   display: flex;
   align-items: center;
   height: 54px;

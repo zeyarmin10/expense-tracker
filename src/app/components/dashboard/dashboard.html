@@ -88,17 +88,21 @@
               </div>
             </ng-container>
           </a>
+
+          <!-- No budget yet: a setup prompt in the budget card's slot. Phones
+               stack it as a compact row under the balance; on desktop it takes
+               the second column instead of a full-width strip that was mostly
+               empty space. -->
+          <a class="dov-card dov-budget-compact" routerLink="/budget" *ngIf="!ov.hasBudget && canManageBudgetActions">
+            <span class="dov-chip dov-chip-budget"><lucide-icon [img]="iconPiggyBank" [size]="16"></lucide-icon></span>
+            <span class="dov-compact-text">
+              <span class="dov-compact-title">{{ 'DASH_BUDGET_TITLE' | translate }}</span>
+              <span class="dov-compact-hint">{{ 'DASH_NO_BUDGET_SHORT' | translate }}</span>
+            </span>
+            <span class="dov-compact-btn">+ {{ 'SET_BUDGET' | translate }}</span>
+          </a>
         </div>
 
-        <!-- No budget yet: show a compact setup link below the balance. -->
-        <a class="dov-card dov-budget-compact" routerLink="/budget" *ngIf="!ov.hasBudget && canManageBudgetActions">
-          <span class="dov-chip dov-chip-budget"><lucide-icon [img]="iconPiggyBank" [size]="16"></lucide-icon></span>
-          <span class="dov-compact-text">
-            <span class="dov-compact-title">{{ 'DASH_BUDGET_TITLE' | translate }}</span>
-            <span class="dov-compact-hint">{{ 'DASH_NO_BUDGET_SHORT' | translate }}</span>
-          </span>
-          <span class="dov-compact-btn">+ {{ 'SET_BUDGET' | translate }}</span>
-        </a>
 
         <div class="dov-row dov-activity" *ngIf="ov.topCategories.length || ov.recent.length">
           <!-- ── 3. Where the money went ── -->
@@ -185,10 +189,8 @@
 
           <h3 class="dash-start-title">{{ 'DASH_START_TITLE' | translate }}</h3>
           <p class="dash-start-sub">{{ 'DASH_START_SUB' | translate }}</p>
-          <a routerLink="/expense" class="dash-start-cta">
-            <lucide-icon [img]="iconPlus" [size]="18"></lucide-icon>
-            {{ 'ADD_EXPENSE' | translate }}
-          </a>
+          <!-- No CTA here: "Add expense" is the first step right below, and a
+               second identical button pushed that list below the fold. -->
         </section>
 
         <section class="dash-start-steps">

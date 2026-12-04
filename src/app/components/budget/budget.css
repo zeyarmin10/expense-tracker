@@ -264,6 +264,26 @@
   line-height: 1.6;
 }
 
+.bgt-empty-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Chained with .bgt-panel so a display rule added to the panel later can't
+   win on source order alone. */
+.bgt-panel.bgt-panel-empty-hidden {
+  display: none;
+}
+
 .bgt-panel {
   min-width: 0;
   border: 1px solid var(--border);

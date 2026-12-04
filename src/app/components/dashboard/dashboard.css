@@ -618,7 +618,7 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--r-xl);
-  padding: 1.5rem 1.25rem 1.4rem;
+  padding: 1.1rem 1.25rem 1.2rem;
   text-align: center;
   /* Light accent tint like the balance card (DESIGN.md §2), not a solid fill. */
   color: var(--text);
@@ -629,7 +629,7 @@
 
 .dash-start-title {
   position: relative;
-  margin: 1.25rem 0 0.4rem;
+  margin: 0.9rem 0 0.35rem;
   font-size: 1.2rem;
   font-weight: 800;
   line-height: 1.5;
@@ -638,36 +638,11 @@
 
 .dash-start-sub {
   position: relative;
-  margin: 0 auto 1.2rem;
+  margin: 0 auto;
   max-width: 34ch;
   font-size: 0.85rem;
   line-height: 1.7;
   color: var(--text-sub);
-}
-
-.dash-start-cta {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-height: 48px;
-  padding: 0.6rem 1.5rem;
-  border-radius: var(--r-lg);
-  background: var(--accent);
-  color: #fff;
-  font-size: 0.92rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform 0.15s;
-}
-
-.dash-start-cta:hover {
-  color: #fff;
-}
-
-.dash-start-cta:active {
-  transform: scale(0.97);
 }
 
 /* ── Mini dashboard preview (decorative) ── */
@@ -678,15 +653,17 @@
   grid-template-columns: 1.4fr 1fr;
   grid-template-rows: auto auto;
   gap: 0.5rem;
-  max-width: 280px;
-  margin: 0.25rem auto 0;
+  /* Kept small: it's a hint of what's coming, and the first steps below
+     should still be visible without scrolling on a ~390px phone. */
+  max-width: 220px;
+  margin: 0 auto;
 }
 
 .dsp-card {
   border-radius: var(--r-lg);
   background: var(--surface);
   border: 1px solid var(--border);
-  padding: 0.65rem;
+  padding: 0.5rem;
 }
 
 .dsp-balance {
@@ -735,7 +712,7 @@
   display: flex;
   align-items: flex-end;
   gap: 4px;
-  height: 58px;
+  height: 40px;
 }
 
 .dsp-bars span {
@@ -761,16 +738,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 58px;
+  height: 40px;
 }
 
 .dsp-donut span {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: conic-gradient(var(--expense-color) 0 35%, var(--income-color) 35% 62%, var(--budget-color) 62% 82%, var(--loss-color) 82% 100%);
-  -webkit-mask: radial-gradient(circle, transparent 11px, #000 12px);
-  mask: radial-gradient(circle, transparent 11px, #000 12px);
+  -webkit-mask: radial-gradient(circle, transparent 9px, #000 10px);
+  mask: radial-gradient(circle, transparent 9px, #000 10px);
   animation: dash-spin-in 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
@@ -1484,6 +1461,19 @@ a.dov-card:active { transform: scale(0.99); }
     grid-column: 2;
     grid-row: 1 / span 2;
   }
+
+  /* In the budget card's column: a short card, not a single row. */
+  .dov-summary > .dov-budget-compact {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 1.25rem;
+  }
+
+  .dov-summary > .dov-budget-compact .dov-compact-text { flex: 0 0 auto; }
+
+  .dov-summary > .dov-budget-compact .dov-compact-hint { white-space: normal; }
 
   .dov-trend .dash-chart-container {
     height: clamp(18rem, 28vw, 22rem);

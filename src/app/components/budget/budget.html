@@ -86,6 +86,10 @@
         <div>
           <h2>{{ 'BUDGET_EMPTY_PERIOD' | translate }}</h2>
           <p *ngIf="canManageBudgets">{{ 'DASH_NO_BUDGET' | translate }}</p>
+          <button *ngIf="canManageBudgets" type="button" class="bgt-empty-link" (click)="openAddModal()">
+            <lucide-icon [img]="iconPlus" [size]="15" aria-hidden="true"></lucide-icon>
+            {{ 'ADD_BUDGET' | translate }}
+          </button>
         </div>
       </section>
     </ng-template>
@@ -96,7 +100,11 @@
       </div>
     </ng-template>
 
-    <details class="bgt-panel bgt-months-panel" open>
+    <!-- Nothing budgeted or spent in this period: the card above already says
+         so, and these two panels would only repeat it with their own empty
+         messages. Hidden (not *ngIf) so the chart canvas stays in the DOM. -->
+    <details class="bgt-panel bgt-months-panel" open
+      [class.bgt-panel-empty-hidden]="(spendingMonitorData$ | async)?.length === 0">
       <summary class="bgt-panel-heading">
         <span class="bgt-panel-icon" aria-hidden="true"><lucide-icon [img]="iconListChecks" [size]="17"></lucide-icon></span>
         <h2>{{ 'BUDGET_BY_MONTH' | translate }}</h2>
@@ -176,7 +184,8 @@
       </div>
     </details>
 
-    <section class="bgt-panel bgt-chart-panel">
+    <section class="bgt-panel bgt-chart-panel"
+      [class.bgt-panel-empty-hidden]="(spendingMonitorData$ | async)?.length === 0">
       <header class="bgt-panel-heading">
         <span class="bgt-panel-icon" aria-hidden="true"><lucide-icon [img]="iconChartColumn" [size]="17"></lucide-icon></span>
         <h2 id="budget-chart-heading">{{ 'BUDGET_COMPARISON' | translate }}</h2>

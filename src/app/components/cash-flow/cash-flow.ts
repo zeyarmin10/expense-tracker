@@ -23,7 +23,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../services/auth';
 import { ExpenseService } from '../../services/expense';
 import { IncomeService } from '../../services/income';
-import { DateFilterService, DateRange, getCustomBudgetPeriodRange, getDefaultCustomDateRange } from '../../services/date-filter.service';
+import { DateFilterService, DateRange, formatDateFilterLabel, getCustomBudgetPeriodRange, getDefaultCustomDateRange } from '../../services/date-filter.service';
 import { FormatService } from '../../services/format.service';
 import { DailyCashFlowData, ProfitLossService } from '../../services/profit-loss.service';
 import { UserProfile } from '../../services/user-data';
@@ -344,15 +344,15 @@ export class CashFlow implements OnInit, OnDestroy {
     }
   }
 
-  // Same shape as the Income page's label, through FormatService so the
-  // dates follow the app language (this used DatePipe's default English
-  // locale, e.g. "December 2026" on a Myanmar UI).
+  // Shared formatter (DESIGN.md §8): follows the app language — this used
+  // DatePipe's default English locale ("December 2026" on a Myanmar UI).
   getFilterLabel(): string {
-    const range = this.dateFilterService.getDateRange(
-      this.datePipe, this.selectedDateFilter, this.startDate, this.endDate
+    return formatDateFilterLabel(
+      this.dateFilterMode,
+      this.translate.currentLang || this.translate.getDefaultLang(),
+      this.startDate,
+      this.endDate,
     );
-    if (range.start === range.end) return this.formatService.formatLocalizedDate(range.start);
-    return `${this.formatService.formatLocalizedDate(range.start)} – ${this.formatService.formatLocalizedDate(range.end)}`;
   }
 
   trackByKey(index: number, item: { key: string }): string {
