@@ -435,17 +435,51 @@ body.inv-settings-modal-open {
   cursor: pointer;
 }
 
+.inv-tab-toolbar {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-bottom: 1.1rem;
+}
+
+.inv-tab-toolbar .inv-seg-ctrl {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.inv-toolbar-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* Phone: stretch to the segmented control's height so the row reads as one bar. */
+.inv-toolbar-actions .inv-stock-settings-btn {
+  width: 44px;
+  height: auto;
+  min-height: 40px;
+}
+
 @media (min-width: 992px) {
   .inv-tab-toolbar {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 1.1rem;
   }
 
   .inv-tab-toolbar .inv-seg-ctrl {
-    margin-bottom: 0;
+    flex: 0 1 auto;
+  }
+
+  .inv-toolbar-actions {
+    align-items: center;
+  }
+
+  .inv-toolbar-actions .inv-stock-settings-btn {
+    width: 40px;
+    height: 40px;
   }
 
   .inv-add-toolbar-btn {
@@ -1824,6 +1858,15 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
   width: 100px;
 }
 
+/* Match the input's fixed 44px (.inv-input) — the phone settings-sheet rule
+   gives this button min-height: 50px, which left it taller than its input.
+   Extra .inv-settings-modal class so it beats that rule on specificity, not
+   just on source order. The full-width Shop Info Save keeps its 50px. */
+.inv-settings-modal .inv-threshold-row .inv-threshold-save-btn {
+  height: 44px;
+  min-height: 44px;
+}
+
 .inv-threshold-save-btn {
   height: 44px;
   padding: 0 0.9rem;
@@ -1959,8 +2002,7 @@ body:not(.light-mode) .inv-product-item-hidden .inv-product-hidden-badge {
 /* Phone: the fixed top bar already shows this page's name, so the in-page
    title would only repeat it. Desktop has no such bar and keeps it. */
 @media (max-width: 991px) {
-  .inv-page-title { display: none; }
-  .inv-page-header { justify-content: flex-end; }
+  .inv-page-header { display: none; }
 }
 
 /* Phone: the form fills the overlay and its Save button sits at the bottom

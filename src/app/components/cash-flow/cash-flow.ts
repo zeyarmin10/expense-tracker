@@ -344,20 +344,15 @@ export class CashFlow implements OnInit, OnDestroy {
     }
   }
 
+  // Same shape as the Income page's label, through FormatService so the
+  // dates follow the app language (this used DatePipe's default English
+  // locale, e.g. "December 2026" on a Myanmar UI).
   getFilterLabel(): string {
-    const format = (value: string, includeYear = true) => {
-      const date = new Date(`${value}T00:00:00`);
-      return this.datePipe.transform(date, includeYear ? 'MMM d, yyyy' : 'MMM d') || '';
-    };
-
     const range = this.dateFilterService.getDateRange(
       this.datePipe, this.selectedDateFilter, this.startDate, this.endDate
     );
-    if (range.start === range.end) return format(range.start);
-    if (this.dateFilterMode === 'month') {
-      return this.datePipe.transform(new Date(), 'MMMM yyyy') || '';
-    }
-    return `${format(range.start, false)} – ${format(range.end)}`;
+    if (range.start === range.end) return this.formatService.formatLocalizedDate(range.start);
+    return `${this.formatService.formatLocalizedDate(range.start)} – ${this.formatService.formatLocalizedDate(range.end)}`;
   }
 
   trackByKey(index: number, item: { key: string }): string {

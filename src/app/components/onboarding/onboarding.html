@@ -151,7 +151,7 @@
   <div class="ob-modal" appSwipeToClose (swipeClose)="closeCreateSpaceModal()" [swipeDisabled]="isCreatingSpace"
     [class.open]="isCreateSpaceModalOpen" role="dialog" aria-modal="true" [attr.aria-hidden]="!isCreateSpaceModalOpen">
     <div class="ob-modal-header">
-      <span class="ob-modal-title">{{ 'ONBOARDING.CREATE_NEW_GROUP' | translate }}</span>
+      <span class="ob-modal-title">{{ (createSpaceEnableInventory ? 'ONBOARDING_SHOP_SHEET_TITLE' : 'ONBOARDING.CREATE_NEW_GROUP') | translate }}</span>
       <button type="button" class="ob-modal-close" (click)="closeCreateSpaceModal()"
         [disabled]="isCreatingSpace" [title]="'CANCEL_BUTTON' | translate">
         <lucide-icon [img]="iconX" [size]="18"></lucide-icon>
@@ -206,7 +206,7 @@
         <button type="button" class="ob-btn ob-btn-accent ob-modal-submit"
           (click)="submitCreateSpace()" [disabled]="!canSubmitCreateSpace">
           <span *ngIf="isCreatingSpace" class="ob-modal-spinner" aria-hidden="true"></span>
-          {{ 'ONBOARDING.CREATE_GROUP_BUTTON' | translate }}
+          {{ (createSpaceEnableInventory ? 'ONBOARDING_SHOP_CREATE_BUTTON' : 'ONBOARDING.CREATE_GROUP_BUTTON') | translate }}
         </button>
         <button type="button" class="ob-btn ob-btn-outline"
           (click)="closeCreateSpaceModal()" [disabled]="isCreatingSpace">

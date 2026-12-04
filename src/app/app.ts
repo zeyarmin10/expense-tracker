@@ -1,7 +1,7 @@
 import { BrandLoaderComponent } from './components/common/brand-loader/brand-loader.component';
 import { installLocalDigitInput } from './utils/local-digits';
 import { swipeCloseHaptic } from './utils/haptics';
-import { Component, inject, OnInit, AfterViewInit, NgZone } from '@angular/core';
+import { Component, inject, OnInit, AfterViewInit, NgZone, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd, RouterOutlet, RouterModule, ActivatedRoute } from '@angular/router';
 import { Title } from '@angular/platform-browser';
@@ -96,6 +96,8 @@ export class App implements OnInit, AfterViewInit {
   // within this session while the profile still reports the stale
   // `hasSeenWelcomeTour: false` (e.g. offline before the write syncs).
   private welcomeTourDismissed = false;
+  private welcomeTourUserId: string | null = null;
+  @ViewChild(WelcomeTourComponent) private welcomeTour?: WelcomeTourComponent;
   // One-shot per session guard for the personal-space self-heal below.
   private personalSpaceBackfillStarted = false;
   readonly iconLogOut = LogOut;
@@ -1504,6 +1506,25 @@ export class App implements OnInit, AfterViewInit {
   }
 
   private maybeShowWelcomeTour(profile: UserProfile | null, showNavbar: boolean): void {
+    // The dismissed flag lives on this long-lived shell, so without a reset a
+    // tour skipped by one account would stay suppressed for the next account
+    // signed up in the same app session (e.g. log out, then register a shop).
+    // Only on a real account change: a transient null profile (sign-in,
+    // offline reconnect) must not clear the flag for the same user.
+    const uid = profile?.uid ?? null;
+    if (uid && uid !== this.welcomeTourUserId) {
+      this.welcomeTourUserId = uid;
+      this.welcomeTourDismissed = false;
+      this.showWelcomeTour = false;
+    }
+
+    // Off the nav-bar routes (login, onboarding) the tour has nothing to
+    // spotlight; hide it without marking it seen so it returns on /dashboard.
+    if (!showNavbar && this.showWelcomeTour) {
+      this.showWelcomeTour = false;
+      return;
+    }
+
     if (
       showNavbar &&
       profile?.hasSeenWelcomeTour === false &&
@@ -1734,6 +1755,17 @@ export class App implements OnInit, AfterViewInit {
         if (!popup?.classList.contains('swal-app-update-popup')) {
           Swal.close();
         }
+        return;
+      }
+
+      // The tour sits over /dashboard, where Back would otherwise exit the
+      // app mid-tour without recording it as seen — so it reappears on the
+      // next launch. Step back through it instead, and skip on the first step.
+      // ngZone.run so the step change renders even if the plugin callback
+      // arrives outside Angular's zone.
+      if (this.showWelcomeTour && this.welcomeTour) {
+        const tour = this.welcomeTour;
+        this.ngZone.run(() => tour.handleBackButton());
         return;
       }
 

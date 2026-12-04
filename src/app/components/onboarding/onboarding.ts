@@ -346,11 +346,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
 
     try {
       await this.dataManager.deleteGroup(space.id, user.uid);
-      await Swal.fire({
-        icon: 'success',
-        title: this.translate.instant('SUCCESS_TITLE'),
-        text: translations['SPACE_DELETE_SUCCESS'],
-      });
+      void showAppToast(translations['SPACE_DELETE_SUCCESS'], 'success');
     } catch (error: any) {
       console.error('Error deleting space:', error);
       Swal.fire({
@@ -585,11 +581,7 @@ export class OnboardingComponent implements OnInit, OnDestroy {
       const invitation = await firstValueFrom(this.invitationService.getInvitation(code));
       if (invitation && invitation.status === 'pending') {
         await this.dataManager.acceptGroupInvitation(code, user.uid);
-        Swal.fire({
-          icon: 'success',
-          title: this.translate.instant('SUCCESS_TITLE'),
-          text: this.translate.instant('ONBOARDING_JOIN_GROUP_SUCCESS')
-        });
+        void showAppToast(this.translate.instant('ONBOARDING_JOIN_GROUP_SUCCESS'), 'success');
         this.resetJoinSpaceModalState();
         this.router.navigate(['/dashboard'], { replaceUrl: true });
       } else {

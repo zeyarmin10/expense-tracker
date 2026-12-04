@@ -6,10 +6,6 @@
         <lucide-icon [img]="iconPackage" [size]="25" class="inv-icon-accent"></lucide-icon>
         {{ 'INVENTORY_TITLE' | translate }}
       </h2>
-      <button type="button" class="inv-stock-settings-btn" (click)="openSettingsOverlay()"
-        [title]="'INVENTORY_SETTINGS_TITLE' | translate" [attr.aria-label]="'INVENTORY_SETTINGS_TITLE' | translate">
-        <lucide-icon [img]="iconSettings" [size]="24"></lucide-icon>
-      </button>
     </div>
 
     <div class="inv-tab-toolbar">
@@ -29,14 +25,22 @@
           </button>
         </div>
       </div>
-      <button type="button" class="inv-add-toolbar-btn" *ngIf="activeTab === 'products'" (click)="openAddOverlay()">
-        <lucide-icon [img]="iconPlus" [size]="15"></lucide-icon>
-        {{ 'ADD_PRODUCT' | translate }}
-      </button>
-      <button type="button" class="inv-add-toolbar-btn" *ngIf="activeTab === 'shopExpenses'" (click)="openShopExpenseOverlay()">
-        <lucide-icon [img]="iconPlus" [size]="15"></lucide-icon>
-        {{ 'SHOP_EXPENSE_ADD_TITLE' | translate }}
-      </button>
+      <div class="inv-toolbar-actions">
+        <button type="button" class="inv-add-toolbar-btn" *ngIf="activeTab === 'products'" (click)="openAddOverlay()">
+          <lucide-icon [img]="iconPlus" [size]="15"></lucide-icon>
+          {{ 'ADD_PRODUCT' | translate }}
+        </button>
+        <button type="button" class="inv-add-toolbar-btn" *ngIf="activeTab === 'shopExpenses'" (click)="openShopExpenseOverlay()">
+          <lucide-icon [img]="iconPlus" [size]="15"></lucide-icon>
+          {{ 'SHOP_EXPENSE_ADD_TITLE' | translate }}
+        </button>
+        <!-- Beside the tabs rather than in the page header: on phones the
+             header's title is hidden, so the gear alone used to take a whole row. -->
+        <button type="button" class="inv-stock-settings-btn" (click)="openSettingsOverlay()"
+          [title]="'INVENTORY_SETTINGS_TITLE' | translate" [attr.aria-label]="'INVENTORY_SETTINGS_TITLE' | translate">
+          <lucide-icon [img]="iconSettings" [size]="22"></lucide-icon>
+        </button>
+      </div>
     </div>
 
     <div class="inv-loading-state inv-tab-transition-loading" *ngIf="isTabTransitioning" role="status">

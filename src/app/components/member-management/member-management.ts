@@ -5,7 +5,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LucideAngularModule, UserPlus, Mail, Inbox, Trash2, UserX, User, Send, Users, Crown, Copy } from 'lucide-angular';
 import { IUserProfile, IInvitation } from '../../core/models/data';
 import { Observable, of, firstValueFrom, combineLatest } from 'rxjs';
-import { switchMap, shareReplay, map } from 'rxjs/operators';
+import { switchMap, shareReplay, map, finalize } from 'rxjs/operators';
 import { AuthService } from '../../services/auth';
 import { DataManagerService, IGroupMemberDetails } from '../../services/data-manager';
 import { SpaceContextService } from '../../services/space-context.service';
@@ -197,6 +197,10 @@ export class MemberManagementComponent implements OnInit {
           space.name,
           userLanguage,
           activeGroupId
+        ).pipe(
+          // Not a `complete` handler: RxJS never calls complete after an
+          // error, which left the send button spinning after a failed invite.
+          finalize(() => { this.isSending = false; })
         ).subscribe({
           next: () => {
             Toast.fire({ icon: 'success', title: this.translate.instant('MEMBER_MANAGEMENT.INVITE_SENT_SUCCESS') });
@@ -206,9 +210,6 @@ export class MemberManagementComponent implements OnInit {
           error: (error) => {
             console.error('Failed to send invitation email:', error);
             Toast.fire({ icon: 'error', title: this.translate.instant('TOAST_INVITATION_FAILED') });
-          },
-          complete: () => {
-            this.isSending = false;
           }
         });
 

@@ -74,7 +74,7 @@ export class WelcomeTourComponent implements OnInit, OnChanges, OnDestroy {
   // Same length and order as defaultSteps, so a late shopMode flip keeps the
   // user on the equivalent step instead of jumping.
   private readonly shopSteps: TourStep[] = [
-    { targetId: 'tour-space-switcher', shape: 'circle', titleKey: 'TOUR_SPACE_TITLE', descKey: 'TOUR_SPACE_DESC' },
+    { targetId: 'tour-space-switcher', shape: 'circle', titleKey: 'TOUR_SPACE_TITLE', descKey: 'TOUR_SHOP_SPACE_DESC' },
     { targetId: 'tour-nav-dashboard', shape: 'rect', titleKey: 'TOUR_DASHBOARD_TITLE', descKey: 'TOUR_SHOP_DASHBOARD_DESC' },
     { targetId: 'tour-nav-sales', shape: 'rect', titleKey: 'TOUR_SALES_TITLE', descKey: 'TOUR_SALES_DESC' },
     { targetId: 'tour-nav-purchase', shape: 'rect', titleKey: 'TOUR_PURCHASE_TITLE', descKey: 'TOUR_PURCHASE_DESC' },
@@ -155,6 +155,15 @@ export class WelcomeTourComponent implements OnInit, OnChanges, OnDestroy {
 
   skip(): void {
     this.finish();
+  }
+
+  /** Android hardware Back: previous step, or skip on the first one. */
+  handleBackButton(): void {
+    if (this.currentStep > 0) {
+      this.back();
+    } else {
+      this.skip();
+    }
   }
 
   /**
