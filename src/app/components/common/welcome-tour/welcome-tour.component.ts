@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, OnDestroy, OnInit, Output, inject } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
@@ -35,7 +35,7 @@ interface SpotlightRect {
   templateUrl: './welcome-tour.component.html',
   styleUrls: ['./welcome-tour.component.css'],
 })
-export class WelcomeTourComponent implements OnInit, OnDestroy {
+export class WelcomeTourComponent implements OnInit, OnChanges, OnDestroy {
   private authService = inject(AuthService);
   private userDataService = inject(UserDataService);
   private networkService = inject(NetworkService);
@@ -43,6 +43,14 @@ export class WelcomeTourComponent implements OnInit, OnDestroy {
   // Emits `true` when the user finished/skipped the tour (it must not be
   // shown again), `false` when it was only closed for layout reasons.
   @Output() closed = new EventEmitter<boolean>();
+
+  // A group space with the mini inventory enabled swaps the bottom nav's
+  // Income / Expense / Budget tabs for Sales / Purchase / Inventory (see
+  // app.html), so the default steps' targets don't exist there and the tour
+  // would fall back to a detached, centered tooltip describing tabs the user
+  // can't see. inventoryEnabled$ can also resolve after the tour opens, so
+  // this may flip while a step is showing.
+  @Input() shopMode = false;
 
   readonly iconArrowRight = ArrowRight;
   readonly iconCheck = Check;
@@ -54,7 +62,7 @@ export class WelcomeTourComponent implements OnInit, OnDestroy {
   private readonly MAX_LOCATE_ATTEMPTS = 20;
   private locateTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  readonly steps: TourStep[] = [
+  private readonly defaultSteps: TourStep[] = [
     { targetId: 'tour-space-switcher', shape: 'circle', titleKey: 'TOUR_SPACE_TITLE', descKey: 'TOUR_SPACE_DESC' },
     { targetId: 'tour-nav-dashboard', shape: 'rect', titleKey: 'TOUR_DASHBOARD_TITLE', descKey: 'TOUR_DASHBOARD_DESC' },
     { targetId: 'tour-nav-income', shape: 'rect', titleKey: 'TOUR_INCOME_TITLE', descKey: 'TOUR_INCOME_DESC' },
@@ -62,6 +70,21 @@ export class WelcomeTourComponent implements OnInit, OnDestroy {
     { targetId: 'tour-nav-budget', shape: 'rect', titleKey: 'TOUR_BUDGET_TITLE', descKey: 'TOUR_BUDGET_DESC' },
     { targetId: 'tour-nav-more', shape: 'rect', titleKey: 'TOUR_MORE_TITLE', descKey: 'TOUR_MORE_DESC' },
   ];
+
+  // Same length and order as defaultSteps, so a late shopMode flip keeps the
+  // user on the equivalent step instead of jumping.
+  private readonly shopSteps: TourStep[] = [
+    { targetId: 'tour-space-switcher', shape: 'circle', titleKey: 'TOUR_SPACE_TITLE', descKey: 'TOUR_SPACE_DESC' },
+    { targetId: 'tour-nav-dashboard', shape: 'rect', titleKey: 'TOUR_DASHBOARD_TITLE', descKey: 'TOUR_SHOP_DASHBOARD_DESC' },
+    { targetId: 'tour-nav-sales', shape: 'rect', titleKey: 'TOUR_SALES_TITLE', descKey: 'TOUR_SALES_DESC' },
+    { targetId: 'tour-nav-purchase', shape: 'rect', titleKey: 'TOUR_PURCHASE_TITLE', descKey: 'TOUR_PURCHASE_DESC' },
+    { targetId: 'tour-nav-summary', shape: 'rect', titleKey: 'TOUR_INVENTORY_TITLE', descKey: 'TOUR_INVENTORY_DESC' },
+    { targetId: 'tour-nav-more', shape: 'rect', titleKey: 'TOUR_MORE_TITLE', descKey: 'TOUR_SHOP_MORE_DESC' },
+  ];
+
+  get steps(): TourStep[] {
+    return this.shopMode ? this.shopSteps : this.defaultSteps;
+  }
 
   currentStep = 0;
   isFinishing = false;
@@ -76,6 +99,14 @@ export class WelcomeTourComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.locate();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    const change = changes['shopMode'];
+    if (change && !change.firstChange) {
+      this.currentStep = Math.min(this.currentStep, this.steps.length - 1);
+      this.locate();
+    }
   }
 
   ngOnDestroy(): void {

@@ -499,7 +499,8 @@
 
 <router-outlet />
 
-<app-welcome-tour *ngIf="showWelcomeTour" (closed)="onWelcomeTourClosed($event)"></app-welcome-tour>
+<app-welcome-tour *ngIf="showWelcomeTour" [shopMode]="(inventoryEnabled$ | async) === true"
+  (closed)="onWelcomeTourClosed($event)"></app-welcome-tour>
 
 <app-sync-details-sheet
   [open]="isSyncSheetOpen"
