@@ -53,6 +53,8 @@ export interface ServiceIIncome {
   quantity?: number;
   unitPrice?: number;
   lineItems?: IncomeLineItem[];
+  /** Personal space: the wallet the money went into. Absent = the default Cash wallet. */
+  walletId?: string;
   userId?: string;
   groupId?: string;
   createdAt?: string;

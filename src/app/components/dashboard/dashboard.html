@@ -104,6 +104,32 @@
         </div>
 
 
+        <!-- ── Wallets: where the money is right now (all-time balances,
+             not the period above) ── -->
+        @let wallets = walletStrip$ | async;
+        <section class="dov-card dov-wallets" *ngIf="wallets?.length">
+          <ng-container *ngIf="wallets">
+            <div class="dov-card-head">
+              <span class="dov-card-title">{{ 'NAV_WALLETS' | translate }}</span>
+              <a class="dov-see-all" routerLink="/wallets">{{ 'DASH_SEE_ALL' | translate }}</a>
+            </div>
+            <div class="dov-wallet-strip">
+              <a *ngFor="let w of wallets" class="dov-wallet" routerLink="/wallets" [queryParams]="{ wallet: w.wallet.id }">
+                <span class="dov-wallet-name">
+                  <lucide-icon [img]="walletTypeIcons[w.wallet.type] || walletTypeIcons.other" [size]="14"></lucide-icon>
+                  <span>{{ w.wallet.name || ('WALLET_DEFAULT_CASH' | translate) }}</span>
+                </span>
+                <span class="dov-wallet-amount" [class.dov-hidden]="isBalanceHidden" [class.dov-wallet-neg]="w.balance < 0"
+                  [innerHTML]="formatService.formatAmountShortHtml(w.balance, ov.currency)"></span>
+              </a>
+              <a *ngIf="wallets.length < 2" class="dov-wallet dov-wallet-add" routerLink="/wallets">
+                <lucide-icon [img]="iconPlus" [size]="16"></lucide-icon>
+                <span>{{ 'WALLET_ADD' | translate }}</span>
+              </a>
+            </div>
+          </ng-container>
+        </section>
+
         <div class="dov-row dov-activity" *ngIf="ov.topCategories.length || ov.recent.length">
           <!-- ── 3. Where the money went ── -->
           <section class="dov-card dov-cats" *ngIf="ov.topCategories.length > 0">

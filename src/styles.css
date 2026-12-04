@@ -216,12 +216,14 @@ body:not(.light-mode) .app-date-adjustment-notice {
   html:has(body.cat-add-modal-open),
   html:has(body.inv-add-modal-open),
   html:has(body.inv-settings-modal-open),
+  html:has(body.wal-sheet-modal-open),
   body.exp-add-modal-open,
   body.pnl-add-modal-open,
   body.bgt-add-modal-open,
   body.cat-add-modal-open,
   body.inv-add-modal-open,
-  body.inv-settings-modal-open {
+  body.inv-settings-modal-open,
+  body.wal-sheet-modal-open {
     overflow: hidden;
     overscroll-behavior: none;
   }
@@ -561,9 +563,11 @@ body:has(.lb-overlay.lb-open) .swal2-container {
   border-radius: var(--r-md) !important;
 }
 
+/* Dimmer than normal text: in the "type DELETE to confirm" dialog the
+   centred placeholder otherwise reads as if DELETE were already typed. */
 .swal2-input::placeholder {
-  color: #7183a5 !important;
-  opacity: 1 !important;
+  color: var(--text-muted) !important;
+  opacity: 0.5 !important;
   font-weight: 400 !important;
   letter-spacing: normal !important;
 }
@@ -682,10 +686,6 @@ body.light-mode .swal2-input {
   background: #ffffff !important;
   border: 1px solid rgba(5, 38, 84, 0.18) !important;
   color: #1a202c !important;
-}
-
-body.light-mode .swal2-input::placeholder {
-  color: #718096 !important;
 }
 
 body.light-mode .swal2-popup:not(.swal2-toast) .swal2-timer-progress-bar {

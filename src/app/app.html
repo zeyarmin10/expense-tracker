@@ -63,6 +63,8 @@
             }}</a></li>
         <li><a routerLink="/expense-overview" routerLinkActive="active-link" (click)="closeNavbarMenu()">{{
             'NAV_EXPENSE_OVERVIEW' | translate }}</a></li>
+        <li *ngIf="!(isGroupAccount$ | async)"><a routerLink="/wallets" routerLinkActive="active-link" (click)="closeNavbarMenu()">{{
+            'NAV_WALLETS' | translate }}</a></li>
         <li><a routerLink="/budget" routerLinkActive="active-link" (click)="closeNavbarMenu()">{{ 'NAV_BUDGET' | translate
             }}</a></li>
         <!-- Cash Flow has no menu entry of its own in personal spaces: it opens
@@ -419,6 +421,13 @@
         <lucide-icon [img]="iconChartColumn" [size]="16"></lucide-icon>
       </span>
       <span>{{ 'NAV_SALES_REPORT' | translate }}</span>
+    </a>
+
+    <a class="mob-drawer-link" *ngIf="!(isGroupAccount$ | async)" routerLink="/wallets" routerLinkActive="mob-drawer-active" (click)="closeNavbarMenu()">
+      <span class="mob-drawer-link-icon">
+        <lucide-icon [img]="iconWallet" [size]="16"></lucide-icon>
+      </span>
+      <span>{{ 'NAV_WALLETS' | translate }}</span>
     </a>
 
     <a class="mob-drawer-link" routerLink="/vouchers" routerLinkActive="mob-drawer-active" (click)="closeNavbarMenu()">

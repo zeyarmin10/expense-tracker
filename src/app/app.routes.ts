@@ -49,6 +49,11 @@ export const routes: Routes = [
         data: { titleKey: 'EXPENSE_ADD_TITLE' },
       },
       {
+        path: 'wallets',
+        loadComponent: () => import('./components/wallets/wallets').then((m) => m.WalletsComponent),
+        data: { titleKey: 'NAV_WALLETS' },
+      },
+      {
         path: 'vouchers',
         loadComponent: () => import('./components/voucher-gallery/voucher-gallery').then((m) => m.VoucherGallery),
         data: { titleKey: 'VOUCHER_GALLERY_TITLE' },

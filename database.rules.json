@@ -65,6 +65,26 @@
           ".indexOn": ["date", "category"]
         },
 
+        "wallets": {
+          "$walletId": {
+            ".validate": "newData.hasChildren(['name', 'type', 'openingBalance'])",
+            "name": { ".validate": "newData.isString() && newData.val().length <= 50" },
+            "type": { ".validate": "newData.isString() && (newData.val() === 'cash' || newData.val() === 'mobile' || newData.val() === 'bank' || newData.val() === 'other')" },
+            "openingBalance": { ".validate": "newData.isNumber()" },
+            "archived": { ".validate": "newData.isBoolean()" }
+          }
+        },
+
+        "transfers": {
+          ".indexOn": ["date"],
+          "$transferId": {
+            ".validate": "newData.hasChildren(['kind', 'amount', 'date'])",
+            "kind": { ".validate": "newData.val() === 'transfer' || newData.val() === 'adjustment'" },
+            "amount": { ".validate": "newData.isNumber() && newData.val() > 0" },
+            "date": { ".validate": "newData.isString()" }
+          }
+        },
+
         "vouchers": {
           ".indexOn": ["date"]
         },
@@ -188,6 +208,26 @@
 
         "shopExpenses": {
           ".indexOn": ["date", "category"]
+        },
+
+        "wallets": {
+          "$walletId": {
+            ".validate": "newData.hasChildren(['name', 'type', 'openingBalance'])",
+            "name": { ".validate": "newData.isString() && newData.val().length <= 50" },
+            "type": { ".validate": "newData.isString() && (newData.val() === 'cash' || newData.val() === 'mobile' || newData.val() === 'bank' || newData.val() === 'other')" },
+            "openingBalance": { ".validate": "newData.isNumber()" },
+            "archived": { ".validate": "newData.isBoolean()" }
+          }
+        },
+
+        "transfers": {
+          ".indexOn": ["date"],
+          "$transferId": {
+            ".validate": "newData.hasChildren(['kind', 'amount', 'date'])",
+            "kind": { ".validate": "newData.val() === 'transfer' || newData.val() === 'adjustment'" },
+            "amount": { ".validate": "newData.isNumber() && newData.val() > 0" },
+            "date": { ".validate": "newData.isString()" }
+          }
         },
 
         "vouchers": {

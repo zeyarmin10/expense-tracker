@@ -43,7 +43,8 @@ android/  resources/        Capacitor native project and icon/splash sources
 
 - **Spaces:** each user has a personal space and can create or join group spaces, with roles in
   `space.model.ts`. Collections (`expenses`, `incomes`, `budgets`, `categories`, `vouchers`, `products`,
-  `shopExpenses`) are resolved through `SpaceDataService` / `SpaceContextService`. Don't hard-code
+  `shopExpenses`, and the personal-only `wallets` / `transfers`) are resolved through `SpaceDataService` /
+  `SpaceContextService`. Don't hard-code
   `users/{uid}/…` paths in components.
 - **Writes:** go through `GuardedWriteService` and the collection services so they work offline. Online
   writes time out and are queued (`offline-store` / `offline-sync` services). Don't call `set` / `update` /

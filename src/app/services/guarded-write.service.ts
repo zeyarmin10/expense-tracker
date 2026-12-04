@@ -17,7 +17,7 @@ import { getActiveGroupId } from './user-data';
 export const ONLINE_WRITE_TIMEOUT_MS = 12000;
 
 const CACHED_COLLECTIONS = new Set<string>([
-  'expenses', 'incomes', 'categories', 'budgets', 'vouchers', 'products', 'shopExpenses',
+  'expenses', 'incomes', 'categories', 'budgets', 'vouchers', 'products', 'shopExpenses', 'wallets', 'transfers',
 ]);
 
 export class WriteTimeoutError extends Error {

@@ -31,6 +31,8 @@ import {
 import { ServiceIExpense } from '../../services/expense'; // Assuming types are kept here
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ServiceIIncome, IncomeService } from '../../services/income';
+import { DEFAULT_WALLET_ID, WalletService } from '../../services/wallet.service';
+import { WalletPickerComponent } from '../common/wallet-picker/wallet-picker.component';
 import { CategoryService, ServiceICategory } from '../../services/category';
 import { LucideAngularModule } from 'lucide-angular';
 import { getIconData } from '../../utils/category-icons';
@@ -45,6 +47,7 @@ import { Chart, registerables } from 'chart.js';
 import {
   UserProfile,
   getCurrentSpaceRole,
+  isPersonalContext,
 } from '../../services/user-data';
 import { AVAILABLE_CURRENCIES } from '../../core/constants/app.constants';
 
@@ -97,6 +100,7 @@ interface IncomeDateGroup {
     DateRangeInputComponent,
     ClampTextComponent,
     MobileFullscreenOverlayComponent,
+    WalletPickerComponent,
   ],
   providers: [DatePipe],
   templateUrl: './profit.html',
@@ -106,6 +110,7 @@ interface IncomeDateGroup {
 export class Profit implements OnInit, OnDestroy {
   // --- Dependency Injection ---
   private fb = inject(FormBuilder);
+  private walletService = inject(WalletService);
   private dateFilterService = inject(DateFilterService);
   public datePipe = inject(DatePipe);
   private expenseService = inject(ExpenseService);
@@ -303,6 +308,8 @@ export class Profit implements OnInit, OnDestroy {
         this.datePipe.transform(new Date(), 'yyyy-MM-dd'),
         Validators.required,
       ],
+      // Personal space only; the picker stays hidden until a second wallet exists.
+      walletId: [DEFAULT_WALLET_ID],
     });
 
     const oneYearAgo = new Date();
@@ -710,9 +717,18 @@ export class Profit implements OnInit, OnDestroy {
       amount: this.incomeForm.value.amount,
       currency: defaultCurrency,
       date: this.incomeForm.value.date,
+      ...(this.isPersonalIncomeSpace ? { walletId: this.incomeForm.value.walletId || DEFAULT_WALLET_ID } : {}),
     };
+    // On edit, only send walletId when it changed: an old record has none, and
+    // sending 'cash' for it would turn an untouched edit into a real one.
+    if (this.editingIncome && incomeData.walletId === (this.editingIncome.walletId || DEFAULT_WALLET_ID)) {
+      delete incomeData.walletId;
+    }
 
     const editingId = this.editingIncome?.id;
+    if (!editingId && this.isPersonalIncomeSpace) {
+      this.walletService.rememberWallet(this.userProfile?.uid, incomeData.walletId);
+    }
     const savePromise = editingId
       ? this.incomeService.updateIncome(editingId, incomeData)
       : this.incomeService.addIncome(incomeData);
@@ -752,6 +768,7 @@ export class Profit implements OnInit, OnDestroy {
       description: income.description || '',
       amount: income.amount,
       date: income.date,
+      walletId: income.walletId || DEFAULT_WALLET_ID,
     });
     this.isAddModalOpen = true;
     this.addModalHistoryActive = true;
@@ -795,6 +812,10 @@ export class Profit implements OnInit, OnDestroy {
 
   // --- UI/State Management ---
 
+  get isPersonalIncomeSpace(): boolean {
+    return isPersonalContext(this.userProfile);
+  }
+
   private getSpaceModeKey(profile: UserProfile | null): string {
     if (!profile) return 'none';
     const type = profile.currentSpaceType || profile.accountType || 'personal';
@@ -811,6 +832,7 @@ export class Profit implements OnInit, OnDestroy {
       amount: '',
       currency: defaultCurrency,
       date: this.datePipe.transform(new Date(), 'yyyy-MM-dd'),
+      walletId: DEFAULT_WALLET_ID,
     });
     this.cdr.markForCheck();
   }
@@ -839,6 +861,8 @@ export class Profit implements OnInit, OnDestroy {
       return;
     }
     this.editingIncome = null;
+    // A new income starts on the wallet used last.
+    this.incomeForm.patchValue({ walletId: this.walletService.getLastWalletId(this.userProfile?.uid) });
     this.isAddModalOpen = true;
     this.addModalHistoryActive = true;
     history.pushState(null, '');

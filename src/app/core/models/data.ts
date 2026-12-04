@@ -91,6 +91,8 @@ export interface DataIExpense {
   // Never remove()'d so stock/reports stay auditable — see ExpenseService's
   // getExpenses()/voidExpense() and InventoryService.getStockSummary(). ──
   status?: 'active' | 'void';
+  /** Personal space: the wallet paid from. Absent = the default Cash wallet. */
+  walletId?: string;
   voidedAt?: string;
   voidedBy?: string;
   voidedByName?: string;

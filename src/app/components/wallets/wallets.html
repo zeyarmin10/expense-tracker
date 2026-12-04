@@ -1,0 +1,280 @@
+<div class="wal-wrapper">
+  <div class="wal-container">
+
+    <div class="wal-page-header">
+      <h2 class="wal-page-title">
+        <lucide-icon [img]="iconWallet" [size]="24" aria-hidden="true"></lucide-icon>
+        {{ 'NAV_WALLETS' | translate }}
+      </h2>
+      <!-- Desktop only: the FAB is hidden at this breakpoint. -->
+      <button type="button" class="wal-add-toolbar-btn" (click)="openAddWallet()" *ngIf="isPersonal$ | async">
+        <lucide-icon [img]="iconPlus" [size]="15" aria-hidden="true"></lucide-icon>
+        {{ 'WALLET_ADD' | translate }}
+      </button>
+    </div>
+
+    <ng-container *ngIf="(isPersonal$ | async) === false">
+      <div class="wal-panel wal-empty">
+        <lucide-icon [img]="iconWallet" [size]="40" aria-hidden="true"></lucide-icon>
+        <p>{{ 'WALLETS_PERSONAL_ONLY' | translate }}</p>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="isPersonal$ | async">
+      <div class="exp-loading" *ngIf="isLoading">
+        <app-brand-loader [size]="96"></app-brand-loader>
+      </div>
+
+      <ng-container *ngIf="vm as vm">
+        <!-- Total across every wallet -->
+        <section class="wal-hero">
+          <span class="wal-hero-label">{{ 'WALLET_TOTAL_BALANCE' | translate }}</span>
+          <strong class="wal-hero-amount" [class.wal-negative]="vm.total < 0"
+            [innerHTML]="formatService.formatAmountWithSymbolHtml(vm.total, vm.currency)"></strong>
+          <button type="button" class="wal-hero-btn" (click)="openTransfer()" [disabled]="vm.active.length < 2">
+            <lucide-icon [img]="iconTransfer" [size]="16" aria-hidden="true"></lucide-icon>
+            {{ 'WALLET_TRANSFER' | translate }}
+          </button>
+        </section>
+
+        <section class="wal-panel">
+          <div class="wal-panel-header">
+            <h3 class="wal-panel-title">{{ 'WALLET_LIST_TITLE' | translate }}</h3>
+            <span class="wal-count">{{ formatService.formatCount(vm.active.length) }}</span>
+          </div>
+          <button type="button" class="wal-row" *ngFor="let b of vm.active; trackBy: trackByWallet" (click)="openDetail(b)">
+            <span class="wal-row-icon" [attr.data-type]="b.wallet.type">
+              <lucide-icon [img]="typeIcons[b.wallet.type] || typeIcons.other" [size]="18" aria-hidden="true"></lucide-icon>
+            </span>
+            <span class="wal-row-main">
+              <span class="wal-row-name">{{ displayName(b.wallet) }}</span>
+              <span class="wal-row-meta">{{ typeLabelKey(b.wallet.type) | translate }}</span>
+            </span>
+            <span class="wal-row-amount" [class.wal-negative]="b.balance < 0"
+              [innerHTML]="formatService.formatAmountWithSymbolHtml(b.balance, vm.currency)"></span>
+            <lucide-icon [img]="iconChevronRight" [size]="16" class="wal-row-chevron" aria-hidden="true"></lucide-icon>
+          </button>
+          <p class="wal-hint" *ngIf="vm.active.length < 2">{{ 'WALLET_ADD_HINT' | translate }}</p>
+        </section>
+
+        <section class="wal-panel" *ngIf="vm.archived.length">
+          <button type="button" class="wal-panel-header wal-panel-toggle" (click)="showArchived = !showArchived"
+            [attr.aria-expanded]="showArchived">
+            <h3 class="wal-panel-title">{{ 'WALLET_ARCHIVED_TITLE' | translate }}</h3>
+            <span class="wal-count">{{ formatService.formatCount(vm.archived.length) }}</span>
+            <lucide-icon [img]="iconChevronDown" [size]="16" class="wal-toggle-chevron" [class.open]="showArchived" aria-hidden="true"></lucide-icon>
+          </button>
+          <ng-container *ngIf="showArchived">
+            <button type="button" class="wal-row wal-row-archived" *ngFor="let b of vm.archived; trackBy: trackByWallet" (click)="openDetail(b)">
+              <span class="wal-row-icon" [attr.data-type]="b.wallet.type">
+                <lucide-icon [img]="typeIcons[b.wallet.type] || typeIcons.other" [size]="18" aria-hidden="true"></lucide-icon>
+              </span>
+              <span class="wal-row-main">
+                <span class="wal-row-name">{{ displayName(b.wallet) }}</span>
+                <span class="wal-row-meta">{{ typeLabelKey(b.wallet.type) | translate }}</span>
+              </span>
+              <span class="wal-row-amount" [innerHTML]="formatService.formatAmountWithSymbolHtml(b.balance, vm.currency)"></span>
+              <lucide-icon [img]="iconChevronRight" [size]="16" class="wal-row-chevron" aria-hidden="true"></lucide-icon>
+            </button>
+          </ng-container>
+        </section>
+      </ng-container>
+
+      <button type="button" class="wal-fab" (click)="openAddWallet()" [title]="'WALLET_ADD' | translate">
+        <lucide-icon [img]="iconPlus" [size]="26" aria-hidden="true"></lucide-icon>
+      </button>
+    </ng-container>
+  </div>
+</div>
+
+<!-- ── One sheet, several modes: add/edit wallet, transfer, wallet detail, adjust ── -->
+<div class="wal-backdrop" [class.open]="!!sheetMode" (click)="closeSheet()"></div>
+<div appSwipeToClose (swipeClose)="closeSheet()" class="wal-sheet" [class.open]="!!sheetMode"
+  role="dialog" aria-modal="true" [attr.aria-hidden]="!sheetMode">
+  <div class="wal-sheet-header">
+    <span class="wal-sheet-title" [ngSwitch]="sheetMode">
+      <ng-container *ngSwitchCase="'wallet'">{{ (editingWallet ? 'WALLET_EDIT' : 'WALLET_ADD') | translate }}</ng-container>
+      <ng-container *ngSwitchCase="'transfer'">{{ 'WALLET_TRANSFER' | translate }}</ng-container>
+      <ng-container *ngSwitchCase="'adjust'">{{ 'WALLET_ADJUST_BALANCE' | translate }}</ng-container>
+      <ng-container *ngSwitchCase="'detail'">{{ displayName(detailWallet?.wallet) }}</ng-container>
+    </span>
+    <button type="button" class="wal-sheet-close" (click)="backFromSubSheet()" [title]="'CANCEL_BUTTON_LABEL' | translate">
+      <lucide-icon [img]="iconX" [size]="18" aria-hidden="true"></lucide-icon>
+    </button>
+  </div>
+
+  <div class="wal-sheet-body">
+
+    <!-- Add / edit wallet -->
+    <form *ngIf="sheetMode === 'wallet'" class="wal-form" (ngSubmit)="saveWallet()">
+      <fieldset class="wal-field" *ngIf="!editingWallet?.isDefault">
+        <legend class="wal-label">{{ 'WALLET_TYPE_LABEL' | translate }}</legend>
+        <div class="wal-type-grid">
+          <button type="button" *ngFor="let type of walletTypes" class="wal-type-btn"
+            [class.selected]="walletType === type" [attr.aria-pressed]="walletType === type"
+            (click)="selectWalletType(type)">
+            <lucide-icon [img]="typeIcons[type]" [size]="18" aria-hidden="true"></lucide-icon>
+            <span>{{ typeLabelKey(type) | translate }}</span>
+          </button>
+        </div>
+      </fieldset>
+
+      <div class="wal-field">
+        <label class="wal-label" for="wal-name">{{ 'WALLET_NAME_LABEL' | translate }}</label>
+        <input id="wal-name" name="walletName" type="text" class="wal-input" maxlength="50" autocomplete="off"
+          [(ngModel)]="walletName" (blur)="walletNameTouched = true"
+          [placeholder]="editingWallet?.isDefault ? ('WALLET_DEFAULT_CASH' | translate) : ('WALLET_NAME_PLACEHOLDER' | translate)" />
+        <div class="wal-suggestions" *ngIf="nameSuggestions.length && !editingWallet">
+          <button type="button" class="wal-suggestion" *ngFor="let s of nameSuggestions"
+            [class.selected]="walletName === s" (click)="useSuggestion(s)">{{ s }}</button>
+        </div>
+        <p class="wal-error" *ngIf="walletNameTouched && walletNameInvalid" role="alert">{{ 'WALLET_NAME_REQUIRED' | translate }}</p>
+      </div>
+
+      <div class="exp-personal-amount-card">
+        <div class="exp-personal-field-heading">
+          <label for="wal-opening">{{ 'WALLET_OPENING_BALANCE' | translate }}</label>
+          <span class="exp-personal-currency-code">{{ formatService.currencyLabel(vm?.currency || 'MMK') }}</span>
+        </div>
+        <input id="wal-opening" type="text" inputmode="decimal" class="wal-input exp-amount-hero-input"
+          [value]="openingDisplay" (input)="onOpeningInput($event)" [placeholder]="formatService.amountPlaceholder()" />
+      </div>
+      <p class="wal-hint wal-hint-inline">{{ 'WALLET_OPENING_HINT' | translate }}</p>
+
+      <div class="wal-footer">
+        <button type="submit" class="app-save-btn app-save-btn-block" [class.is-busy]="isSaving" [disabled]="walletNameInvalid || isSaving">
+          <lucide-icon [img]="iconSave" [size]="16" aria-hidden="true"></lucide-icon>
+          {{ (editingWallet ? 'UPDATE_BUTTON_LABEL' : 'SAVE_BUTTON_LABEL') | translate }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Transfer between wallets -->
+    <form *ngIf="sheetMode === 'transfer'" class="wal-form" (ngSubmit)="saveTransfer()">
+      <div class="exp-personal-amount-card">
+        <div class="exp-personal-field-heading">
+          <label for="wal-transfer-amount">{{ 'AMOUNT' | translate }}</label>
+          <span class="exp-personal-currency-code">{{ formatService.currencyLabel(vm?.currency || 'MMK') }}</span>
+        </div>
+        <input id="wal-transfer-amount" type="text" inputmode="decimal" class="wal-input exp-amount-hero-input"
+          [value]="transferAmountDisplay" (input)="onTransferAmountInput($event)" [placeholder]="formatService.amountPlaceholder()" />
+      </div>
+
+      <div class="wal-field">
+        <span class="wal-label">{{ 'WALLET_FROM' | translate }}</span>
+        <div class="wal-chip-row">
+          <button type="button" class="wal-chip" *ngFor="let w of activeWalletChoices"
+            [class.selected]="transferFrom === w.id" [attr.aria-pressed]="transferFrom === w.id" (click)="setTransferFrom(w.id)">
+            <lucide-icon [img]="typeIcons[w.type] || typeIcons.other" [size]="15" aria-hidden="true"></lucide-icon>
+            {{ displayName(w) }}
+          </button>
+        </div>
+      </div>
+
+      <div class="wal-field">
+        <span class="wal-label">{{ 'WALLET_TO' | translate }}</span>
+        <div class="wal-chip-row">
+          <button type="button" class="wal-chip" *ngFor="let w of activeWalletChoices"
+            [class.selected]="transferTo === w.id" [attr.aria-pressed]="transferTo === w.id"
+            [disabled]="w.id === transferFrom" (click)="setTransferTo(w.id)">
+            <lucide-icon [img]="typeIcons[w.type] || typeIcons.other" [size]="15" aria-hidden="true"></lucide-icon>
+            {{ displayName(w) }}
+          </button>
+        </div>
+      </div>
+
+      <div class="wal-field">
+        <label class="wal-label" for="wal-transfer-date">{{ 'DATE_LABEL' | translate }}</label>
+        <input id="wal-transfer-date" name="transferDate" type="date" class="wal-input" [(ngModel)]="transferDate" required />
+      </div>
+
+      <div class="wal-field">
+        <label class="wal-label" for="wal-transfer-note">{{ 'DESCRIPTION' | translate }} ({{ 'OPTIONAL' | translate }})</label>
+        <input id="wal-transfer-note" name="transferNote" type="text" class="wal-input" maxlength="100" [(ngModel)]="transferNote" />
+      </div>
+
+      <div class="wal-footer">
+        <button type="submit" class="app-save-btn app-save-btn-block" [class.is-busy]="isSaving" [disabled]="!transferValid || isSaving">
+          <lucide-icon [img]="iconTransfer" [size]="16" aria-hidden="true"></lucide-icon>
+          {{ 'WALLET_TRANSFER' | translate }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Wallet detail -->
+    <ng-container *ngIf="sheetMode === 'detail' && detailWallet as d">
+      <div class="wal-detail-balance">
+        <span class="wal-hero-label">{{ 'WALLET_BALANCE' | translate }}</span>
+        <strong class="wal-hero-amount" [class.wal-negative]="d.balance < 0"
+          [innerHTML]="formatService.formatAmountWithSymbolHtml(d.balance, vm?.currency || 'MMK')"></strong>
+      </div>
+
+      <div class="wal-actions">
+        <button type="button" class="wal-action" (click)="openEditWallet(d.wallet)">
+          <lucide-icon [img]="iconEdit" [size]="16" aria-hidden="true"></lucide-icon>{{ 'EDIT' | translate }}
+        </button>
+        <button type="button" class="wal-action" (click)="openAdjust()">
+          <lucide-icon [img]="iconAdjust" [size]="16" aria-hidden="true"></lucide-icon>{{ 'WALLET_ADJUST_BALANCE' | translate }}
+        </button>
+        <button type="button" class="wal-action" *ngIf="!d.wallet.archived && (vm?.active?.length || 0) > 1" (click)="openTransfer(d.wallet.id)">
+          <lucide-icon [img]="iconTransfer" [size]="16" aria-hidden="true"></lucide-icon>{{ 'WALLET_TRANSFER' | translate }}
+        </button>
+        <button type="button" class="wal-action" *ngIf="!d.wallet.isDefault" (click)="toggleArchive(d)">
+          <lucide-icon [img]="d.wallet.archived ? iconRestore : iconArchive" [size]="16" aria-hidden="true"></lucide-icon>
+          {{ (d.wallet.archived ? 'WALLET_RESTORE' : 'WALLET_ARCHIVE') | translate }}
+        </button>
+        <button type="button" class="wal-action wal-action-danger" *ngIf="!d.wallet.isDefault && d.movementCount === 0" (click)="deleteWallet(d)">
+          <lucide-icon [img]="iconDelete" [size]="16" aria-hidden="true"></lucide-icon>{{ 'DELETE_BUTTON' | translate }}
+        </button>
+      </div>
+
+      <h4 class="wal-section-title">{{ 'WALLET_HISTORY' | translate }}</h4>
+      <p class="wal-hint" *ngIf="!detailMovements.length">{{ 'WALLET_NO_HISTORY' | translate }}</p>
+      <div class="wal-moves" *ngIf="detailMovements.length">
+        <div class="wal-move" *ngFor="let m of detailMovements; trackBy: trackByMovement">
+          <span class="wal-move-icon" [class.in]="m.amount > 0" [class.out]="m.amount < 0">
+            <lucide-icon [img]="m.kind === 'transferIn' || m.kind === 'transferOut' ? iconTransfer : m.kind === 'adjustment' ? iconAdjust : m.amount > 0 ? iconIn : iconOut"
+              [size]="15" aria-hidden="true"></lucide-icon>
+          </span>
+          <span class="wal-move-main">
+            <span class="wal-move-title">{{ movementLabel(m) }}</span>
+            <span class="wal-move-date">{{ formatService.formatLocalizedDate(m.date) }}</span>
+          </span>
+          <span class="wal-move-amount" [class.in]="m.amount > 0" [class.out]="m.amount < 0">
+            {{ m.amount > 0 ? '+' : '−' }}{{ formatService.formatAmountWithSymbol(m.amount < 0 ? -m.amount : m.amount, vm?.currency || 'MMK') }}
+          </span>
+          <button type="button" class="wal-move-delete" *ngIf="m.kind !== 'expense' && m.kind !== 'income'"
+            (click)="deleteMovement(m)" [title]="'DELETE_BUTTON' | translate">
+            <lucide-icon [img]="iconDelete" [size]="15" aria-hidden="true"></lucide-icon>
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Adjust balance -->
+    <form *ngIf="sheetMode === 'adjust' && detailWallet as d" class="wal-form" (ngSubmit)="saveAdjust()">
+      <p class="wal-hint wal-hint-inline">
+        {{ 'WALLET_ADJUST_HINT' | translate: { amount: formatService.formatAmountWithSymbol(d.balance, vm?.currency || 'MMK') } }}
+      </p>
+      <div class="exp-personal-amount-card">
+        <div class="exp-personal-field-heading">
+          <label for="wal-adjust">{{ 'WALLET_ACTUAL_BALANCE' | translate }}</label>
+          <span class="exp-personal-currency-code">{{ formatService.currencyLabel(vm?.currency || 'MMK') }}</span>
+        </div>
+        <input id="wal-adjust" type="text" inputmode="decimal" class="wal-input exp-amount-hero-input"
+          [value]="adjustDisplay" (input)="onAdjustInput($event)" [placeholder]="formatService.amountPlaceholder()" />
+      </div>
+      <p class="wal-hint wal-hint-inline" *ngIf="adjustValue !== null && adjustDifference !== 0">
+        {{ (adjustDifference > 0 ? 'WALLET_ADJUST_ADD' : 'WALLET_ADJUST_REMOVE') | translate: {
+          amount: formatService.formatAmountWithSymbol(adjustDifference < 0 ? -adjustDifference : adjustDifference, vm?.currency || 'MMK')
+        } }}
+      </p>
+      <div class="wal-footer">
+        <button type="submit" class="app-save-btn app-save-btn-block" [class.is-busy]="isSaving" [disabled]="adjustValue === null || isSaving">
+          <lucide-icon [img]="iconSave" [size]="16" aria-hidden="true"></lucide-icon>
+          {{ 'SAVE_BUTTON_LABEL' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

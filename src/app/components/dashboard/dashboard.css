@@ -1479,3 +1479,78 @@ a.dov-card:active { transform: scale(0.99); }
     height: clamp(18rem, 28vw, 22rem);
   }
 }
+
+/* ── Wallets strip ──
+   One scrolling row of plain cards: a wallet list is short and its names are
+   short, so a row keeps the dashboard from growing taller for every wallet. */
+.dov-wallet-strip {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -0.15rem;
+  padding: 0 0.15rem 2px;
+}
+
+.dov-wallet-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.dov-wallet {
+  flex: 0 0 auto;
+  min-width: 8.5rem;
+  max-width: 12rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dov-wallet:active {
+  transform: scale(0.97);
+}
+
+.dov-wallet-name {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.dov-wallet-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dov-wallet-amount {
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dov-wallet-neg {
+  color: var(--loss-color);
+}
+
+.dov-wallet-add {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-style: dashed;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}

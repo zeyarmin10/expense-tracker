@@ -401,6 +401,10 @@
             </div>
           </ng-container>
 
+          <app-wallet-picker *ngIf="isPersonalExpenseSpace"
+            [walletId]="newExpenseForm.get('walletId')?.value"
+            (walletIdChange)="newExpenseForm.get('walletId')?.setValue($event)"></app-wallet-picker>
+
           <div class="exp-form-footer">
             <button
               type="submit"

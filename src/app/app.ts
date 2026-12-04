@@ -10,7 +10,7 @@ import { Observable, combineLatest, defer, of, firstValueFrom, timer } from 'rxj
 import { map, filter, startWith, switchMap, distinctUntilChanged, debounceTime, take, shareReplay } from 'rxjs/operators';
 import { AuthService } from './services/auth';
 import { User } from '@angular/fire/auth';
-import { LucideAngularModule, LogOut, Users as LucideUsers, User as LucideUserIcon, ChevronDown, Sun, Moon, PiggyBank, ShoppingCart, Tags, ArrowDown, RotateCw, TrendingUp, Banknote, Package, HandCoins, ChartColumn, Images } from 'lucide-angular';
+import { LucideAngularModule, LogOut, Users as LucideUsers, User as LucideUserIcon, ChevronDown, Sun, Moon, PiggyBank, ShoppingCart, Tags, ArrowDown, RotateCw, TrendingUp, Banknote, Package, HandCoins, ChartColumn, Images, Wallet as LucideWallet } from 'lucide-angular';
 import { InvitationService } from './services/invitation.service';
 import { SyncDetailItem, SyncDetailsSheetComponent } from './components/common/sync-details-sheet/sync-details-sheet.component';
 import { DataManagerService } from './services/data-manager';
@@ -110,6 +110,7 @@ export class App implements OnInit, AfterViewInit {
   readonly iconShoppingCart = ShoppingCart;
   readonly iconTags = Tags;
   readonly iconImages = Images;
+  readonly iconWallet = LucideWallet;
   readonly iconArrowDown = ArrowDown;
   readonly iconRotateCw = RotateCw;
   readonly iconTrendingUp = TrendingUp;
@@ -294,6 +295,7 @@ export class App implements OnInit, AfterViewInit {
       '/cash-flow':          'NAV_CASH_FLOW',
       '/category':           'NAV_CATEGORY',
       '/vouchers':           'NAV_VOUCHERS',
+      '/wallets':            'NAV_WALLETS',
       '/member-management':  'NAV_MEMBER_MANAGEMENT',
       '/profile':            'NAV_PROFILE_AND_SETTING',
       '/onboarding':         'SPACE_CREATE_OR_JOIN',
@@ -357,7 +359,7 @@ export class App implements OnInit, AfterViewInit {
     });
 
 
-    const drawerRoutes = ['/expense-overview', '/sales-report', '/vouchers', '/category', '/member-management', '/profile', '/privacy-policy', '/about'];
+    const drawerRoutes = ['/expense-overview', '/sales-report', '/wallets', '/vouchers', '/category', '/member-management', '/profile', '/privacy-policy', '/about'];
     const routeBase$ = this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       map((e: NavigationEnd) => e.urlAfterRedirects.split('?')[0]),

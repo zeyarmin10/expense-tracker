@@ -56,7 +56,7 @@ import {
   canManageSharedSpace,
   isPersonalContext,
 } from '../../services/user-data';
-import { LucideAngularModule, TrendingUp, TrendingDown, Banknote, PiggyBank, ShoppingCart, ChartColumn, ChartPie, RotateCw, Eye, EyeOff, ArrowDown, ArrowUp, ChevronRight, CalendarClock, Store, LucideIconData } from 'lucide-angular';
+import { LucideAngularModule, TrendingUp, TrendingDown, Banknote, PiggyBank, ShoppingCart, ChartColumn, ChartPie, RotateCw, Eye, EyeOff, ArrowDown, ArrowUp, ChevronRight, CalendarClock, Store, Plus, LucideIconData } from 'lucide-angular';
 import { getCategoryHue, getIconData, getIconHue } from '../../utils/category-icons';
 import { FormatService } from '../../services/format.service';
 import { CurrentSpaceTitleComponent } from '../common/current-space-title/current-space-title.component';
@@ -65,6 +65,8 @@ import { SpaceDataService } from '../../services/space-data.service';
 import { SpaceContextService } from '../../services/space-context.service';
 import { ShopDashboardComponent } from '../shop-dashboard/shop-dashboard';
 import { BrandLoaderComponent } from '../common/brand-loader/brand-loader.component';
+import { WalletService } from '../../services/wallet.service';
+import { WALLET_TYPE_ICONS } from '../common/wallet-picker/wallet-picker.component';
 
 Chart.register(...registerables);
 type CurrencyMap = { [currency: string]: number };
@@ -140,6 +142,14 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   private customBudgetPeriodService = inject(CustomBudgetPeriodService);
   private spaceDataService = inject(SpaceDataService);
   private spaceContextService = inject(SpaceContextService);
+  private walletService = inject(WalletService);
+
+  /** Personal space only (the service emits [] elsewhere); archived wallets stay off the dashboard. */
+  readonly walletStrip$ = this.walletService.balances$.pipe(
+    map(balances => balances.filter(b => !b.wallet.archived)),
+  );
+  readonly walletTypeIcons = WALLET_TYPE_ICONS;
+  readonly iconPlus = Plus;
   private customBudgetPeriods: CustomBudgetPeriod[] = [];
 
   // The trend canvas lives inside an *ngIf (only once data has loaded), so

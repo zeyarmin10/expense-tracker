@@ -19,6 +19,8 @@ import {
   FormsModule,
 } from '@angular/forms';
 import { ServiceIExpense as IExpense, ExpenseService } from '../../services/expense';
+import { DEFAULT_WALLET_ID, WalletService } from '../../services/wallet.service';
+import { WalletPickerComponent } from '../common/wallet-picker/wallet-picker.component';
 import { ServiceIVoucher, VoucherImageRef, VoucherService } from '../../services/voucher';
 import { ServiceICategory, CategoryService } from '../../services/category';
 import flatpickr from 'flatpickr';
@@ -97,6 +99,7 @@ interface ExpenseDateGroup {
     LucideAngularModule,
     CategoryModalComponent,
     LightboxComponent,
+    WalletPickerComponent,
     TranslateModule,
     CurrentSpaceTitleComponent,
     UserAvatarComponent,
@@ -284,6 +287,7 @@ export class Expense implements OnInit, OnDestroy {
 
   router = inject(Router);
   route = inject(ActivatedRoute);
+  private walletService = inject(WalletService);
 
   constructor(private fb: FormBuilder) {
     const todayFormatted = new DatePipe('en').transform(new Date(), 'yyyy-MM-dd') || '';
@@ -295,6 +299,8 @@ export class Expense implements OnInit, OnDestroy {
       quantity: [1, [Validators.required, Validators.min(0.01), Validators.max(99999)]],
       unit: ['', Validators.maxLength(20)],
       price: ['', [Validators.required, Validators.min(0.01), Validators.max(999999999)]],
+      // Personal space only; the picker stays hidden until a second wallet exists.
+      walletId: [DEFAULT_WALLET_ID],
     });
 
     this.voucherForm = this.fb.group({
@@ -378,6 +384,10 @@ export class Expense implements OnInit, OnDestroy {
 
   openAddModal(tab: 'expense' | 'voucher' = 'expense'): void {
     this.addModalTab = tab;
+    // A new expense starts on the wallet used last; an edit keeps its own.
+    if (!this.editingExpense) {
+      this.newExpenseForm.patchValue({ walletId: this.walletService.getLastWalletId(this.userProfile?.uid) });
+    }
     this.isAddModalOpen = true;
     this.addModalHistoryActive = true;
     history.pushState(null, '');
@@ -420,7 +430,7 @@ export class Expense implements OnInit, OnDestroy {
   private resetNewExpenseForm(): void {
     const today = this.datePipe.transform(new Date(), 'yyyy-MM-dd') || '';
     this.newExpenseForm.reset({
-      date: today, category: '', itemName: '', quantity: 1, unit: '', price: ''
+      date: today, category: '', itemName: '', quantity: 1, unit: '', price: '', walletId: DEFAULT_WALLET_ID
     });
     this.priceDisplayValue = '';
   }
@@ -759,6 +769,10 @@ export class Expense implements OnInit, OnDestroy {
           unit: fv.unit,
           price: fv.price,
           totalCost: fv.quantity * fv.price,
+          // Only when changed: an old record has no walletId, and sending
+          // 'cash' for it would turn an untouched edit into a real one.
+          ...(this.isPersonalExpenseSpace && (fv.walletId || DEFAULT_WALLET_ID) !== (this.editingExpense.walletId || DEFAULT_WALLET_ID)
+            ? { walletId: fv.walletId || DEFAULT_WALLET_ID } : {}),
           updatedAt: new Date().toISOString(),
           updatedByName: this.userProfile?.displayName,
           editedDevice: 'Web Browser',
@@ -780,12 +794,14 @@ export class Expense implements OnInit, OnDestroy {
         price: fv.price,
         currency: this.userProfile?.currency || 'MMK',
         totalCost: fv.quantity * fv.price,
+        ...(this.isPersonalExpenseSpace ? { walletId: fv.walletId || DEFAULT_WALLET_ID } : {}),
       };
       await this.expenseService.addExpense(newExpense as any);
+      if (this.isPersonalExpenseSpace) this.walletService.rememberWallet(this.userProfile?.uid, fv.walletId);
       Toast.fire({ icon: 'success', title: this.translate.instant('EXPENSE_SUCCESS_ADDED') });
       this.newExpenseForm.reset({
         date: this.datePipe.transform(fv.date, 'yyyy-MM-dd') || '',
-        category: '', itemName: '', quantity: 1, unit: '', price: ''
+        category: '', itemName: '', quantity: 1, unit: '', price: '', walletId: DEFAULT_WALLET_ID
       });
       this.priceDisplayValue = '';
       this.refreshExpenses$.next();
@@ -1321,6 +1337,7 @@ export class Expense implements OnInit, OnDestroy {
       quantity: expense.quantity ?? 1,
       unit: expense.unit || '',
       price: expense.price,
+      walletId: expense.walletId || DEFAULT_WALLET_ID,
     });
     this.priceDisplayValue = (expense.price ?? 0) > 0 ? this.formatWithCommas(expense.price ?? 0) : '';
     this.openAddModal('expense');

@@ -69,6 +69,9 @@
     {{ 'DESCRIPTION' | translate }} ({{ 'OPTIONAL' | translate }})
   </label>
           </div>
+          <app-wallet-picker *ngIf="isPersonalIncomeSpace"
+            [walletId]="incomeForm.get('walletId')?.value"
+            (walletIdChange)="incomeForm.get('walletId')?.setValue($event)"></app-wallet-picker>
           <div class="pnl-form-footer">
             <button type="submit" class="app-save-btn app-save-btn-block" [class.is-busy]="isSubmittingIncome" [disabled]="incomeForm.invalid || isSubmittingIncome">
               <span *ngIf="isSubmittingIncome" class="pnl-btn-spinner"></span>
