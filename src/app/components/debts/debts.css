@@ -1,0 +1,232 @@
+/* Layout, sheet and form styles come from ../wallets/wallets.css. */
+
+/* ── Hero: two in/out pills that double as the tabs (DESIGN.md §6) ── */
+.dbt-hero {
+  padding: 0.85rem;
+}
+
+.dbt-hero-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.dbt-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dbt-pill.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.dbt-pill:active {
+  transform: scale(0.98);
+}
+
+.dbt-pill-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.dbt-pill-icon.in {
+  background: var(--income-dim);
+  color: var(--income-color);
+}
+
+.dbt-pill-icon.out {
+  background: var(--loss-dim);
+  color: var(--loss-color);
+}
+
+.dbt-pill-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dbt-pill-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.dbt-pill-amount {
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Per-person totals ── */
+.dbt-person {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.dbt-person:last-child {
+  border-bottom: none;
+}
+
+.dbt-person-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dbt-person-count {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.dbt-person-amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── Rows ── */
+.dbt-row {
+  align-items: center;
+}
+
+.dbt-row-settled {
+  opacity: 0.7;
+}
+
+.dbt-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.dbt-row-top {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.dbt-row-top .wal-row-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.dbt-row-amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dbt-row-amount.in {
+  color: var(--income-color);
+}
+
+.dbt-row-amount.out {
+  color: var(--expense-color);
+}
+
+.dbt-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.dbt-bar {
+  display: block;
+  height: 6px;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.dbt-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--r-xs);
+}
+
+.dbt-bar-lg {
+  height: 8px;
+  margin: 0.35rem 0 0.15rem;
+}
+
+.dbt-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-sub);
+  font-size: 0.75rem;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.dbt-due[data-state='soon'] {
+  background: var(--expense-dim);
+  color: var(--expense-color);
+}
+
+.dbt-due[data-state='overdue'] {
+  background: var(--loss-dim);
+  color: var(--loss-color);
+}
+
+.dbt-chevron {
+  transition: transform 0.2s;
+}
+
+.dbt-chevron.open {
+  transform: rotate(90deg);
+}
+
+/* ── Form ── */
+.dbt-tabs .exp-seg-btn {
+  min-height: 40px;
+  font-size: 0.85rem;
+}
+
+.dbt-tabs .exp-seg-btn.active {
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(2, 8, 23, 0.18);
+}
+
+/* .wal-action comes from wallets.css, which loads after this file, so the
+   extra class is needed to win on specificity rather than source order. */
+.wal-action.dbt-action-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}

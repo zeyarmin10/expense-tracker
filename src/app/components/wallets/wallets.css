@@ -343,6 +343,9 @@
   border: 1px solid var(--border);
   border-radius: var(--r-xl);
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.45);
+  /* The sheet sits outside .wal-wrapper, so it doesn't inherit its text
+     colour; without this, titles came out near-black in dark mode. */
+  color: var(--text);
   z-index: 1020;
   translate: -50% 0;
   scale: 0.96;
@@ -377,6 +380,21 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.wal-sheet-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -0.4rem;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 .wal-sheet-close {
@@ -475,15 +493,6 @@
 
 .wal-input:focus {
   border-color: var(--accent);
-}
-
-/* Native date inputs draw a dark-on-dark picker icon in dark mode. */
-.wal-input[type='date'] {
-  color-scheme: dark;
-}
-
-:host-context(body.light-mode) .wal-input[type='date'] {
-  color-scheme: light;
 }
 
 .wal-error {
@@ -691,6 +700,66 @@
   border: none;
   border-radius: 50%;
   background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* ── Date pills (open the in-sheet calendar; same shape as Expense's) ── */
+.wal-date-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.wal-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wal-date-pill lucide-icon {
+  color: var(--text-muted);
+}
+
+.wal-date-pill:active {
+  transform: scale(0.97);
+}
+
+/* A pill with a value plus its own clear button, joined into one shape. */
+.wal-date-pill-group {
+  display: inline-flex;
+}
+
+.wal-date-pill-group.has-value .wal-date-pill {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.wal-date-pill-group.has-value .wal-date-pill lucide-icon {
+  color: var(--accent);
+}
+
+.wal-date-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  border-left: none;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  background: var(--surface-2);
   color: var(--text-muted);
   cursor: pointer;
 }

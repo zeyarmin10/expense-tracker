@@ -75,6 +75,22 @@
           }
         },
 
+        "debts": {
+          ".indexOn": ["date", "dueDate"],
+          "$debtId": {
+            ".validate": "newData.hasChildren(['direction', 'personName', 'amount', 'date'])",
+            "direction": { ".validate": "newData.val() === 'lent' || newData.val() === 'borrowed'" },
+            "personName": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+            "amount": { ".validate": "newData.isNumber() && newData.val() > 0" },
+            "date": { ".validate": "newData.isString()" },
+            "payments": {
+              "$paymentId": {
+                ".validate": "newData.hasChildren(['amount', 'date']) && newData.child('amount').isNumber() && newData.child('amount').val() > 0"
+              }
+            }
+          }
+        },
+
         "transfers": {
           ".indexOn": ["date"],
           "$transferId": {
@@ -217,6 +233,22 @@
             "type": { ".validate": "newData.isString() && (newData.val() === 'cash' || newData.val() === 'mobile' || newData.val() === 'bank' || newData.val() === 'other')" },
             "openingBalance": { ".validate": "newData.isNumber()" },
             "archived": { ".validate": "newData.isBoolean()" }
+          }
+        },
+
+        "debts": {
+          ".indexOn": ["date", "dueDate"],
+          "$debtId": {
+            ".validate": "newData.hasChildren(['direction', 'personName', 'amount', 'date'])",
+            "direction": { ".validate": "newData.val() === 'lent' || newData.val() === 'borrowed'" },
+            "personName": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+            "amount": { ".validate": "newData.isNumber() && newData.val() > 0" },
+            "date": { ".validate": "newData.isString()" },
+            "payments": {
+              "$paymentId": {
+                ".validate": "newData.hasChildren(['amount', 'date']) && newData.child('amount').isNumber() && newData.child('amount').val() > 0"
+              }
+            }
           }
         },
 

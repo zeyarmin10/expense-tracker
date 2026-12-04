@@ -104,6 +104,30 @@
         </div>
 
 
+        <!-- ── Debts due soon: only when something needs attention ── -->
+        @let dueDebts = dueDebts$ | async;
+        <section class="dov-card dov-debts-due" *ngIf="dueDebts?.length">
+          <div class="dov-card-head">
+            <span class="dov-card-title">
+              <lucide-icon [img]="iconHandCoins" [size]="17"></lucide-icon>
+              {{ 'DEBT_DUE_CARD_TITLE' | translate }}
+            </span>
+            <a class="dov-see-all" routerLink="/debts">{{ 'DASH_SEE_ALL' | translate }}</a>
+          </div>
+          <a *ngFor="let d of dueDebts" class="dov-debt" routerLink="/debts" [queryParams]="{ debt: d.id }">
+            <span class="dov-debt-main">
+              <span class="dov-debt-name">{{ d.personName }}</span>
+              <span class="dov-debt-due" [attr.data-state]="d.dueState">
+                {{ (d.dueState === 'overdue' ? 'DEBT_OVERDUE' : 'DEBT_DUE_ON') | translate: { date: formatService.formatLocalizedDate(d.dueDate) } }}
+                · {{ (d.direction === 'lent' ? 'DEBT_OWED_TO_ME' : 'DEBT_I_OWE') | translate }}
+              </span>
+            </span>
+            <span class="dov-debt-amount" [class.dov-hidden]="isBalanceHidden"
+              [innerHTML]="formatService.formatAmountShortHtml(d.remaining, ov.currency)"></span>
+            <lucide-icon [img]="iconChevronRight" [size]="16" class="dov-chevron"></lucide-icon>
+          </a>
+        </section>
+
         <!-- ── Wallets: where the money is right now (all-time balances,
              not the period above) ── -->
         @let wallets = walletStrip$ | async;

@@ -1,15 +1,17 @@
 import { Injectable, inject } from '@angular/core';
 import { child, listVal } from '@angular/fire/database';
 import { Observable, combineLatest, firstValueFrom, from, of } from 'rxjs';
-import { distinctUntilChanged, map, shareReplay, switchMap } from 'rxjs/operators';
+import { catchError, distinctUntilChanged, map, shareReplay, startWith, switchMap } from 'rxjs/operators';
 import { AuthService } from './auth';
 import { SpaceCollection, SpaceDataService } from './space-data.service';
 import { isPersonalContext, UserProfile } from './user-data';
 import { PersonalOfflineDataService } from './personal-offline-data.service';
 import { NetworkService } from './network.service';
 import { GuardedWriteService } from './guarded-write.service';
+import { OfflineStoreService } from './offline-store.service';
 import { ExpenseService, ServiceIExpense } from './expense';
 import { IncomeService, ServiceIIncome } from './income';
+import { Debt, DebtService } from './debt.service';
 
 export type WalletType = 'cash' | 'mobile' | 'bank' | 'other';
 
@@ -54,12 +56,21 @@ export interface WalletMovement {
   id: string;
   date: string;
   createdAt?: string;
-  kind: 'expense' | 'income' | 'transferIn' | 'transferOut' | 'adjustment';
+  kind: 'expense' | 'income' | 'transferIn' | 'transferOut' | 'adjustment'
+    | 'debtLent' | 'debtBorrowed' | 'debtRepaidToMe' | 'debtRepaidByMe';
   /** Signed: positive adds to the wallet, negative takes from it. */
   amount: number;
   title: string;
   /** For a transfer: the wallet on the other side. */
   otherWalletId?: string | null;
+}
+
+export interface WalletLedgerData {
+  wallets: Wallet[];
+  expenses: ServiceIExpense[];
+  incomes: ServiceIIncome[];
+  transfers: WalletTransfer[];
+  debts: Debt[];
 }
 
 /**
@@ -75,7 +86,7 @@ const LAST_WALLET_KEY = 'kw.lastWalletId';
 /**
  * Wallets (cash, KBZPay, bank…) for the personal space. Balances are derived
  * from the records every time — opening balance + incomes − expenses ±
- * transfers — never stored, so they can't drift from the history.
+ * transfers ± debts — never stored, so they can't drift from the history.
  */
 @Injectable({ providedIn: 'root' })
 export class WalletService {
@@ -84,8 +95,10 @@ export class WalletService {
   private personalOfflineData = inject(PersonalOfflineDataService);
   private network = inject(NetworkService);
   private guardedWrite = inject(GuardedWriteService);
+  private offlineStore = inject(OfflineStoreService);
   private expenseService = inject(ExpenseService);
   private incomeService = inject(IncomeService);
+  private debtService = inject(DebtService);
 
   private readonly personalProfile$ = this.authService.userProfile$.pipe(
     map(profile => (profile?.uid && isPersonalContext(profile) ? profile : null)),
@@ -111,23 +124,24 @@ export class WalletService {
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
-  /** Balance of every wallet (archived ones too) plus the movements behind them. */
-  readonly ledger$: Observable<{ balances: WalletBalance[]; expenses: ServiceIExpense[]; incomes: ServiceIIncome[]; transfers: WalletTransfer[] }> =
+  /** Balance of every wallet (archived ones too) plus the records behind them. */
+  readonly ledger$: Observable<{ balances: WalletBalance[]; data: WalletLedgerData }> =
     this.personalProfile$.pipe(
       switchMap(profile => {
-        if (!profile) return of({ balances: [], expenses: [], incomes: [], transfers: [] });
+        if (!profile) {
+          return of({ balances: [], data: { wallets: [], expenses: [], incomes: [], transfers: [], debts: [] } });
+        }
         return combineLatest([
           this.wallets$,
           this.expenseService.getExpenses(),
           this.incomeService.getIncomes(),
           this.transfers$,
+          this.debtService.debts$,
         ]).pipe(
-          map(([wallets, expenses, incomes, transfers]) => ({
-            balances: this.computeBalances(wallets, expenses, incomes, transfers),
-            expenses,
-            incomes,
-            transfers,
-          })),
+          map(([wallets, expenses, incomes, transfers, debts]) => {
+            const data: WalletLedgerData = { wallets, expenses, incomes, transfers, debts };
+            return { balances: this.computeBalances(data), data };
+          }),
         );
       }),
       shareReplay({ bufferSize: 1, refCount: true }),
@@ -135,32 +149,17 @@ export class WalletService {
 
   readonly balances$: Observable<WalletBalance[]> = this.ledger$.pipe(map(l => l.balances));
 
-  computeBalances(
-    wallets: Wallet[],
-    expenses: ServiceIExpense[],
-    incomes: ServiceIIncome[],
-    transfers: WalletTransfer[],
-  ): WalletBalance[] {
-    const known = new Set(wallets.map(w => w.id));
-    // A record pointing at a deleted wallet counts toward Cash, like one
-    // with no wallet at all, so money never silently disappears.
-    const resolve = (id: string | null | undefined) => (id && known.has(id) ? id : DEFAULT_WALLET_ID);
+  computeBalances(data: WalletLedgerData): WalletBalance[] {
     const totals = new Map<string, { balance: number; count: number }>(
-      wallets.map(w => [w.id, { balance: Number(w.openingBalance) || 0, count: 0 }]),
+      data.wallets.map(w => [w.id, { balance: Number(w.openingBalance) || 0, count: 0 }]),
     );
-    const add = (id: string, amount: number) => {
-      const entry = totals.get(id);
-      if (!entry) return;
-      entry.balance += amount;
-      entry.count += 1;
-    };
-    for (const e of expenses) add(resolve(e.walletId), -(Number(e.totalCost) || 0));
-    for (const i of incomes) add(resolve(i.walletId), Number(i.amount) || 0);
-    for (const t of transfers) {
-      if (t.fromWalletId) add(resolve(t.fromWalletId), -t.amount);
-      if (t.toWalletId) add(resolve(t.toWalletId), t.amount);
+    for (const entry of this.entries(data)) {
+      const total = totals.get(entry.walletId);
+      if (!total) continue;
+      total.balance += entry.amount;
+      total.count += 1;
     }
-    return wallets.map(wallet => ({
+    return data.wallets.map(wallet => ({
       wallet,
       balance: totals.get(wallet.id)?.balance ?? 0,
       movementCount: totals.get(wallet.id)?.count ?? 0,
@@ -168,36 +167,54 @@ export class WalletService {
   }
 
   /** Newest first. */
-  movementsFor(
-    walletId: string,
-    wallets: Wallet[],
-    expenses: ServiceIExpense[],
-    incomes: ServiceIIncome[],
-    transfers: WalletTransfer[],
-  ): WalletMovement[] {
-    const known = new Set(wallets.map(w => w.id));
+  movementsFor(walletId: string, data: WalletLedgerData): WalletMovement[] {
+    return this.entries(data)
+      .filter(e => e.walletId === walletId)
+      .map(({ walletId: _w, ...movement }) => movement)
+      .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+  }
+
+  /** Every money movement, each tied to the one wallet it touches (a transfer gives two). */
+  private entries(data: WalletLedgerData): (WalletMovement & { walletId: string })[] {
+    const known = new Set(data.wallets.map(w => w.id));
+    // A record pointing at a deleted wallet counts toward Cash, like one
+    // with no wallet at all, so money never silently disappears.
     const resolve = (id: string | null | undefined) => (id && known.has(id) ? id : DEFAULT_WALLET_ID);
-    const out: WalletMovement[] = [];
-    for (const e of expenses) {
-      if (resolve(e.walletId) !== walletId) continue;
-      out.push({ id: e.id || '', date: e.date, createdAt: e.createdAt, kind: 'expense', amount: -(Number(e.totalCost) || 0), title: e.itemName || e.category });
+    const out: (WalletMovement & { walletId: string })[] = [];
+    for (const e of data.expenses) {
+      out.push({ walletId: resolve(e.walletId), id: e.id || '', date: e.date, createdAt: e.createdAt, kind: 'expense', amount: -(Number(e.totalCost) || 0), title: e.itemName || e.category });
     }
-    for (const i of incomes) {
-      if (resolve(i.walletId) !== walletId) continue;
-      out.push({ id: i.id || '', date: i.date, createdAt: i.createdAt, kind: 'income', amount: Number(i.amount) || 0, title: i.description || '' });
+    for (const i of data.incomes) {
+      out.push({ walletId: resolve(i.walletId), id: i.id || '', date: i.date, createdAt: i.createdAt, kind: 'income', amount: Number(i.amount) || 0, title: i.description || '' });
     }
-    for (const t of transfers) {
+    for (const t of data.transfers) {
       const from = t.fromWalletId ? resolve(t.fromWalletId) : null;
       const to = t.toWalletId ? resolve(t.toWalletId) : null;
+      const base = { id: t.id, date: t.date, createdAt: t.createdAt, title: t.note || '' };
       if (t.kind === 'adjustment') {
-        if (from === walletId) out.push({ id: t.id, date: t.date, createdAt: t.createdAt, kind: 'adjustment', amount: -t.amount, title: t.note || '' });
-        if (to === walletId) out.push({ id: t.id, date: t.date, createdAt: t.createdAt, kind: 'adjustment', amount: t.amount, title: t.note || '' });
+        if (from) out.push({ ...base, walletId: from, kind: 'adjustment', amount: -t.amount });
+        if (to) out.push({ ...base, walletId: to, kind: 'adjustment', amount: t.amount });
         continue;
       }
-      if (from === walletId) out.push({ id: t.id, date: t.date, createdAt: t.createdAt, kind: 'transferOut', amount: -t.amount, title: t.note || '', otherWalletId: to });
-      if (to === walletId) out.push({ id: t.id, date: t.date, createdAt: t.createdAt, kind: 'transferIn', amount: t.amount, title: t.note || '', otherWalletId: from });
+      if (from) out.push({ ...base, walletId: from, kind: 'transferOut', amount: -t.amount, otherWalletId: to });
+      if (to) out.push({ ...base, walletId: to, kind: 'transferIn', amount: t.amount, otherWalletId: from });
     }
-    return out.sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+    // Lending takes money out of a wallet and repayment brings it back;
+    // borrowing is the reverse. Neither is an expense or an income.
+    for (const d of data.debts) {
+      const sign = d.direction === 'lent' ? -1 : 1;
+      out.push({
+        walletId: resolve(d.walletId), id: d.id, date: d.date, createdAt: d.createdAt,
+        kind: d.direction === 'lent' ? 'debtLent' : 'debtBorrowed', amount: sign * (Number(d.amount) || 0), title: d.personName,
+      });
+      for (const [paymentId, p] of Object.entries(d.payments || {})) {
+        out.push({
+          walletId: resolve(p.walletId), id: `${d.id}/${paymentId}`, date: p.date, createdAt: p.createdAt,
+          kind: d.direction === 'lent' ? 'debtRepaidToMe' : 'debtRepaidByMe', amount: -sign * (Number(p.amount) || 0), title: d.personName,
+        });
+      }
+    }
+    return out;
   }
 
   // ── Last-used wallet (per device, per user) ─────────────────────────
@@ -308,10 +325,14 @@ export class WalletService {
   }
 
   private readCollection<T extends { id: string }>(profile: UserProfile, collection: SpaceCollection): Observable<T[]> {
+    const readCached = () => from(this.personalOfflineData.read<T>(profile, collection)).pipe(
+      map(records => Object.entries(records).map(([id, record]) => ({ ...record, id }) as T)),
+    );
     if (this.personalOfflineData.isOfflinePersonal(profile)) {
-      return from(this.personalOfflineData.read<T>(profile, collection)).pipe(
-        map(records => Object.entries(records).map(([id, record]) => ({ ...record, id }) as T)),
-      );
+      // The local cache isn't live: every offline write goes through the
+      // queue, so re-read on each queue change or the sheet that just saved
+      // keeps showing the old list until the page is reopened.
+      return this.offlineStore.queueChanged$.pipe(startWith(undefined), switchMap(readCached));
     }
     return from(this.spaceDataService.getActiveCollectionContext(profile, collection)).pipe(
       switchMap(({ canonicalRef, legacyRef }) => listVal<T>(canonicalRef || legacyRef, { keyField: 'id' })),
@@ -320,6 +341,13 @@ export class WalletService {
         const cached = Object.fromEntries(list.map(({ id, ...record }) => [id, record as Record<string, unknown>]));
         void this.personalOfflineData.cacheRemote(profile, collection, cached);
         return list;
+      }),
+      // A failed read would error every stream built on this one (the
+      // wallets page would spin forever, the expense form's picker would
+      // vanish), so fall back to the last cached copy.
+      catchError(error => {
+        console.error(`Error reading ${collection}:`, error);
+        return readCached().pipe(catchError(() => of([] as T[])));
       }),
     );
   }

@@ -89,21 +89,30 @@
 
 <!-- ── One sheet, several modes: add/edit wallet, transfer, wallet detail, adjust ── -->
 <div class="wal-backdrop" [class.open]="!!sheetMode" (click)="closeSheet()"></div>
-<div appSwipeToClose (swipeClose)="closeSheet()" class="wal-sheet" [class.open]="!!sheetMode"
+<div appSwipeToClose (swipeClose)="isDatePickerOpen ? closeDatePicker() : closeSheet()" [swipeSubview]="isDatePickerOpen"
+  class="wal-sheet" [class.open]="!!sheetMode"
   role="dialog" aria-modal="true" [attr.aria-hidden]="!sheetMode">
   <div class="wal-sheet-header">
-    <span class="wal-sheet-title" [ngSwitch]="sheetMode">
+    <button *ngIf="isDatePickerOpen" type="button" class="wal-sheet-back" (click)="closeDatePicker()" [title]="'BACK_BUTTON' | translate">
+      <lucide-icon [img]="iconBack" [size]="18" aria-hidden="true"></lucide-icon>
+    </button>
+    <span class="wal-sheet-title" *ngIf="isDatePickerOpen">{{ 'DATE_LABEL' | translate }}</span>
+    <span class="wal-sheet-title" [ngSwitch]="sheetMode" *ngIf="!isDatePickerOpen">
       <ng-container *ngSwitchCase="'wallet'">{{ (editingWallet ? 'WALLET_EDIT' : 'WALLET_ADD') | translate }}</ng-container>
       <ng-container *ngSwitchCase="'transfer'">{{ 'WALLET_TRANSFER' | translate }}</ng-container>
       <ng-container *ngSwitchCase="'adjust'">{{ 'WALLET_ADJUST_BALANCE' | translate }}</ng-container>
       <ng-container *ngSwitchCase="'detail'">{{ displayName(detailWallet?.wallet) }}</ng-container>
     </span>
-    <button type="button" class="wal-sheet-close" (click)="backFromSubSheet()" [title]="'CANCEL_BUTTON_LABEL' | translate">
+    <button *ngIf="!isDatePickerOpen" type="button" class="wal-sheet-close" (click)="backFromSubSheet()" [title]="'CANCEL_BUTTON_LABEL' | translate">
       <lucide-icon [img]="iconX" [size]="18" aria-hidden="true"></lucide-icon>
     </button>
   </div>
 
-  <div class="wal-sheet-body">
+  <div class="wal-sheet-body" *ngIf="isDatePickerOpen">
+    <app-inline-calendar [value]="transferDate" (dateChange)="transferDate = $event; closeDatePicker()"></app-inline-calendar>
+  </div>
+
+  <div class="wal-sheet-body" *ngIf="!isDatePickerOpen">
 
     <!-- Add / edit wallet -->
     <form *ngIf="sheetMode === 'wallet'" class="wal-form" (ngSubmit)="saveWallet()">
@@ -183,9 +192,12 @@
         </div>
       </div>
 
-      <div class="wal-field">
-        <label class="wal-label" for="wal-transfer-date">{{ 'DATE_LABEL' | translate }}</label>
-        <input id="wal-transfer-date" name="transferDate" type="date" class="wal-input" [(ngModel)]="transferDate" required />
+      <div class="wal-date-row">
+        <button type="button" class="wal-date-pill" (click)="openDatePicker()">
+          <lucide-icon [img]="iconCalendar" [size]="15" aria-hidden="true"></lucide-icon>
+          <span class="visually-hidden">{{ 'DATE_LABEL' | translate }}</span>
+          <span>{{ formatService.formatLocalizedDate(transferDate) }}</span>
+        </button>
       </div>
 
       <div class="wal-field">
@@ -243,7 +255,7 @@
           <span class="wal-move-amount" [class.in]="m.amount > 0" [class.out]="m.amount < 0">
             {{ m.amount > 0 ? '+' : '−' }}{{ formatService.formatAmountWithSymbol(m.amount < 0 ? -m.amount : m.amount, vm?.currency || 'MMK') }}
           </span>
-          <button type="button" class="wal-move-delete" *ngIf="m.kind !== 'expense' && m.kind !== 'income'"
+          <button type="button" class="wal-move-delete" *ngIf="m.kind === 'transferIn' || m.kind === 'transferOut' || m.kind === 'adjustment'"
             (click)="deleteMovement(m)" [title]="'DELETE_BUTTON' | translate">
             <lucide-icon [img]="iconDelete" [size]="15" aria-hidden="true"></lucide-icon>
           </button>

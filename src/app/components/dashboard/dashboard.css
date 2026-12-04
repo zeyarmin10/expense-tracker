@@ -1554,3 +1554,49 @@ a.dov-card:active { transform: scale(0.99); }
   font-size: 0.85rem;
   font-weight: 600;
 }
+
+/* ── Debts due soon ── */
+.dov-debt {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.dov-debt:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.dov-debt-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.dov-debt-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dov-debt-due {
+  font-size: 0.75rem;
+  color: var(--expense-color);
+}
+
+.dov-debt-due[data-state='overdue'] {
+  color: var(--loss-color);
+}
+
+.dov-debt-amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

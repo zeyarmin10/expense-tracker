@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
-  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Archive, ArchiveRestore, ChevronDown, ChevronRight,
+  ArrowDownLeft, ArrowLeft, ArrowLeftRight, ArrowUpRight, Archive, ArchiveRestore, CalendarDays, ChevronDown, ChevronRight,
   LucideAngularModule, Pencil, Plus, Save, SlidersHorizontal, Trash2, Wallet as WalletIcon, X,
 } from 'lucide-angular';
 import Swal from 'sweetalert2';
@@ -17,26 +17,23 @@ import { FormatService } from '../../services/format.service';
 import { createAppToast } from '../../services/toast';
 import { isPersonalContext } from '../../services/user-data';
 import {
-  DEFAULT_WALLET_ID, Wallet, WalletBalance, WalletMovement, WalletService, WalletTransfer, WalletType,
+  DEFAULT_WALLET_ID, Wallet, WalletBalance, WalletLedgerData, WalletMovement, WalletService, WalletType,
 } from '../../services/wallet.service';
-import { ServiceIExpense } from '../../services/expense';
-import { ServiceIIncome } from '../../services/income';
 import { SwipeToCloseDirective } from '../../directives/swipe-to-close.directive';
 import { BrandLoaderComponent } from '../common/brand-loader/brand-loader.component';
 import { WALLET_TYPE_ICONS } from '../common/wallet-picker/wallet-picker.component';
+import { InlineCalendarComponent } from '../common/inline-calendar/inline-calendar.component';
 import { toAsciiDigits } from '../../utils/local-digits';
 
 const Toast = createAppToast();
 
 interface WalletsViewModel {
   balances: WalletBalance[];
+  data: WalletLedgerData;
   active: WalletBalance[];
   archived: WalletBalance[];
   total: number;
   currency: string;
-  expenses: ServiceIExpense[];
-  incomes: ServiceIIncome[];
-  transfers: WalletTransfer[];
 }
 
 type SheetMode = 'wallet' | 'transfer' | 'detail' | 'adjust';
@@ -52,7 +49,7 @@ const NAME_SUGGESTIONS: Record<WalletType, string[]> = {
 @Component({
   selector: 'app-wallets',
   standalone: true,
-  imports: [NgIf, NgFor, NgSwitch, NgSwitchCase, AsyncPipe, FormsModule, TranslateModule, LucideAngularModule, SwipeToCloseDirective, BrandLoaderComponent],
+  imports: [NgIf, NgFor, NgSwitch, NgSwitchCase, AsyncPipe, FormsModule, TranslateModule, LucideAngularModule, SwipeToCloseDirective, BrandLoaderComponent, InlineCalendarComponent],
   templateUrl: './wallets.html',
   styleUrls: ['./wallets.css', '../expense/expense.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,6 +78,8 @@ export class WalletsComponent implements OnDestroy {
   readonly iconDelete = Trash2;
   readonly iconChevronRight = ChevronRight;
   readonly iconChevronDown = ChevronDown;
+  readonly iconCalendar = CalendarDays;
+  readonly iconBack = ArrowLeft;
   readonly typeIcons = WALLET_TYPE_ICONS;
   readonly walletTypes: WalletType[] = ['cash', 'mobile', 'bank', 'other'];
 
@@ -94,7 +93,9 @@ export class WalletsComponent implements OnDestroy {
         ...ledger,
         active,
         archived,
-        total: ledger.balances.reduce((sum, b) => sum + b.balance, 0),
+        // Archived wallets are hidden, so leave them out of the total too;
+        // otherwise the hero wouldn't match the rows (or the dashboard strip).
+        total: active.reduce((sum, b) => sum + b.balance, 0),
         currency: profile?.currency || 'MMK',
       };
     }),
@@ -108,6 +109,8 @@ export class WalletsComponent implements OnDestroy {
   sheetMode: SheetMode | null = null;
   private sheetHistoryActive = false;
   isSaving = false;
+  /** The transfer form's calendar, drawn in place of the form. */
+  isDatePickerOpen = false;
 
   // Wallet form
   editingWallet: Wallet | null = null;
@@ -154,8 +157,13 @@ export class WalletsComponent implements OnDestroy {
       // Keep an open detail sheet in step with new records.
       if (this.detailWallet) {
         const fresh = vm.balances.find(b => b.wallet.id === this.detailWallet!.wallet.id) || null;
-        this.detailWallet = fresh;
-        this.detailMovements = fresh ? this.movementsFor(fresh.wallet.id) : [];
+        if (!fresh) {
+          // Deleted (here or on another device): an empty sheet would stay open.
+          this.closeSheet();
+        } else {
+          this.detailWallet = fresh;
+          this.detailMovements = this.movementsFor(fresh.wallet.id);
+        }
       }
       this.cdr.markForCheck();
     }));
@@ -195,6 +203,10 @@ export class WalletsComponent implements OnDestroy {
         return this.translate.instant('WALLET_TRANSFER_FROM', { name: this.walletNameById(m.otherWalletId) });
       case 'transferOut':
         return this.translate.instant('WALLET_TRANSFER_TO', { name: this.walletNameById(m.otherWalletId) });
+      case 'debtLent': return this.translate.instant('DEBT_MOVE_LENT', { name: m.title });
+      case 'debtBorrowed': return this.translate.instant('DEBT_MOVE_BORROWED', { name: m.title });
+      case 'debtRepaidToMe': return this.translate.instant('DEBT_MOVE_REPAID_TO_ME', { name: m.title });
+      case 'debtRepaidByMe': return this.translate.instant('DEBT_MOVE_REPAID_BY_ME', { name: m.title });
     }
   }
 
@@ -231,6 +243,7 @@ export class WalletsComponent implements OnDestroy {
 
   private reallyCloseSheet(): void {
     this.sheetMode = null;
+    this.isDatePickerOpen = false;
     document.body.classList.remove('wal-sheet-modal-open');
     // Closing abandons whatever was typed (same rule as every other form).
     this.resetWalletForm();
@@ -245,8 +258,13 @@ export class WalletsComponent implements OnDestroy {
 
   /** Sub-sheets opened from the detail sheet step back to it. */
   backFromSubSheet(): void {
-    if (this.detailWallet && (this.sheetMode === 'adjust' || (this.sheetMode === 'wallet' && this.editingWallet))) {
+    if (this.isDatePickerOpen) {
+      this.closeDatePicker();
+      return;
+    }
+    if (this.detailWallet && this.sheetMode !== 'detail') {
       this.resetWalletForm();
+      this.resetTransferForm();
       this.adjustDisplay = '';
       this.adjustValue = null;
       this.sheetMode = 'detail';
@@ -259,6 +277,12 @@ export class WalletsComponent implements OnDestroy {
   @HostListener('window:popstate')
   onPopState(): void {
     if (!this.sheetMode) return;
+    if (this.isDatePickerOpen) {
+      // Back closes only the calendar; re-arm the sheet's history entry.
+      history.pushState(null, '');
+      this.closeDatePicker();
+      return;
+    }
     if (this.detailWallet && this.sheetMode !== 'detail') {
       // Back from Edit/Adjust returns to the wallet, keeping the history entry.
       history.pushState(null, '');
@@ -332,6 +356,23 @@ export class WalletsComponent implements OnDestroy {
   async toggleArchive(balance: WalletBalance): Promise<void> {
     const wallet = balance.wallet;
     if (wallet.isDefault) return;
+    if (!wallet.archived && Math.abs(balance.balance) >= 0.005) {
+      // Money left in an archived wallet drops out of the total without a
+      // trace, so say so and point at Transfer / Adjust first.
+      const result = await Swal.fire({
+        title: this.translate.instant('WALLET_ARCHIVE_CONFIRM_TITLE'),
+        html: this.translate.instant('WALLET_ARCHIVE_HAS_BALANCE', {
+          name: this.escapeHtml(this.displayName(wallet)),
+          amount: this.formatService.formatAmountWithSymbolHtml(balance.balance, this.vm?.currency || 'MMK'),
+        }),
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: this.translate.instant('WALLET_ARCHIVE'),
+        cancelButtonText: this.translate.instant('CANCEL_BUTTON'),
+        reverseButtons: true,
+      });
+      if (!result.isConfirmed) return;
+    }
     try {
       await this.walletService.setArchived(wallet.id, !wallet.archived);
       Toast.fire({ icon: 'success', title: this.translate.instant(wallet.archived ? 'WALLET_RESTORED' : 'WALLET_ARCHIVED') });
@@ -373,6 +414,16 @@ export class WalletsComponent implements OnDestroy {
   }
 
   // ── Transfer ──
+
+  openDatePicker(): void {
+    this.isDatePickerOpen = true;
+    this.cdr.markForCheck();
+  }
+
+  closeDatePicker(): void {
+    this.isDatePickerOpen = false;
+    this.cdr.markForCheck();
+  }
 
   openTransfer(fromId?: string): void {
     this.resetTransferForm();
@@ -418,7 +469,10 @@ export class WalletsComponent implements OnDestroy {
         note: this.transferNote,
       });
       Toast.fire({ icon: 'success', title: this.translate.instant('WALLET_TRANSFER_SAVED') });
-      this.closeSheet();
+      this.isSaving = false;
+      // Started from a wallet's detail: return there to see the new entry.
+      if (this.detailWallet) this.backFromSubSheet();
+      else this.closeSheet();
     } catch {
       Toast.fire({ icon: 'error', title: this.translate.instant('WALLET_SAVE_ERROR') });
       this.isSaving = false;
@@ -492,8 +546,8 @@ export class WalletsComponent implements OnDestroy {
   }
 
   async deleteMovement(m: WalletMovement): Promise<void> {
-    // Only transfers/adjustments live here; expenses and incomes are edited on their own pages.
-    if (m.kind === 'expense' || m.kind === 'income') return;
+    // Only transfers/adjustments live here; other records are edited on their own pages.
+    if (m.kind !== 'transferIn' && m.kind !== 'transferOut' && m.kind !== 'adjustment') return;
     const result = await Swal.fire({
       title: this.translate.instant('CONFIRM_DELETE_TITLE'),
       text: this.translate.instant('WALLET_TRANSFER_DELETE_CONFIRM'),
@@ -515,9 +569,7 @@ export class WalletsComponent implements OnDestroy {
   private movementsFor(walletId: string): WalletMovement[] {
     const vm = this.vm;
     if (!vm) return [];
-    return this.walletService
-      .movementsFor(walletId, vm.balances.map(b => b.wallet), vm.expenses, vm.incomes, vm.transfers)
-      .slice(0, 100);
+    return this.walletService.movementsFor(walletId, vm.data).slice(0, 100);
   }
 
   // ── Amount input (same behaviour as the other amount fields) ──
@@ -534,6 +586,10 @@ export class WalletsComponent implements OnDestroy {
     const parsed = raw === '' ? null : parseFloat(raw);
     const value = parsed === null || Number.isNaN(parsed) ? null : (allowZero || parsed > 0 ? parsed : null);
     return { display, value };
+  }
+
+  private escapeHtml(text: string): string {
+    return text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
   }
 
   private formatWithCommas(value: number): string {

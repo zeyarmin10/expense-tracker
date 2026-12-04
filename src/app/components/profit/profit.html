@@ -69,7 +69,7 @@
     {{ 'DESCRIPTION' | translate }} ({{ 'OPTIONAL' | translate }})
   </label>
           </div>
-          <app-wallet-picker *ngIf="isPersonalIncomeSpace"
+          <app-wallet-picker *ngIf="isPersonalIncomeSpace" [allowArchived]="!!editingIncome"
             [walletId]="incomeForm.get('walletId')?.value"
             (walletIdChange)="incomeForm.get('walletId')?.setValue($event)"></app-wallet-picker>
           <div class="pnl-form-footer">

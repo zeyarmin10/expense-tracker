@@ -111,11 +111,11 @@ export class App implements OnInit, AfterViewInit {
   readonly iconTags = Tags;
   readonly iconImages = Images;
   readonly iconWallet = LucideWallet;
+  readonly iconHandCoins = HandCoins;
   readonly iconArrowDown = ArrowDown;
   readonly iconRotateCw = RotateCw;
   readonly iconTrendingUp = TrendingUp;
   readonly iconBanknote = Banknote;
-  readonly iconHandCoins = HandCoins;
   readonly iconPackage = Package;
   readonly iconChartColumn = ChartColumn;
   currentLang: string;
@@ -296,6 +296,7 @@ export class App implements OnInit, AfterViewInit {
       '/category':           'NAV_CATEGORY',
       '/vouchers':           'NAV_VOUCHERS',
       '/wallets':            'NAV_WALLETS',
+      '/debts':              'NAV_DEBTS',
       '/member-management':  'NAV_MEMBER_MANAGEMENT',
       '/profile':            'NAV_PROFILE_AND_SETTING',
       '/onboarding':         'SPACE_CREATE_OR_JOIN',
@@ -359,7 +360,7 @@ export class App implements OnInit, AfterViewInit {
     });
 
 
-    const drawerRoutes = ['/expense-overview', '/sales-report', '/wallets', '/vouchers', '/category', '/member-management', '/profile', '/privacy-policy', '/about'];
+    const drawerRoutes = ['/expense-overview', '/sales-report', '/wallets', '/debts', '/vouchers', '/category', '/member-management', '/profile', '/privacy-policy', '/about'];
     const routeBase$ = this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       map((e: NavigationEnd) => e.urlAfterRedirects.split('?')[0]),

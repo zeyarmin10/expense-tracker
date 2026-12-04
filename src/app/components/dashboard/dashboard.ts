@@ -56,7 +56,7 @@ import {
   canManageSharedSpace,
   isPersonalContext,
 } from '../../services/user-data';
-import { LucideAngularModule, TrendingUp, TrendingDown, Banknote, PiggyBank, ShoppingCart, ChartColumn, ChartPie, RotateCw, Eye, EyeOff, ArrowDown, ArrowUp, ChevronRight, CalendarClock, Store, Plus, LucideIconData } from 'lucide-angular';
+import { LucideAngularModule, TrendingUp, TrendingDown, Banknote, PiggyBank, ShoppingCart, ChartColumn, ChartPie, RotateCw, Eye, EyeOff, ArrowDown, ArrowUp, ChevronRight, CalendarClock, Store, Plus, HandCoins, LucideIconData } from 'lucide-angular';
 import { getCategoryHue, getIconData, getIconHue } from '../../utils/category-icons';
 import { FormatService } from '../../services/format.service';
 import { CurrentSpaceTitleComponent } from '../common/current-space-title/current-space-title.component';
@@ -66,6 +66,7 @@ import { SpaceContextService } from '../../services/space-context.service';
 import { ShopDashboardComponent } from '../shop-dashboard/shop-dashboard';
 import { BrandLoaderComponent } from '../common/brand-loader/brand-loader.component';
 import { WalletService } from '../../services/wallet.service';
+import { DebtService } from '../../services/debt.service';
 import { WALLET_TYPE_ICONS } from '../common/wallet-picker/wallet-picker.component';
 
 Chart.register(...registerables);
@@ -149,7 +150,13 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     map(balances => balances.filter(b => !b.wallet.archived)),
   );
   readonly walletTypeIcons = WALLET_TYPE_ICONS;
+
+  /** Open debts that are overdue or due within a few days (personal space only). */
+  readonly dueDebts$ = inject(DebtService).views$.pipe(
+    map(views => views.filter(d => d.dueState === 'overdue' || d.dueState === 'soon').slice(0, 3)),
+  );
   readonly iconPlus = Plus;
+  readonly iconHandCoins = HandCoins;
   private customBudgetPeriods: CustomBudgetPeriod[] = [];
 
   // The trend canvas lives inside an *ngIf (only once data has loaded), so

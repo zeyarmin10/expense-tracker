@@ -1,0 +1,291 @@
+<div class="wal-wrapper">
+  <div class="wal-container">
+
+    <div class="wal-page-header">
+      <h2 class="wal-page-title">
+        <lucide-icon [img]="iconDebt" [size]="24" aria-hidden="true"></lucide-icon>
+        {{ 'NAV_DEBTS' | translate }}
+      </h2>
+      <button type="button" class="wal-add-toolbar-btn" (click)="openAdd()" *ngIf="isPersonal$ | async">
+        <lucide-icon [img]="iconPlus" [size]="15" aria-hidden="true"></lucide-icon>
+        {{ 'DEBT_ADD' | translate }}
+      </button>
+    </div>
+
+    <div class="wal-panel wal-empty" *ngIf="(isPersonal$ | async) === false">
+      <lucide-icon [img]="iconDebt" [size]="40" aria-hidden="true"></lucide-icon>
+      <p>{{ 'DEBTS_PERSONAL_ONLY' | translate }}</p>
+    </div>
+
+    <ng-container *ngIf="isPersonal$ | async">
+      <div class="exp-loading" *ngIf="isLoading">
+        <app-brand-loader [size]="96"></app-brand-loader>
+      </div>
+
+      <ng-container *ngIf="vm as vm">
+        <!-- Hero: what is still open on both sides. The two pills are also
+             the tabs, so there's no second control saying the same thing. -->
+        <section class="wal-hero dbt-hero">
+          <div class="dbt-hero-pills" role="tablist">
+            <button type="button" role="tab" class="dbt-pill" [class.active]="tab === 'lent'" [attr.aria-selected]="tab === 'lent'" (click)="setTab('lent')">
+              <span class="dbt-pill-icon in"><lucide-icon [img]="iconIn" [size]="16" aria-hidden="true"></lucide-icon></span>
+              <span class="dbt-pill-text">
+                <span class="dbt-pill-label">{{ 'DEBT_OWED_TO_ME' | translate }}</span>
+                <span class="dbt-pill-amount" [innerHTML]="formatService.formatAmountWithSymbolHtml(vm.owedToMe, vm.currency)"></span>
+              </span>
+            </button>
+            <button type="button" role="tab" class="dbt-pill" [class.active]="tab === 'borrowed'" [attr.aria-selected]="tab === 'borrowed'" (click)="setTab('borrowed')">
+              <span class="dbt-pill-icon out"><lucide-icon [img]="iconOut" [size]="16" aria-hidden="true"></lucide-icon></span>
+              <span class="dbt-pill-text">
+                <span class="dbt-pill-label">{{ 'DEBT_I_OWE' | translate }}</span>
+                <span class="dbt-pill-amount" [innerHTML]="formatService.formatAmountWithSymbolHtml(vm.iOwe, vm.currency)"></span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Per person, only when someone has more than one open debt -->
+        <section class="wal-panel" *ngIf="personTotals.length">
+          <div class="wal-panel-header">
+            <h3 class="wal-panel-title">{{ 'DEBT_BY_PERSON' | translate }}</h3>
+          </div>
+          <div class="dbt-person" *ngFor="let p of personTotals">
+            <span class="dbt-person-name">{{ p.name }}</span>
+            <span class="dbt-person-count">{{ 'DEBT_COUNT' | translate: { count: formatService.formatCount(p.count) } }}</span>
+            <span class="dbt-person-amount" [innerHTML]="formatService.formatAmountWithSymbolHtml(p.remaining, vm.currency)"></span>
+          </div>
+        </section>
+
+        <section class="wal-panel">
+          <div class="wal-panel-header">
+            <h3 class="wal-panel-title">{{ (tab === 'lent' ? 'DEBT_OPEN_LENT' : 'DEBT_OPEN_BORROWED') | translate }}</h3>
+            <span class="wal-count">{{ formatService.formatCount(openDebts.length) }}</span>
+          </div>
+          <div class="wal-empty" *ngIf="!openDebts.length">
+            <lucide-icon [img]="iconDebt" [size]="40" aria-hidden="true"></lucide-icon>
+            <p>{{ (tab === 'lent' ? 'DEBT_EMPTY_LENT' : 'DEBT_EMPTY_BORROWED') | translate }}</p>
+          </div>
+          <ng-container *ngTemplateOutlet="debtRows; context: { $implicit: openDebts, currency: vm.currency }"></ng-container>
+        </section>
+
+        <section class="wal-panel" *ngIf="settledDebts.length">
+          <button type="button" class="wal-panel-header wal-panel-toggle" (click)="showSettled = !showSettled" [attr.aria-expanded]="showSettled">
+            <h3 class="wal-panel-title">{{ 'DEBT_SETTLED_TITLE' | translate }}</h3>
+            <span class="wal-count">{{ formatService.formatCount(settledDebts.length) }}</span>
+            <lucide-icon [img]="iconChevronRight" [size]="16" class="wal-toggle-chevron dbt-chevron" [class.open]="showSettled" aria-hidden="true"></lucide-icon>
+          </button>
+          <ng-container *ngIf="showSettled">
+            <ng-container *ngTemplateOutlet="debtRows; context: { $implicit: settledDebts, currency: vm.currency }"></ng-container>
+          </ng-container>
+        </section>
+      </ng-container>
+
+      <button type="button" class="wal-fab" (click)="openAdd()" [title]="'DEBT_ADD' | translate">
+        <lucide-icon [img]="iconPlus" [size]="26" aria-hidden="true"></lucide-icon>
+      </button>
+    </ng-container>
+  </div>
+</div>
+
+<ng-template #debtRows let-debts let-currency="currency">
+  <button type="button" class="wal-row dbt-row" *ngFor="let d of debts; trackBy: trackById" (click)="openDetail(d)" [class.dbt-row-settled]="d.settled">
+    <span class="dbt-row-main">
+      <span class="dbt-row-top">
+        <span class="wal-row-name">{{ d.personName }}</span>
+        <span class="dbt-row-amount" [class.in]="d.direction === 'lent'" [class.out]="d.direction === 'borrowed'"
+          [innerHTML]="formatService.formatAmountWithSymbolHtml(d.settled ? d.amount : d.remaining, currency)"></span>
+      </span>
+      <span class="dbt-bar" *ngIf="!d.settled && d.paid > 0"><span [style.width.%]="progress(d)"></span></span>
+      <span class="dbt-row-meta">
+        <span *ngIf="d.settled">{{ 'DEBT_SETTLED_LABEL' | translate }}</span>
+        <span *ngIf="!d.settled && d.paid > 0">{{ 'DEBT_PAID_OF' | translate: {
+          paid: formatService.formatAmountWithSymbol(d.paid, currency),
+          total: formatService.formatAmountWithSymbol(d.amount, currency) } }}</span>
+        <span *ngIf="!d.settled && !d.paid">{{ formatService.formatLocalizedDate(d.date) }}</span>
+        <span class="dbt-due" *ngIf="d.dueState" [attr.data-state]="d.dueState">
+          <lucide-icon [img]="iconDue" [size]="12" aria-hidden="true"></lucide-icon>
+          {{ (d.dueState === 'overdue' ? 'DEBT_OVERDUE' : 'DEBT_DUE_ON') | translate: { date: formatService.formatLocalizedDate(d.dueDate) } }}
+        </span>
+      </span>
+    </span>
+    <lucide-icon [img]="iconChevronRight" [size]="16" class="wal-row-chevron" aria-hidden="true"></lucide-icon>
+  </button>
+</ng-template>
+
+<!-- ── Sheet: add/edit, detail, payment ── -->
+<div class="wal-backdrop" [class.open]="!!sheetMode" (click)="closeSheet()"></div>
+<div appSwipeToClose (swipeClose)="datePickerFor ? closeDatePicker() : closeSheet()" [swipeSubview]="!!datePickerFor"
+  class="wal-sheet" [class.open]="!!sheetMode"
+  role="dialog" aria-modal="true" [attr.aria-hidden]="!sheetMode">
+  <div class="wal-sheet-header">
+    <button *ngIf="datePickerFor" type="button" class="wal-sheet-back" (click)="closeDatePicker()" [title]="'BACK_BUTTON' | translate">
+      <lucide-icon [img]="iconBack" [size]="18" aria-hidden="true"></lucide-icon>
+    </button>
+    <span class="wal-sheet-title" *ngIf="datePickerFor">{{ (datePickerFor === 'dueDate' ? 'DEBT_DUE_DATE' : 'DATE_LABEL') | translate }}</span>
+    <span class="wal-sheet-title" [ngSwitch]="sheetMode" *ngIf="!datePickerFor">
+      <ng-container *ngSwitchCase="'debt'">{{ (editingDebt ? 'DEBT_EDIT' : 'DEBT_ADD') | translate }}</ng-container>
+      <ng-container *ngSwitchCase="'payment'">{{ 'DEBT_RECORD_PAYMENT' | translate }}</ng-container>
+      <ng-container *ngSwitchCase="'detail'">{{ detail?.personName }}</ng-container>
+    </span>
+    <button *ngIf="!datePickerFor" type="button" class="wal-sheet-close" (click)="backFromSubSheet()" [title]="'CANCEL_BUTTON_LABEL' | translate">
+      <lucide-icon [img]="iconX" [size]="18" aria-hidden="true"></lucide-icon>
+    </button>
+  </div>
+
+  <div class="wal-sheet-body" *ngIf="datePickerFor">
+    <app-inline-calendar [value]="datePickerValue" [min]="datePickerMin" (dateChange)="onDatePicked($event)"></app-inline-calendar>
+  </div>
+
+  <div class="wal-sheet-body" *ngIf="!datePickerFor">
+
+    <!-- Add / edit -->
+    <form *ngIf="sheetMode === 'debt'" class="wal-form" (ngSubmit)="saveDebt()">
+      <div class="exp-seg-ctrl dbt-tabs" role="radiogroup">
+        <button type="button" role="radio" class="exp-seg-btn" [class.active]="formDirection === 'lent'" [attr.aria-checked]="formDirection === 'lent'" (click)="formDirection = 'lent'">
+          {{ 'DEBT_DIR_LENT' | translate }}
+        </button>
+        <button type="button" role="radio" class="exp-seg-btn" [class.active]="formDirection === 'borrowed'" [attr.aria-checked]="formDirection === 'borrowed'" (click)="formDirection = 'borrowed'">
+          {{ 'DEBT_DIR_BORROWED' | translate }}
+        </button>
+      </div>
+
+      <div class="wal-field">
+        <label class="wal-label" for="dbt-person">{{ (formDirection === 'lent' ? 'DEBT_PERSON_LENT' : 'DEBT_PERSON_BORROWED') | translate }}</label>
+        <input id="dbt-person" name="personName" type="text" class="wal-input" maxlength="60" autocomplete="off"
+          [(ngModel)]="personName" (blur)="personTouched = true" [placeholder]="'DEBT_PERSON_PLACEHOLDER' | translate" />
+        <div class="wal-suggestions" *ngIf="nameSuggestions.length">
+          <button type="button" class="wal-suggestion" *ngFor="let n of nameSuggestions" (click)="personName = n">{{ n }}</button>
+        </div>
+        <p class="wal-error" *ngIf="personTouched && !personName.trim()" role="alert">{{ 'WALLET_NAME_REQUIRED' | translate }}</p>
+      </div>
+
+      <div class="exp-personal-amount-card">
+        <div class="exp-personal-field-heading">
+          <label for="dbt-amount">{{ 'AMOUNT' | translate }}</label>
+          <span class="exp-personal-currency-code">{{ formatService.currencyLabel(vm?.currency || 'MMK') }}</span>
+        </div>
+        <input id="dbt-amount" type="text" inputmode="decimal" class="wal-input exp-amount-hero-input"
+          [value]="amountDisplay" (input)="onAmountInput($event)" [placeholder]="formatService.amountPlaceholder()" />
+      </div>
+      <p class="wal-hint wal-hint-inline" *ngIf="editingDebt && editingDebt.paid > 0 && amountValue > 0 && amountValue < editingDebt.paid">
+        {{ 'DEBT_AMOUNT_BELOW_PAID' | translate }}
+      </p>
+
+      <div class="wal-date-row">
+        <button type="button" class="wal-date-pill" (click)="openDatePicker('debtDate')">
+          <lucide-icon [img]="iconCalendar" [size]="15" aria-hidden="true"></lucide-icon>
+          <span class="visually-hidden">{{ 'DATE_LABEL' | translate }}</span>
+          <span>{{ formatService.formatLocalizedDate(debtDate) }}</span>
+        </button>
+        <span class="wal-date-pill-group" [class.has-value]="!!dueDate">
+          <button type="button" class="wal-date-pill" (click)="openDatePicker('dueDate')">
+            <lucide-icon [img]="iconDue" [size]="15" aria-hidden="true"></lucide-icon>
+            <span>{{ dueDate
+              ? ('DEBT_DUE_ON' | translate: { date: formatService.formatLocalizedDate(dueDate) })
+              : ('DEBT_ADD_DUE_DATE' | translate) }}</span>
+          </button>
+          <button *ngIf="dueDate" type="button" class="wal-date-clear" (click)="dueDate = ''" [title]="'DEBT_REMOVE_DUE_DATE' | translate">
+            <lucide-icon [img]="iconX" [size]="14" aria-hidden="true"></lucide-icon>
+          </button>
+        </span>
+      </div>
+
+      <app-wallet-picker [walletId]="walletId" [allowArchived]="!!editingDebt" (walletIdChange)="walletId = $event"></app-wallet-picker>
+
+      <div class="wal-field">
+        <label class="wal-label" for="dbt-note">{{ 'DESCRIPTION' | translate }} ({{ 'OPTIONAL' | translate }})</label>
+        <input id="dbt-note" name="note" type="text" class="wal-input" maxlength="100" [(ngModel)]="note" />
+      </div>
+
+      <div class="wal-footer">
+        <button type="submit" class="app-save-btn app-save-btn-block" [class.is-busy]="isSaving" [disabled]="!debtFormValid || isSaving">
+          <lucide-icon [img]="iconSave" [size]="16" aria-hidden="true"></lucide-icon>
+          {{ (editingDebt ? 'UPDATE_BUTTON_LABEL' : 'SAVE_BUTTON_LABEL') | translate }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Detail -->
+    <ng-container *ngIf="sheetMode === 'detail' && detail as d">
+      <div class="wal-detail-balance">
+        <span class="wal-hero-label">{{ (d.settled ? 'DEBT_SETTLED_LABEL' : d.direction === 'lent' ? 'DEBT_THEY_STILL_OWE' : 'DEBT_I_STILL_OWE') | translate }}</span>
+        <strong class="wal-hero-amount" [innerHTML]="formatService.formatAmountWithSymbolHtml(d.settled ? d.amount : d.remaining, vm?.currency || 'MMK')"></strong>
+        <span class="dbt-bar dbt-bar-lg" *ngIf="!d.settled"><span [style.width.%]="progress(d)"></span></span>
+        <span class="wal-row-meta">
+          {{ (d.direction === 'lent' ? 'DEBT_LENT_ON' : 'DEBT_BORROWED_ON') | translate: {
+            amount: formatService.formatAmountWithSymbol(d.amount, vm?.currency || 'MMK'),
+            date: formatService.formatLocalizedDate(d.date) } }}
+        </span>
+        <span class="dbt-due" *ngIf="d.dueState" [attr.data-state]="d.dueState">
+          <lucide-icon [img]="iconDue" [size]="12" aria-hidden="true"></lucide-icon>
+          {{ (d.dueState === 'overdue' ? 'DEBT_OVERDUE' : 'DEBT_DUE_ON') | translate: { date: formatService.formatLocalizedDate(d.dueDate) } }}
+        </span>
+        <p class="wal-hint wal-hint-inline" *ngIf="d.note">{{ d.note }}</p>
+      </div>
+
+      <div class="wal-actions">
+        <button type="button" class="wal-action dbt-action-primary" *ngIf="!d.settled" (click)="openPayment()">
+          <lucide-icon [img]="iconCheck" [size]="16" aria-hidden="true"></lucide-icon>
+          {{ (d.direction === 'lent' ? 'DEBT_RECORD_REPAID_TO_ME' : 'DEBT_RECORD_REPAID_BY_ME') | translate }}
+        </button>
+        <button type="button" class="wal-action" (click)="openEdit(d)">
+          <lucide-icon [img]="iconEdit" [size]="16" aria-hidden="true"></lucide-icon>{{ 'EDIT' | translate }}
+        </button>
+        <button type="button" class="wal-action wal-action-danger" (click)="deleteDebt(d)">
+          <lucide-icon [img]="iconDelete" [size]="16" aria-hidden="true"></lucide-icon>{{ 'DELETE_BUTTON' | translate }}
+        </button>
+      </div>
+
+      <h4 class="wal-section-title">{{ 'DEBT_PAYMENTS' | translate }}</h4>
+      <p class="wal-hint wal-hint-inline" *ngIf="!d.paymentList.length">{{ 'DEBT_NO_PAYMENTS' | translate }}</p>
+      <div class="wal-moves" *ngIf="d.paymentList.length">
+        <div class="wal-move" *ngFor="let p of d.paymentList; trackBy: trackById">
+          <span class="wal-move-icon" [class.in]="d.direction === 'lent'" [class.out]="d.direction === 'borrowed'">
+            <lucide-icon [img]="d.direction === 'lent' ? iconIn : iconOut" [size]="15" aria-hidden="true"></lucide-icon>
+          </span>
+          <span class="wal-move-main">
+            <span class="wal-move-title">{{ formatService.formatAmountWithSymbol(p.amount, vm?.currency || 'MMK') }}</span>
+            <span class="wal-move-date">{{ formatService.formatLocalizedDate(p.date) }}</span>
+          </span>
+          <button type="button" class="wal-move-delete" (click)="deletePayment(p.id)" [title]="'DELETE_BUTTON' | translate">
+            <lucide-icon [img]="iconDelete" [size]="15" aria-hidden="true"></lucide-icon>
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Record payment -->
+    <form *ngIf="sheetMode === 'payment' && detail as d" class="wal-form" (ngSubmit)="savePayment()">
+      <p class="wal-hint wal-hint-inline">
+        {{ (d.direction === 'lent' ? 'DEBT_THEY_STILL_OWE' : 'DEBT_I_STILL_OWE') | translate }}:
+        <strong>{{ formatService.formatAmountWithSymbol(d.remaining, vm?.currency || 'MMK') }}</strong>
+      </p>
+      <div class="exp-personal-amount-card">
+        <div class="exp-personal-field-heading">
+          <label for="dbt-payment">{{ 'AMOUNT' | translate }}</label>
+          <span class="exp-personal-currency-code">{{ formatService.currencyLabel(vm?.currency || 'MMK') }}</span>
+        </div>
+        <input id="dbt-payment" type="text" inputmode="decimal" class="wal-input exp-amount-hero-input"
+          [value]="paymentDisplay" (input)="onPaymentInput($event)" [placeholder]="formatService.amountPlaceholder()" />
+      </div>
+      <p class="wal-error" *ngIf="paymentTooMuch" role="alert">{{ 'DEBT_PAYMENT_TOO_MUCH' | translate }}</p>
+
+      <div class="wal-date-row">
+        <button type="button" class="wal-date-pill" (click)="openDatePicker('paymentDate')">
+          <lucide-icon [img]="iconCalendar" [size]="15" aria-hidden="true"></lucide-icon>
+          <span class="visually-hidden">{{ 'DATE_LABEL' | translate }}</span>
+          <span>{{ formatService.formatLocalizedDate(paymentDate) }}</span>
+        </button>
+      </div>
+
+      <app-wallet-picker [walletId]="paymentWalletId" (walletIdChange)="paymentWalletId = $event"></app-wallet-picker>
+
+      <div class="wal-footer">
+        <button type="submit" class="app-save-btn app-save-btn-block" [class.is-busy]="isSaving" [disabled]="!paymentValid || isSaving">
+          <lucide-icon [img]="iconSave" [size]="16" aria-hidden="true"></lucide-icon>
+          {{ 'SAVE_BUTTON_LABEL' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

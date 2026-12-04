@@ -4,7 +4,7 @@ import { Subject } from 'rxjs';
 
 /** Collections that Phase 1 can safely edit without a connection. */
 export type OfflineCollection =
-  | 'expenses' | 'incomes' | 'categories' | 'budgets' | 'vouchers' | 'products' | 'shopExpenses' | 'wallets' | 'transfers'
+  | 'expenses' | 'incomes' | 'categories' | 'budgets' | 'vouchers' | 'products' | 'shopExpenses' | 'wallets' | 'transfers' | 'debts'
   | 'spaces' | 'spaceMembers';
 export type OfflineOperationKind = 'set' | 'setIfMissing' | 'update' | 'remove' | 'uploadVoucher' | 'stockSaleSet' | 'stockSaleUpdate';
 
