@@ -240,6 +240,17 @@ export class Purchase implements OnInit, OnDestroy {
     document.body.classList.remove('exp-add-modal-open');
     this.cart = [];
     this.resetCartForm();
+    // The overlay's Voucher tab: drop a half-filled voucher and its photos.
+    this.voucherPreviewUrls.forEach(url => URL.revokeObjectURL(url));
+    this.selectedVoucherFiles = [];
+    this.voucherPreviewUrls = [];
+    this.voucherForm.reset({
+      date: this.datePipe.transform(new Date(), 'yyyy-MM-dd') || '',
+      title: '',
+      category: '',
+      note: '',
+      imageFile: '',
+    });
   }
 
   @HostListener('window:popstate')

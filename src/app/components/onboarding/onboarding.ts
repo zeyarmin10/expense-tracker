@@ -465,6 +465,8 @@ export class OnboardingComponent implements OnInit, OnDestroy {
   // visible effect) rather than raced.
   private resetCreateSpaceModalState(): void {
     this.isCreateSpaceModalOpen = false;
+    this.createSpaceName = '';
+    this.createSpaceEnableInventory = false;
     this.createSpaceError = null;
     this.clearCreateSpaceImage();
     this.modalStateService.modalClosed();

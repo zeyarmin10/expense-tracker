@@ -398,7 +398,8 @@ export class Expense implements OnInit, OnDestroy {
     // state never carry over into the next time the modal opens.
     this.editingExpense = null;
     this.resetNewExpenseForm();
-    if (this.editingVoucher) this.resetVoucherEditState();
+    // Also an abandoned new voucher (title, photos), not only an edit.
+    this.resetVoucherEditState();
     if (shouldPopHistory) history.back();
   }
 

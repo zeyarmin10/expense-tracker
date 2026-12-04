@@ -52,21 +52,38 @@ describe('installLocalDigitInput', () => {
     expect(input.value).toBe('2500');
   });
 
-  it('leaves a composing keyboard alone and handles the finished text on compositionend', () => {
+  it('lets the handler see ASCII while composing, without touching the IME\'s text', () => {
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    const nativeValue = () =>
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.get!.call(input) as string;
+    const seen: string[] = [];
+    input.addEventListener('input', () => {
+      seen.push(input.value);
+      input.value = '35,00'; // a handler reformatting the text
+    });
+
+    input.value = '၃၅';
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true, data: '၃၅' }));
+    expect(seen).toEqual(['35']); // the form gets the number right away
+    expect(nativeValue()).toBe('၃၅'); // the composing text is left alone
+
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '၃၅ဝဝ.၅');
+    input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: '၃၅ဝဝ.၅' }));
+    expect(seen).toEqual(['35', '3500.5']);
+    expect(nativeValue()).toBe('35,00'); // the handler's write now reaches the field
+  });
+
+  it('does not preview a composition that contains letters', () => {
     input.type = 'text';
     input.inputMode = 'decimal';
     const seen: string[] = [];
     input.addEventListener('input', () => seen.push(input.value));
 
-    input.value = '၃၅';
-    input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
-    expect(input.value).toBe('၃၅'); // untouched while composing
-    expect(seen).toEqual([]); // the field's own handler doesn't see it yet
-
-    input.value = '၃၅ဝဝ.၅';
-    input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: '၃၅ဝဝ.၅' }));
-    expect(input.value).toBe('3500.5');
-    expect(seen).toEqual(['3500.5']);
+    input.value = '၃က';
+    input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true, data: 'က' }));
+    expect(seen).toEqual([]);
+    expect(input.value).toBe('၃က');
   });
 
   it('adds digits composed into a type="number" field once', () => {

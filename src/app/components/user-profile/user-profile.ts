@@ -1134,6 +1134,7 @@ export class UserProfileComponent implements OnInit, OnDestroy {
   closeBudgetPeriodModal(): void {
     this.isBudgetPeriodModalOpen = false;
     document.body.classList.remove('prof-bp-modal-open');
+    this.budgetPeriodForm.reset();
   }
 
   saveBudgetPeriod(): void {
@@ -1254,6 +1255,11 @@ export class UserProfileComponent implements OnInit, OnDestroy {
     if (this.isChangingPassword) return;
     this.isChangePasswordModalOpen = false;
     document.body.classList.remove('prof-pw-modal-open');
+    // Don't keep typed passwords around in a hidden form.
+    this.changePasswordForm.reset();
+    this.showCurrentPassword = false;
+    this.showNewPassword = false;
+    this.showConfirmPassword = false;
   }
 
   toggleCurrentPasswordVisibility(): void {

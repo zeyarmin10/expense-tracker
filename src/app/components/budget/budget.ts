@@ -273,10 +273,10 @@ export class BudgetComponent implements OnInit, OnDestroy {
   }
 
   closeAddModal(): void {
-    if (this.editingBudget) {
-      this.editingBudget = null;
-      this.resetForm();
-    }
+    // Always reset — not only out of edit mode — so an abandoned add doesn't
+    // reopen with its old amount/category (same rule as Expense/Income).
+    this.editingBudget = null;
+    this.resetForm();
     if (this.isAddModalOpen) {
       const trigger = this.budgetDialogTrigger;
       requestAnimationFrame(() => {

@@ -281,6 +281,8 @@ export class Category implements OnInit, OnDestroy {
     this.isAddModalOpen = false;
     this.showAddIconPicker = false;
     document.body.classList.remove('cat-add-modal-open');
+    // Closing abandons the add: don't reopen with the half-typed name.
+    this.addCategoryForm.reset();
   }
 
   private getSpaceModeKey(profile: UserProfile | null): string {

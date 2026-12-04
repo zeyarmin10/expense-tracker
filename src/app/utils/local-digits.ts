@@ -38,6 +38,13 @@ export function toAsciiDigits(value: string): string {
 // case the listeners are installed twice.
 const handledCompositions = new WeakSet<Event>();
 
+// Fields whose `value` is temporarily overridden while a composition is
+// previewed (see previewComposition). Module-level, so a second install
+// shares it.
+const previews = new WeakMap<HTMLInputElement, { lastWrite: string | undefined }>();
+const nativeValue = (el: HTMLInputElement): string =>
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.get!.call(el);
+
 function isNumberField(el: EventTarget | null): el is HTMLInputElement {
   if (!(el instanceof HTMLInputElement)) return false;
   const mode = el.inputMode;
@@ -88,15 +95,56 @@ export function installLocalDigitInput(doc: Document = document): () => void {
     // finished text on compositionend instead.
     if ((event as InputEvent).isComposing) {
       event.stopImmediatePropagation();
+      previewComposition(el);
       return;
     }
     toAsciiInPlace(el);
+  };
+
+  // Some Myanmar keyboards (macOS, some Android ones) keep typed digits as
+  // uncommitted text until Space/Enter, so the field's handler only ran on
+  // compositionend and Save stayed disabled while ၁၂၃၄၅ sat in the field.
+  // Run the handler now against the ASCII value without touching the DOM
+  // value the IME owns: while composing, the field's `value` reads as ASCII
+  // and writes (the handler's comma formatting, Angular's [value] binding)
+  // are kept aside instead of reaching the IME.
+  const previewComposition = (el: HTMLInputElement) => {
+    const ascii = toAsciiDigits(nativeValue(el));
+    if (!/^[\d.,\s]*$/.test(ascii)) return; // letters: leave it to compositionend
+    let preview = previews.get(el);
+    if (!preview) {
+      preview = { lastWrite: undefined };
+      const state = preview;
+      Object.defineProperty(el, 'value', {
+        configurable: true,
+        get: () => toAsciiDigits(nativeValue(el)),
+        set: (value: string) => { state.lastWrite = String(value); },
+      });
+      previews.set(el, preview);
+    }
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  // Restores the real value property. Returns the last value the page tried
+  // to write while composing (its formatted text), if any.
+  const endPreview = (el: HTMLInputElement): string | undefined => {
+    const preview = previews.get(el);
+    if (!preview) return undefined;
+    previews.delete(el);
+    delete (el as { value?: string }).value;
+    return preview.lastWrite;
+  };
+
+  const onBlur = (event: Event) => {
+    const el = event.target;
+    if (el instanceof HTMLInputElement) endPreview(el);
   };
 
   const onCompositionEnd = (event: Event) => {
     const el = event.target;
     if (!isNumberField(el) || handledCompositions.has(event)) return;
     handledCompositions.add(event);
+    const formatted = endPreview(el);
     if (el.type === 'number') {
       // The browser refuses local digits in a number field, so add them here.
       const data = (event as CompositionEvent).data;
@@ -109,12 +157,21 @@ export function installLocalDigitInput(doc: Document = document): () => void {
     }
     // Let the field's own (input) handler and form control see the final text.
     el.dispatchEvent(new Event('input', { bubbles: true }));
+    // Handlers that only update a [value] binding don't write again here (the
+    // bound text didn't change since the preview), so put back the formatted
+    // text they asked for — only if it is the same number.
+    const digitsOnly = (v: string) => v.replace(/,/g, '');
+    if (formatted !== undefined && el.value !== formatted && digitsOnly(el.value) === digitsOnly(formatted)) {
+      el.value = formatted;
+    }
   };
 
   doc.addEventListener('beforeinput', onBeforeInput, true);
   doc.addEventListener('input', onInput, true);
   doc.addEventListener('compositionend', onCompositionEnd, true);
+  doc.addEventListener('blur', onBlur, true);
   return () => {
+    doc.removeEventListener('blur', onBlur, true);
     doc.removeEventListener('beforeinput', onBeforeInput, true);
     doc.removeEventListener('input', onInput, true);
     doc.removeEventListener('compositionend', onCompositionEnd, true);

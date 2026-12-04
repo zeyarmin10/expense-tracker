@@ -54,7 +54,7 @@
                 class="pnl-input pnl-input-field pnl-amount-hero-input"
                 [value]="incomeAmountDisplay"
                 (input)="onIncomeAmountInput($event)"
-                (focus)="incomeAmountDisplay = (incomeForm.get('amount')?.value > 0 ? formatWithCommas(incomeForm.get('amount')?.value) : ''); incomeForm.get('amount')?.markAsTouched()"
+                (focus)="incomeAmountDisplay = (incomeForm.get('amount')?.value > 0 ? formatWithCommas(incomeForm.get('amount')?.value) : '')" (blur)="incomeForm.get('amount')?.markAsTouched()"
                 [placeholder]="formatService.amountPlaceholder()"
                 [class.is-invalid]="incomeForm.controls['amount'].invalid && incomeForm.controls['amount'].touched" />
             </div>

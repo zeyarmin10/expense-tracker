@@ -171,7 +171,7 @@
                   id="expense-amount"
                   [value]="priceDisplayValue"
                   (input)="onPriceInput($event, newExpenseForm, 'price')"
-                  (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : ''); newExpenseForm.get('price')?.markAsTouched()"
+                  (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : '')" (blur)="newExpenseForm.get('price')?.markAsTouched()"
                   [placeholder]="formatService.amountPlaceholder()"
                   [class.is-invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"
                 />
@@ -237,7 +237,7 @@
                   id="price-quick"
                   [value]="priceDisplayValue"
                   (input)="onPriceInput($event, newExpenseForm, 'price')"
-                  (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : ''); newExpenseForm.get('price')?.markAsTouched()"
+                  (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : '')" (blur)="newExpenseForm.get('price')?.markAsTouched()"
                   [placeholder]="formatService.amountPlaceholder()"
                   [class.is-invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"
                 />
@@ -384,7 +384,7 @@
                   id="price"
                   [value]="priceDisplayValue"
                   (input)="onPriceInput($event, newExpenseForm, 'price')"
-                  (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : ''); newExpenseForm.get('price')?.markAsTouched()"
+                  (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : '')" (blur)="newExpenseForm.get('price')?.markAsTouched()"
                   [placeholder]="formatService.amountPlaceholder()"
                   [class.is-invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"
                 />

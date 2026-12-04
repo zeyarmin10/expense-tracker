@@ -1028,7 +1028,7 @@
             id="edit-price"
             [value]="priceDisplayValue"
             (input)="onPriceInput($event, newExpenseForm, 'price')"
-            (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : ''); newExpenseForm.get('price')?.markAsTouched()"
+            (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : '')" (blur)="newExpenseForm.get('price')?.markAsTouched()"
             placeholder="10,000"
             [class.is-invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched" />
         </div>

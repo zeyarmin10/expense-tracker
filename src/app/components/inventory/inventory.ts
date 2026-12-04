@@ -111,6 +111,10 @@ export class Inventory implements OnInit, OnDestroy {
   private savedShopName = '';
   shopAddress = '';
   shopPhone = '';
+  // Last saved settings, restored when the settings sheet closes unsaved.
+  private savedLowStockThreshold = 0;
+  private savedShopAddress = '';
+  private savedShopPhone = '';
   isSavingShopInfo = false;
   // Mobile Stock & Profit view: which product's card is expanded to show
   // full detail — null means every card is collapsed to its summary line.
@@ -285,6 +289,9 @@ export class Inventory implements OnInit, OnDestroy {
   private reallyCloseAddOverlay(): void {
     this.showAddOverlay = false;
     document.body.classList.remove('inv-add-modal-open');
+    // Closing abandons the add: the next open starts empty.
+    this.addProductForm.reset();
+    this.sellingPriceDisplay = '';
   }
 
   openShopExpenseOverlay(): void {
@@ -405,6 +412,11 @@ export class Inventory implements OnInit, OnDestroy {
   private reallyCloseSettingsOverlay(): void {
     this.showSettingsOverlay = false;
     document.body.classList.remove('inv-settings-modal-open');
+    // Drop unsaved edits: reopening shows what is actually saved.
+    this.lowStockThreshold = this.savedLowStockThreshold;
+    this.shopName = this.savedShopName;
+    this.shopAddress = this.savedShopAddress;
+    this.shopPhone = this.savedShopPhone;
   }
 
   @HostListener('window:popstate', ['$event'])
@@ -507,10 +519,13 @@ export class Inventory implements OnInit, OnDestroy {
       )
       .subscribe((space) => {
         this.lowStockThreshold = space?.lowStockThreshold ?? 0;
+        this.savedLowStockThreshold = this.lowStockThreshold;
         this.shopName = space?.name || '';
         this.savedShopName = this.shopName;
         this.shopAddress = space?.shopAddress || '';
+        this.savedShopAddress = this.shopAddress;
         this.shopPhone = space?.shopPhone || '';
+        this.savedShopPhone = this.shopPhone;
         this.cdr.markForCheck();
       });
 
@@ -693,6 +708,7 @@ export class Inventory implements OnInit, OnDestroy {
       await this.dataManager.updateGroupSettings(this.activeGroupId, {
         lowStockThreshold: Number(this.lowStockThreshold) || 0,
       });
+      this.savedLowStockThreshold = Number(this.lowStockThreshold) || 0;
       Toast.fire({ icon: 'success', title: this.translateService.instant('LOW_STOCK_THRESHOLD_SAVED') });
     } catch (error: any) {
       this.showErrorModal(
@@ -729,6 +745,8 @@ export class Inventory implements OnInit, OnDestroy {
         shopAddress: this.shopAddress.trim() || null,
         shopPhone: this.shopPhone.trim() || null,
       });
+      this.savedShopAddress = this.shopAddress.trim();
+      this.savedShopPhone = this.shopPhone.trim();
       Toast.fire({ icon: 'success', title: this.translateService.instant('SHOP_INFO_SAVED') });
     } catch (error: any) {
       this.showErrorModal(
