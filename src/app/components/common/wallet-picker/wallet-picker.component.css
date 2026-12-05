@@ -30,8 +30,7 @@
 
 .wp-chip {
   flex-shrink: 0;
-  min-height: 40px;
-  font-size: 0.85rem;
+  min-height: 34px;
 }
 
 .wp-chip-name {

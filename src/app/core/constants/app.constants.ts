@@ -151,21 +151,21 @@ export const HIGH_DENOMINATION_CURRENCIES = new Set([
 // follow each currency's own banknotes rather than one exchange rate: in
 // Myanmar a meal is now several thousand kyat and $1 is over 5,000 kyat, so
 // +1,000 is too small to help, while +10 suits dollars and euros.
-export const AMOUNT_STEPS_DEFAULT = [10, 50, 100];
+export const AMOUNT_STEPS_DEFAULT = [5, 10, 50, 100];
 export const AMOUNT_STEPS: Record<string, number[]> = {
-  [MMK_CURRENCY_CODE]: [10000, 50000, 100000],
-  VND: [50000, 100000, 500000],
-  IDR: [10000, 50000, 100000],
-  KHR: [10000, 50000, 100000],
-  LAK: [20000, 50000, 100000],
-  KRW: [10000, 50000, 100000],
-  JPY: [1000, 5000, 10000],
-  [THB_CURRENCY_CODE]: [100, 500, 1000],
-  PHP: [100, 500, 1000],
-  INR: [100, 500, 1000],
-  BDT: [100, 500, 1000],
-  RUB: [100, 500, 1000],
-  ZAR: [50, 100, 200],
+  [MMK_CURRENCY_CODE]: [5000, 10000, 50000, 100000],
+  VND: [20000, 50000, 100000, 500000],
+  IDR: [5000, 10000, 50000, 100000],
+  KHR: [5000, 10000, 50000, 100000],
+  LAK: [10000, 20000, 50000, 100000],
+  KRW: [5000, 10000, 50000, 100000],
+  JPY: [500, 1000, 5000, 10000],
+  [THB_CURRENCY_CODE]: [50, 100, 500, 1000],
+  PHP: [50, 100, 500, 1000],
+  INR: [50, 100, 500, 1000],
+  BDT: [50, 100, 500, 1000],
+  RUB: [50, 100, 500, 1000],
+  ZAR: [20, 50, 100, 200],
 };
 
 // Currencies conventionally written without decimal places.

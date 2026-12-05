@@ -57,7 +57,7 @@ forms, settings) stay `--surface` with no tint.
 
 **Tones (pills, chips, wallet tiles).** Something whose colour *identifies* it (a wallet brand or type, a
 person, a status) gets a hue instead of a hex. Add `.kw-tone` and `[style.--tone]="<hue>"`, then use
-`--tone-bg`, `--tone-bg-strong` (selected), `--tone-border`, `--tone-mark` (icon or dot) and `--tone-ink`
+`--tone-bg`, `--tone-bg-strong` (selected), `--tone-border`, `--tone-mark` (icon) and `--tone-ink`
 (selected text). The `.kw-tone` rules in `src/styles.css` tune these per theme. The hues live in
 [src/app/utils/tones.ts](src/app/utils/tones.ts) and nowhere else:
 
@@ -66,8 +66,8 @@ person, a status) gets a hue instead of a hex. Add `.kw-tone` and `[style.--tone
 - Names (debt people) use a palette without red.
 - `TONES` holds meanings (accent, income, streak).
 
-Categories keep their own icon hue (`--cat-hue`). Use the shared `.kw-pill` for a pill: 36px, `--r-pill`,
-tinted, a dot or icon in `--tone-mark`, and stronger when `.selected` or `aria-pressed/checked`. Don't restyle
+Categories keep their own icon hue (`--cat-hue`). Use the shared `.kw-pill` for a pill: compact (30px, 0.8rem), `--r-pill`,
+tinted, no dot (an icon in `--tone-mark` only where it says something, like a wallet type), and stronger when `.selected` or `aria-pressed/checked`. Don't restyle
 its colours in a component. Date pills (`.wal-date-pill`) use the accent tone. Text inside a pill uses `--tone-ink`, which is readable in both themes.
 
 ## 3. Radius
@@ -164,7 +164,7 @@ sits at the bottom of the sheet.
 [src/app/components/common/amount-input/](src/app/components/common/amount-input/). Don't build another one.
 It's a `--surface-2` card with a small label, a big centred number with the currency name right after it,
 the amount in words underneath, and quick-add buttons that add to the amount. The steps follow each currency's everyday banknotes
-(`AMOUNT_STEPS` in `app.constants.ts`): +10,000 / +50,000 / +100,000 for kyat, +10 / +50 / +100 for dollars. It uses the phone's own number keyboard, and the typed number shows in
+(`AMOUNT_STEPS` in `app.constants.ts`): four steps: +5,000 / +10,000 / +50,000 / +100,000 for kyat, +5 / +10 / +50 / +100 for dollars. It uses the phone's own number keyboard, and the typed number shows in
 the app language's digits (၁,၅၀၀ in Burmese). The buttons don't take focus, so the keyboard stays open. It works with `formControlName`
 and `[ngModel]`, and the value is a number or `''`. Pass `[invalid]` for the error border and keep the error
 text under it. Product prices use it too. Numbers inside a list or cart row (POS cart quantity and price, the inventory

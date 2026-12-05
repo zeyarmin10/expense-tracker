@@ -121,20 +121,21 @@
 
 .amt-steps {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.4rem;
 }
 
 .amt-step {
-  min-height: 34px;
-  padding: 0 0.4rem;
+  min-height: 32px;
+  padding: 0 0.2rem;
   border: 1px solid var(--tone-border);
   border-radius: var(--r-pill);
   background: var(--surface);
   color: var(--tone-mark);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }

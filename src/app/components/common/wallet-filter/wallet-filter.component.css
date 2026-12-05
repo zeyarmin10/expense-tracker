@@ -1,7 +1,7 @@
 /* Chip look comes from the wallet picker (shared stylesheet); a filter row
    sits on the page, not in a form, so it is a little shorter. */
 .wf-chips .wp-chip {
-  min-height: 36px;
+  min-height: 30px;
 }
 
 /* Archived wallets are still filterable but read as secondary. */

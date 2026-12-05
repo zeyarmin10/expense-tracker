@@ -155,7 +155,7 @@
           [(ngModel)]="personName" (blur)="personTouched = true" [placeholder]="'DEBT_PERSON_PLACEHOLDER' | translate" />
         <div class="wal-suggestions" *ngIf="nameSuggestions.length">
           <button type="button" class="kw-pill kw-tone" *ngFor="let n of nameSuggestions" [style.--tone]="nameTone(n)"
-            [class.selected]="personName === n" (click)="personName = n"><span class="kw-pill-dot" aria-hidden="true"></span>{{ n }}</button>
+            [class.selected]="personName === n" (click)="personName = n">{{ n }}</button>
         </div>
         <p class="wal-error" *ngIf="personTouched && !personName.trim()" role="alert">{{ 'WALLET_NAME_REQUIRED' | translate }}</p>
       </div>

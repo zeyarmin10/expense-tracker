@@ -140,7 +140,7 @@
           [placeholder]="editingWallet?.isDefault ? ('WALLET_DEFAULT_CASH' | translate) : ('WALLET_NAME_PLACEHOLDER' | translate)" />
         <div class="wal-suggestions" *ngIf="nameSuggestions.length && !editingWallet">
           <button type="button" class="kw-pill kw-tone" *ngFor="let s of nameSuggestions" [style.--tone]="suggestionTone(s)"
-            [class.selected]="walletName === s" (click)="useSuggestion(s)"><span class="kw-pill-dot" aria-hidden="true"></span>{{ s }}</button>
+            [class.selected]="walletName === s" (click)="useSuggestion(s)">{{ s }}</button>
         </div>
         <p class="wal-error" *ngIf="walletNameTouched && walletNameInvalid" role="alert">{{ 'WALLET_NAME_REQUIRED' | translate }}</p>
       </div>
