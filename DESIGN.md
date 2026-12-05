@@ -161,6 +161,24 @@ the last 90 days, then "All", which opens the picker sheet. The sheet uses the s
 at most). The selected tile has an `--accent` border on `--accent-dim`. Actions ("All", "Add", "No category")
 use a dashed border with no tint.
 
+**Streak pill (dashboard header).** From two days in a row, a small `--r-pill` pill shows a flame icon
+(`--expense-color`) and "12 days in a row". Until today has a record it is dashed with a muted icon and opens
+the add form. It's the only streak UI: no badges, counters or celebrations.
+The add form offers a dashed "Nothing spent today" button while today has no record; it counts as a
+record for the streak and the reminder.
+
+**Savings goals.** The `/goals` page reuses the Debts rows, bar and sheet. Saved amounts and a reached goal's
+bar use `--income-color`, and an open goal's bar uses `--accent`. When a goal is reached the only feedback is a
+toast: no confetti or animation. The dashboard card lists up to three open goals and is hidden until the user
+creates one. Goal money stays in the wallets. When goals hold money, the wallets hero and the dashboard
+wallet card add one line: "X set aside for goals · Free to spend Y" (Y in `--loss-color` when negative).
+
+**Insights and monthly recap (dashboard).** The "This month" card shows at most two one-line facts, each with a
+muted icon tinted `--expense-color` (worse) or `--income-color` (better). No charts or scores. During the first
+five days of a month a recap card sums up the month before: money in, money out, saved or overspent, the top
+three categories and the budget result. Its X hides it on that device until the next month. Amounts follow the
+balance eye (`dov-hidden`).
+
 **Empty states.** Use a muted icon (about 40px, `--text-muted`) and one short sentence. Don't say where the
 add button is ("above" or "below"), because the position is different on phone and desktop.
 

@@ -170,8 +170,11 @@
         >
           <!-- The personal flow puts the amount first and keeps the two
                secondary actions together, so it can be completed one-handed. -->
-          <div class="exp-mode-date-row exp-personal-mode-bar">
+          <!-- Personal has one form (amount first); only group spaces switch to
+               the full form with quantity and unit. -->
+          <div class="exp-mode-date-row exp-personal-mode-bar" [class.exp-mode-date-row-solo]="isPersonalExpenseSpace">
             <button
+              *ngIf="!isPersonalExpenseSpace"
               type="button"
               class="exp-quick-toggle"
               (click)="toggleQuickMode()"
@@ -191,6 +194,14 @@
 
           <!-- Personal quick add: amount and category, plus an optional item
                name. `price` remains only as the persisted field name. -->
+          <!-- A day without spending: one tap records it, so the streak and the
+               evening reminder don't treat it as a forgotten day. -->
+          <button type="button" class="exp-no-spend" *ngIf="showNoSpend" (click)="markNoSpendToday()"
+            [disabled]="isMarkingNoSpend" [class.is-busy]="isMarkingNoSpend">
+            <lucide-icon [img]="iconBan" [size]="15" aria-hidden="true"></lucide-icon>
+            {{ 'NO_SPEND_TODAY' | translate }}
+          </button>
+
           <ng-container *ngIf="isPersonalExpenseSpace && isQuickMode">
             <!-- What this person adds again and again: one tap fills the form. -->
             <div class="exp-frequent" *ngIf="!editingExpense && frequentEntries.length" role="group" [attr.aria-label]="'EXPENSE_FREQUENT_LABEL' | translate">
@@ -207,6 +218,11 @@
             <app-amount-input formControlName="price" inputId="expense-amount"
               [currency]="userProfile?.currency || 'MMK'"
               [invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"></app-amount-input>
+            <!-- An older record saved as quantity × price: the amount above is its total. -->
+            <div class="exp-total-hint" *ngIf="editingExpense && (newExpenseForm.get('quantity')?.value ?? 1) !== 1">
+              {{ 'QUANTITY_LABEL' | translate }}:
+              <span class="exp-total-hint-amount">{{ formatService.formatCount(newExpenseForm.get('quantity')?.value) }} {{ newExpenseForm.get('unit')?.value }}</span>
+            </div>
             <div class="exp-field-error" *ngIf="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched">
               {{ 'AMOUNT_REQUIRED' | translate }}
             </div>

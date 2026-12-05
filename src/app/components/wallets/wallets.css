@@ -100,6 +100,21 @@
   color: var(--loss-color);
 }
 
+.wal-hero-goals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.6rem;
+  font-size: 0.82rem;
+  color: var(--text-sub);
+  text-decoration: none;
+}
+
+.wal-hero-free {
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
 .wal-hero-btn {
   margin-top: 0.5rem;
   display: inline-flex;

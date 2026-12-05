@@ -31,6 +31,11 @@
           <span class="wal-hero-label">{{ 'WALLET_TOTAL_BALANCE' | translate }}</span>
           <strong class="wal-hero-amount" [class.wal-negative]="vm.total < 0"
             [innerHTML]="formatService.formatAmountWithSymbolHtml(vm.total, vm.currency)"></strong>
+          <!-- Goal money stays in the wallets; this says how much of it is spoken for. -->
+          <a class="wal-hero-goals" *ngIf="vm.setAside > 0" routerLink="/goals">
+            <span>{{ 'WALLET_GOALS_SET_ASIDE' | translate: { amount: formatService.formatAmountWithSymbol(vm.setAside, vm.currency) } }}</span>
+            <span class="wal-hero-free" [class.wal-negative]="vm.total - vm.setAside < 0">{{ 'WALLET_FREE_TO_SPEND' | translate: { amount: formatService.formatAmountWithSymbol(vm.total - vm.setAside, vm.currency) } }}</span>
+          </a>
           <button type="button" class="wal-hero-btn" (click)="openTransfer()" [disabled]="vm.active.length < 2">
             <lucide-icon [img]="iconTransfer" [size]="16" aria-hidden="true"></lucide-icon>
             {{ 'WALLET_TRANSFER' | translate }}

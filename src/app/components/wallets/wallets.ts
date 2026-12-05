@@ -1,10 +1,11 @@
+import { GoalService } from '../../services/goal.service';
 import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnDestroy, inject,
 } from '@angular/core';
 import { AsyncPipe, DatePipe, NgFor, NgIf, NgSwitch, NgSwitchCase } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AmountInputComponent } from '../common/amount-input/amount-input.component';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   ArrowDownLeft, ArrowLeft, ArrowLeftRight, ArrowUpRight, Archive, ArchiveRestore, CalendarDays, ChevronDown, ChevronRight,
@@ -33,6 +34,8 @@ interface WalletsViewModel {
   active: WalletBalance[];
   archived: WalletBalance[];
   total: number;
+  /** Saved in goals: still in the wallets, but not free to spend. */
+  setAside: number;
   currency: string;
 }
 
@@ -49,7 +52,7 @@ const NAME_SUGGESTIONS: Record<WalletType, string[]> = {
 @Component({
   selector: 'app-wallets',
   standalone: true,
-  imports: [NgIf, NgFor, NgSwitch, NgSwitchCase, AsyncPipe, FormsModule, TranslateModule, LucideAngularModule, SwipeToCloseDirective, BrandLoaderComponent, InlineCalendarComponent, AmountInputComponent],
+  imports: [NgIf, NgFor, NgSwitch, NgSwitchCase, AsyncPipe, FormsModule, RouterLink, TranslateModule, LucideAngularModule, SwipeToCloseDirective, BrandLoaderComponent, InlineCalendarComponent, AmountInputComponent],
   templateUrl: './wallets.html',
   styleUrls: ['./wallets.css', '../expense/expense.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -85,8 +88,8 @@ export class WalletsComponent implements OnDestroy {
 
   readonly isPersonal$ = this.authService.userProfile$.pipe(map(p => isPersonalContext(p)));
 
-  private readonly vm$ = combineLatest([this.walletService.ledger$, this.authService.userProfile$]).pipe(
-    map(([ledger, profile]) => {
+  private readonly vm$ = combineLatest([this.walletService.ledger$, this.authService.userProfile$, inject(GoalService).setAside$]).pipe(
+    map(([ledger, profile, setAside]) => {
       const active = ledger.balances.filter(b => !b.wallet.archived);
       const archived = ledger.balances.filter(b => b.wallet.archived);
       return {
@@ -96,6 +99,7 @@ export class WalletsComponent implements OnDestroy {
         // Archived wallets are hidden, so leave them out of the total too;
         // otherwise the hero wouldn't match the rows (or the dashboard strip).
         total: active.reduce((sum, b) => sum + b.balance, 0),
+        setAside,
         currency: profile?.currency || 'MMK',
       };
     }),

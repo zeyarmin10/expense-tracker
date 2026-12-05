@@ -1,0 +1,21 @@
+/* Goals reuse the Debts rows, bar and sheet; only the differences live here. */
+
+.gol-amount {
+  color: var(--income-color);
+}
+
+.gol-bar.is-reached > span {
+  background: var(--income-color);
+}
+
+.gol-reached {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--income-color);
+  font-weight: 600;
+}
+
+.gol-pace {
+  margin-top: 0.35rem;
+}

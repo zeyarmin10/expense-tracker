@@ -99,6 +99,8 @@ interface ExpenseDateGroup {
 
 /** Category tiles in the expense form, next to the "All" tile (two rows of four). */
 const QUICK_CATEGORY_TILES = 7;
+import { StreakService } from '../../services/streak.service';
+import { localDateKey } from '../../services/debt.service';
 @Component({
   selector: 'app-expense',
   standalone: true,
@@ -265,6 +267,10 @@ export class Expense implements OnInit, OnDestroy {
   route = inject(ActivatedRoute);
   private walletService = inject(WalletService);
   private recurringService = inject(RecurringService);
+  private streakService = inject(StreakService);
+  /** Today already has a record (or is marked "nothing spent"); null until known or outside a personal space. */
+  private loggedToday: boolean | null = null;
+  isMarkingNoSpend = false;
   /** "Repeat" choice for a new personal expense; null = once. */
   repeatSettings: RepeatSettings | null = null;
   /** "Tea · 1,500" shortcuts from the last 60 days (personal quick form). */
@@ -308,6 +314,10 @@ export class Expense implements OnInit, OnDestroy {
     this.loadExpenses();
     this.loadVouchers();
     this.watchFasterEntry();
+    this.streakService.streak$.pipe(takeUntil(this.destroy$)).subscribe(streak => {
+      this.loggedToday = streak ? streak.loggedToday : null;
+      this.cdr.markForCheck();
+    });
     this.watchQuickAddLink();
     this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe(params => {
       const date = params.get('date');
@@ -485,6 +495,32 @@ export class Expense implements OnInit, OnDestroy {
     this.applyingSuggestion = false;
     this.categoryAutoFilled = false;
     this.cdr.markForCheck();
+  }
+
+  /**
+   * "Nothing spent today": for a new personal expense dated today, while today
+   * has no record. A day without spending then still keeps the streak and
+   * stops the evening reminder.
+   */
+  get showNoSpend(): boolean {
+    return this.isPersonalExpenseSpace && !this.editingExpense && this.loggedToday === false
+      && this.newExpenseForm.get('date')?.value === localDateKey();
+  }
+
+  async markNoSpendToday(): Promise<void> {
+    if (this.isMarkingNoSpend) return;
+    this.isMarkingNoSpend = true;
+    this.cdr.markForCheck();
+    try {
+      await this.streakService.markNoSpend();
+      this.closeAddModal();
+      Toast.fire({ icon: 'success', title: this.translate.instant('NO_SPEND_SAVED') });
+    } catch {
+      Toast.fire({ icon: 'error', title: this.translate.instant('DATA_SAVE_ERROR') });
+    } finally {
+      this.isMarkingNoSpend = false;
+      this.cdr.markForCheck();
+    }
   }
 
   frequentLabel(entry: FrequentEntry): string {
@@ -859,6 +895,23 @@ export class Expense implements OnInit, OnDestroy {
     return expense.id ?? String(index);
   }
 
+  /**
+   * The personal form's amount is the total. A record saved earlier as
+   * quantity × price keeps its quantity and unit; its unit price is kept as
+   * it was when the total didn't change, so an untouched edit stays unchanged.
+   */
+  private personalLine(total: number, quantity: number, unit: string) {
+    if (quantity === 1) return { quantity: 1, unit, price: total, totalCost: total };
+    const old = this.editingExpense;
+    const unchanged = !!old && (Number(old.totalCost) || quantity * (Number(old.price) || 0)) === total;
+    return {
+      quantity,
+      unit,
+      price: unchanged ? Number(old!.price) : Math.round((total / quantity) * 10000) / 10000,
+      totalCost: unchanged ? Number(old!.totalCost) || total : total,
+    };
+  }
+
   async onSubmitNewExpense(): Promise<void> {
     this.newExpenseForm.markAllAsTouched();
     if (this.newExpenseForm.invalid) {
@@ -872,6 +925,9 @@ export class Expense implements OnInit, OnDestroy {
     if (!fv.itemName) {
       fv.itemName = fv.category || '-';
     }
+    const line = this.isPersonalExpenseSpace
+      ? this.personalLine(Number(fv.price) || 0, Number(fv.quantity) || 1, fv.unit || '')
+      : { quantity: fv.quantity, unit: fv.unit, price: fv.price, totalCost: fv.quantity * fv.price };
 
     try {
       if (this.editingExpense) {
@@ -879,10 +935,7 @@ export class Expense implements OnInit, OnDestroy {
           date: fv.date,
           category: fv.category,
           itemName: fv.itemName,
-          quantity: fv.quantity,
-          unit: fv.unit,
-          price: fv.price,
-          totalCost: fv.quantity * fv.price,
+          ...line,
           // Only when changed: an old record has no walletId, and sending
           // 'cash' for it would turn an untouched edit into a real one.
           ...(this.isPersonalExpenseSpace && (fv.walletId || DEFAULT_WALLET_ID) !== (this.editingExpense.walletId || DEFAULT_WALLET_ID)
@@ -903,11 +956,8 @@ export class Expense implements OnInit, OnDestroy {
         date: fv.date,
         category: fv.category,
         itemName: fv.itemName,
-        quantity: fv.quantity,
-        unit: fv.unit,
-        price: fv.price,
+        ...line,
         currency: this.userProfile?.currency || 'MMK',
-        totalCost: fv.quantity * fv.price,
         ...(this.isPersonalExpenseSpace ? { walletId: fv.walletId || DEFAULT_WALLET_ID } : {}),
       };
       await this.expenseService.addExpense(newExpense as any);
@@ -919,9 +969,9 @@ export class Expense implements OnInit, OnDestroy {
             kind: 'expense',
             title: fv.itemName,
             category: fv.category,
-            quantity: Number(fv.quantity) || 1,
-            unit: fv.unit || '',
-            amount: (Number(fv.quantity) || 1) * (Number(fv.price) || 0),
+            quantity: Number(line.quantity) || 1,
+            unit: line.unit || '',
+            amount: line.totalCost,
             walletId: fv.walletId || DEFAULT_WALLET_ID,
             frequency: this.repeatSettings.frequency,
             mode: this.repeatSettings.mode,
@@ -1460,21 +1510,21 @@ export class Expense implements OnInit, OnDestroy {
   //    pickers as adding) instead of the old SweetAlert HTML form, so add
   //    and edit share one look and behavior. ──
   startEdit(expense: IExpense): void {
-    const isPersonal = this.userProfile?.accountType === 'personal';
-    const hasQtyOrUnit = (expense.quantity != null && expense.quantity !== 1) || !!expense.unit;
-    const showQtyUnit = !isPersonal || hasQtyOrUnit;
-
     this.editingExpense = expense;
-    // Full mode when quantity/unit matter for this record — set BEFORE
-    // patching, since entering quick mode resets quantity/unit.
-    this.setQuickMode(!showQtyUnit);
+    // Personal: one form, where the amount is the total. An older record
+    // saved as quantity × price keeps its quantity and unit (hidden) and
+    // shows its total; group: the full form (set BEFORE patching, since
+    // quick mode resets quantity/unit).
+    const personal = this.isPersonalExpenseSpace;
+    this.setQuickMode(personal);
+    const quantity = expense.quantity ?? 1;
     this.newExpenseForm.patchValue({
       date: expense.date,
       category: expense.category,
       itemName: expense.itemName || '',
-      quantity: expense.quantity ?? 1,
+      quantity,
       unit: expense.unit || '',
-      price: expense.price,
+      price: personal ? (Number(expense.totalCost) || quantity * (Number(expense.price) || 0)) : expense.price,
       walletId: expense.walletId || DEFAULT_WALLET_ID,
     });
     this.openAddModal('expense');

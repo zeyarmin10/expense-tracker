@@ -10,7 +10,7 @@ import { Observable, combineLatest, defer, of, firstValueFrom, timer } from 'rxj
 import { map, filter, startWith, switchMap, distinctUntilChanged, debounceTime, take, shareReplay } from 'rxjs/operators';
 import { AuthService } from './services/auth';
 import { User } from '@angular/fire/auth';
-import { LucideAngularModule, LogOut, Users as LucideUsers, User as LucideUserIcon, ChevronDown, Sun, Moon, PiggyBank, ShoppingCart, Tags, ArrowDown, RotateCw, TrendingUp, Banknote, Package, HandCoins, ChartColumn, Images, Wallet as LucideWallet, Repeat } from 'lucide-angular';
+import { LucideAngularModule, LogOut, Users as LucideUsers, User as LucideUserIcon, ChevronDown, Sun, Moon, PiggyBank, ShoppingCart, Tags, ArrowDown, RotateCw, TrendingUp, Banknote, Package, HandCoins, ChartColumn, Images, Wallet as LucideWallet, Repeat, Target } from 'lucide-angular';
 import { InvitationService } from './services/invitation.service';
 import { SyncDetailItem, SyncDetailsSheetComponent } from './components/common/sync-details-sheet/sync-details-sheet.component';
 import { DataManagerService } from './services/data-manager';
@@ -25,6 +25,7 @@ import { NotificationService } from './services/notification.service';
 import { DebtReminderService } from './services/debt-reminder.service';
 import { RecurringService } from './services/recurring.service';
 import { QuickAddLinkService } from './services/quick-add-link.service';
+import { StreakService } from './services/streak.service';
 import { AppUpdateService, AppUpdateStatus } from './services/app-update.service';
 import { FlexibleUpdateInstallStatus } from '@capawesome/capacitor-app-update';
 import { StatusBar, Style } from '@capacitor/status-bar';
@@ -115,6 +116,7 @@ export class App implements OnInit, AfterViewInit {
   readonly iconImages = Images;
   readonly iconWallet = LucideWallet;
   readonly iconHandCoins = HandCoins;
+  readonly iconTarget = Target;
   readonly iconRepeat = Repeat;
   readonly iconArrowDown = ArrowDown;
   readonly iconRotateCw = RotateCw;
@@ -163,6 +165,7 @@ export class App implements OnInit, AfterViewInit {
   private debtReminderService = inject(DebtReminderService);
   private recurringService = inject(RecurringService);
   private quickAddLink = inject(QuickAddLinkService);
+  private streakService = inject(StreakService);
   /**
    * The Recurring page is linked only once the user has a repeating entry:
    * rules are made from the Expense / Income forms, so an empty page would
@@ -310,6 +313,7 @@ export class App implements OnInit, AfterViewInit {
       '/vouchers':           'NAV_VOUCHERS',
       '/wallets':            'NAV_WALLETS',
       '/debts':              'NAV_DEBTS',
+      '/goals':              'NAV_GOALS',
       '/recurring':          'NAV_RECURRING',
       '/member-management':  'NAV_MEMBER_MANAGEMENT',
       '/profile':            'NAV_PROFILE_AND_SETTING',
@@ -374,7 +378,7 @@ export class App implements OnInit, AfterViewInit {
     });
 
 
-    const drawerRoutes = ['/expense-overview', '/sales-report', '/wallets', '/debts', '/recurring', '/vouchers', '/category', '/member-management', '/profile', '/privacy-policy', '/about'];
+    const drawerRoutes = ['/expense-overview', '/sales-report', '/wallets', '/debts', '/goals', '/recurring', '/vouchers', '/category', '/member-management', '/profile', '/privacy-policy', '/about'];
     const routeBase$ = this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       map((e: NavigationEnd) => e.urlAfterRedirects.split('?')[0]),
@@ -749,6 +753,7 @@ export class App implements OnInit, AfterViewInit {
     this.debtReminderService.init();
     this.recurringService.init();
     this.quickAddLink.init();
+    this.streakService.init();
 
     // ── Network monitoring ──────────────────────
     // Show durable queued changes immediately, even while the first native

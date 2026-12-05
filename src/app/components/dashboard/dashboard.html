@@ -14,6 +14,16 @@
         </h2>
         <span class="dash-date-range">{{ currentSummaryDateRange$ | async }}</span>
       </div>
+      <!-- Streak: quiet on purpose (no badges). Until today has a record it is
+           dimmed and opens the add form, since one entry keeps it going. -->
+      @let streak = streak$ | async;
+      <a *ngIf="streak && streak.days >= 2" class="dash-streak" [class.is-pending]="!streak.loggedToday"
+        [routerLink]="streak.loggedToday ? null : '/expense'" [queryParams]="streak.loggedToday ? null : { add: 'streak' }"
+        [attr.role]="streak.loggedToday ? 'status' : null"
+        [attr.aria-label]="(streak.loggedToday ? 'DASH_STREAK_DONE' : 'DASH_STREAK_PENDING') | translate: { count: formatService.formatCount(streak.days) }">
+        <lucide-icon [img]="iconFlame" [size]="14" aria-hidden="true"></lucide-icon>
+        <span>{{ 'DASH_STREAK' | translate: { count: formatService.formatCount(streak.days) } }}</span>
+      </a>
     </div>
 
     <!-- Personal overview, top to bottom in the order people ask:
@@ -156,6 +166,56 @@
           </a>
         </section>
 
+        <!-- ── Last month in review: first days of the month only, until
+             dismissed on this device. ── -->
+        @let recap = recap$ | async;
+        <section class="dov-card dov-recap" *ngIf="recap">
+          <div class="dov-card-head">
+            <span class="dov-card-title">{{ 'RECAP_TITLE' | translate: { month: formatService.formatLocalizedMonth(recap.month) } }}</span>
+            <button type="button" class="dov-recap-close" (click)="dismissRecap(recap.month)"
+              [title]="'RECAP_DISMISS' | translate" [attr.aria-label]="'RECAP_DISMISS' | translate">
+              <lucide-icon [img]="iconClose" [size]="16" aria-hidden="true"></lucide-icon>
+            </button>
+          </div>
+          <div class="dov-recap-figures" [class.dov-hidden]="isBalanceHidden">
+            <span class="dov-recap-fig">
+              <span class="dov-recap-label">{{ 'DASH_MONEY_IN' | translate }}</span>
+              <span class="dov-recap-value dov-recap-in">{{ formatService.formatAmountShort(recap.income, ov.currency) }}</span>
+            </span>
+            <span class="dov-recap-fig">
+              <span class="dov-recap-label">{{ 'DASH_MONEY_OUT' | translate }}</span>
+              <span class="dov-recap-value">{{ formatService.formatAmountShort(recap.expense, ov.currency) }}</span>
+            </span>
+            <span class="dov-recap-fig">
+              <span class="dov-recap-label">{{ (recap.saved >= 0 ? 'RECAP_SAVED' : 'RECAP_SHORT') | translate }}</span>
+              <span class="dov-recap-value" [class.dov-recap-in]="recap.saved > 0" [class.dov-recap-neg]="recap.saved < 0">
+                {{ formatService.formatAmountShort(recap.saved < 0 ? -recap.saved : recap.saved, ov.currency) }}</span>
+            </span>
+          </div>
+          <p class="dov-recap-line" *ngIf="recap.topCategories.length">
+            <span class="dov-recap-label">{{ 'RECAP_TOP' | translate }}</span>
+            <ng-container *ngFor="let c of recap.topCategories; let last = last">{{ c.name }}<span [class.dov-hidden]="isBalanceHidden"> {{ formatService.formatAmountShort(c.amount, ov.currency) }}</span><ng-container *ngIf="!last"> · </ng-container></ng-container>
+          </p>
+          <p class="dov-recap-line dov-recap-budget" *ngIf="recap.budget > 0">
+            <lucide-icon [img]="iconPiggyBank" [size]="14" aria-hidden="true"></lucide-icon>
+            <span [class.dov-over]="recap.expense > recap.budget">{{ (recap.expense > recap.budget ? 'RECAP_BUDGET_OVER' : 'RECAP_BUDGET_WITHIN') | translate: {
+              budget: formatService.formatAmountShort(recap.budget, ov.currency),
+              amount: formatService.formatAmountShort(recap.expense - recap.budget, ov.currency) } }}</span>
+          </p>
+        </section>
+
+        <!-- ── Insights: at most two short facts about this month ── -->
+        @let insights = insights$ | async;
+        <section class="dov-card dov-insights" *ngIf="insights?.length">
+          <div class="dov-card-head">
+            <span class="dov-card-title">{{ 'INSIGHTS_TITLE' | translate }}</span>
+          </div>
+          <p *ngFor="let i of insights" class="dov-insight" [attr.data-kind]="i.kind">
+            <lucide-icon [img]="insightIcon(i)" [size]="16" class="dov-insight-icon" aria-hidden="true"></lucide-icon>
+            <span [class.dov-hidden]="isBalanceHidden && (i.kind === 'biggest' || i.kind.startsWith('pace'))">{{ insightText(i, ov.currency) }}</span>
+          </p>
+        </section>
+
         <!-- ── Wallets: where the money is right now (all-time balances,
              not the period above) ── -->
         @let wallets = walletStrip$ | async;
@@ -179,7 +239,33 @@
                 <span>{{ 'WALLET_ADD' | translate }}</span>
               </a>
             </div>
+            @let setAside = goalsSetAside$ | async;
+            <a *ngIf="setAside" class="dov-wallet-free" routerLink="/goals" [class.dov-hidden]="isBalanceHidden">
+              <span>{{ 'WALLET_GOALS_SET_ASIDE' | translate: { amount: formatService.formatAmountShort(setAside, ov.currency) } }}</span>
+              <strong [class.dov-wallet-neg]="walletTotal(wallets) - setAside < 0">{{ 'WALLET_FREE_TO_SPEND' | translate: { amount: formatService.formatAmountShort(walletTotal(wallets) - setAside, ov.currency) } }}</strong>
+            </a>
           </ng-container>
+        </section>
+
+        <!-- ── Savings goals: how far each open goal is ── -->
+        @let goals = openGoals$ | async;
+        <section class="dov-card dov-goals" *ngIf="goals?.length">
+          <div class="dov-card-head">
+            <span class="dov-card-title">{{ 'NAV_GOALS' | translate }}</span>
+            <a class="dov-see-all" routerLink="/goals">{{ 'DASH_SEE_ALL' | translate }}</a>
+          </div>
+          <a *ngFor="let g of goals" class="dov-goal" routerLink="/goals" [queryParams]="{ goal: g.id }">
+            <span class="dov-goal-top">
+              <span class="dov-goal-name">
+                <lucide-icon [img]="iconTarget" [size]="14" class="dov-goal-icon" aria-hidden="true"></lucide-icon>{{ g.name }}
+              </span>
+              <span class="dov-goal-pct">{{ formatService.formatCount(g.pct) }}%</span>
+            </span>
+            <span class="dov-goal-bar"><span [style.width.%]="g.pct"></span></span>
+            <span class="dov-goal-meta" [class.dov-hidden]="isBalanceHidden">
+              {{ formatService.formatAmountWithSymbol(g.saved, ov.currency) }} / {{ formatService.formatAmountWithSymbol(g.targetAmount, ov.currency) }}
+            </span>
+          </a>
         </section>
 
         <div class="dov-row dov-activity" *ngIf="ov.topCategories.length || ov.recent.length">

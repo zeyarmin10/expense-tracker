@@ -77,6 +77,38 @@
   white-space: nowrap;
 }
 
+.dash-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text-sub);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: default;
+}
+
+.dash-streak lucide-icon {
+  color: var(--expense-color);
+}
+
+/* Today has no record yet: the streak is still alive but waiting. */
+.dash-streak.is-pending {
+  border-style: dashed;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dash-streak.is-pending lucide-icon {
+  color: var(--text-muted);
+}
+
 .dash-date-range {
   font-size: 0.78rem;
   color: var(--text-muted);
@@ -1555,6 +1587,28 @@ a.dov-card:active { transform: scale(0.99); }
   font-weight: 600;
 }
 
+.dov-wallet-free {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.15rem 0.6rem;
+  margin-top: 0.7rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-sub);
+  text-decoration: none;
+}
+
+.dov-wallet-free strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dov-wallet-free strong.dov-wallet-neg {
+  color: var(--loss-color);
+}
+
 /* ── Debts due soon ── */
 .dov-debt {
   display: flex;
@@ -1599,6 +1653,190 @@ a.dov-card:active { transform: scale(0.99); }
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* ── Last month in review ── */
+.dov-recap-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-muted);
+  /* Keeps a full tap target without making the header taller. */
+  margin: -0.4rem -0.4rem -0.4rem 0;
+}
+
+.dov-recap-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.dov-recap-fig {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.dov-recap-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.dov-recap-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dov-recap-in {
+  color: var(--income-color);
+}
+
+.dov-recap-neg {
+  color: var(--loss-color);
+}
+
+.dov-recap-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.35rem;
+  margin: 0.7rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--text-sub);
+}
+
+.dov-recap-line + .dov-recap-line {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 0.35rem;
+}
+
+.dov-recap-budget {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.dov-recap-budget lucide-icon {
+  flex: 0 0 auto;
+  margin-top: 0.2rem;
+}
+
+.dov-recap-line .dov-over {
+  color: var(--danger);
+}
+
+.dov-recap-line .dov-recap-label {
+  width: 100%;
+}
+
+/* ── Insights ── */
+.dov-insight {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.dov-card-head + .dov-insight {
+  border-top: none;
+  padding-top: 0;
+}
+
+.dov-insight-icon {
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
+  color: var(--text-muted);
+}
+
+.dov-insight[data-kind='pace-over'] .dov-insight-icon,
+.dov-insight[data-kind='category-up'] .dov-insight-icon {
+  color: var(--expense-color);
+}
+
+.dov-insight[data-kind='pace-ok'] .dov-insight-icon,
+.dov-insight[data-kind='category-down'] .dov-insight-icon {
+  color: var(--income-color);
+}
+
+/* ── Savings goals ── */
+.dov-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.dov-card-head + .dov-goal {
+  border-top: none;
+  padding-top: 0;
+}
+
+.dov-goal-top {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.dov-goal-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dov-goal-icon {
+  color: var(--text-muted);
+  vertical-align: -2px;
+  margin-right: 0.35rem;
+}
+
+.dov-goal-pct {
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--income-color);
+}
+
+.dov-goal-bar {
+  display: block;
+  height: 6px;
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.dov-goal-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-xs);
+  background: var(--accent);
+}
+
+.dov-goal-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── To do card: reuses the debt rows. Its rows mix <div> (repeating

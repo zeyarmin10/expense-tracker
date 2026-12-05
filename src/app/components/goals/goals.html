@@ -1,0 +1,227 @@
+<div class="wal-wrapper">
+  <div class="wal-container">
+
+    <div class="wal-page-header">
+      <h2 class="wal-page-title">
+        <lucide-icon [img]="iconGoal" [size]="24" aria-hidden="true"></lucide-icon>
+        {{ 'NAV_GOALS' | translate }}
+      </h2>
+      <button type="button" class="wal-add-toolbar-btn" (click)="openAdd()" *ngIf="isPersonal$ | async">
+        <lucide-icon [img]="iconPlus" [size]="15" aria-hidden="true"></lucide-icon>
+        {{ 'GOAL_ADD' | translate }}
+      </button>
+    </div>
+
+    <div class="wal-panel wal-empty" *ngIf="(isPersonal$ | async) === false">
+      <lucide-icon [img]="iconGoal" [size]="40" aria-hidden="true"></lucide-icon>
+      <p>{{ 'GOALS_PERSONAL_ONLY' | translate }}</p>
+    </div>
+
+    <ng-container *ngIf="isPersonal$ | async">
+      <div class="exp-loading" *ngIf="isLoading">
+        <app-brand-loader [size]="96"></app-brand-loader>
+      </div>
+
+      <ng-container *ngIf="vm as vm">
+        <section class="wal-hero" *ngIf="vm.totalSaved > 0">
+          <span class="wal-hero-label">{{ 'GOAL_TOTAL_SAVED' | translate }}</span>
+          <strong class="wal-hero-amount" [innerHTML]="formatService.formatAmountWithSymbolHtml(vm.totalSaved, vm.currency)"></strong>
+        </section>
+
+        <section class="wal-panel">
+          <div class="wal-panel-header">
+            <h3 class="wal-panel-title">{{ 'GOAL_ACTIVE_TITLE' | translate }}</h3>
+            <span class="wal-count">{{ formatService.formatCount(vm.open.length) }}</span>
+          </div>
+          <div class="wal-empty" *ngIf="!vm.open.length">
+            <lucide-icon [img]="iconGoal" [size]="40" aria-hidden="true"></lucide-icon>
+            <p>{{ 'GOAL_EMPTY' | translate }}</p>
+          </div>
+          <ng-container *ngTemplateOutlet="goalRows; context: { $implicit: vm.open, currency: vm.currency }"></ng-container>
+        </section>
+
+        <section class="wal-panel" *ngIf="vm.reached.length">
+          <button type="button" class="wal-panel-header wal-panel-toggle" (click)="showReached = !showReached" [attr.aria-expanded]="showReached">
+            <h3 class="wal-panel-title">{{ 'GOAL_REACHED_TITLE' | translate }}</h3>
+            <span class="wal-count">{{ formatService.formatCount(vm.reached.length) }}</span>
+            <lucide-icon [img]="iconChevronRight" [size]="16" class="wal-toggle-chevron dbt-chevron" [class.open]="showReached" aria-hidden="true"></lucide-icon>
+          </button>
+          <ng-container *ngIf="showReached">
+            <ng-container *ngTemplateOutlet="goalRows; context: { $implicit: vm.reached, currency: vm.currency }"></ng-container>
+          </ng-container>
+        </section>
+      </ng-container>
+
+      <button type="button" class="wal-fab" (click)="openAdd()" [title]="'GOAL_ADD' | translate">
+        <lucide-icon [img]="iconPlus" [size]="26" aria-hidden="true"></lucide-icon>
+      </button>
+    </ng-container>
+  </div>
+</div>
+
+<ng-template #goalRows let-goals let-currency="currency">
+  <button type="button" class="wal-row dbt-row" *ngFor="let g of goals; trackBy: trackById" (click)="openDetail(g)" [class.dbt-row-settled]="g.reached">
+    <span class="dbt-row-main">
+      <span class="dbt-row-top">
+        <span class="wal-row-name">{{ g.name }}</span>
+        <span class="dbt-row-amount gol-amount" [innerHTML]="formatService.formatAmountWithSymbolHtml(g.saved, currency)"></span>
+      </span>
+      <span class="dbt-bar gol-bar" [class.is-reached]="g.reached"><span [style.width.%]="g.pct"></span></span>
+      <span class="dbt-row-meta">
+        <span>{{ 'GOAL_SAVED_OF' | translate: { pct: formatService.formatCount(g.pct), target: formatService.formatAmountWithSymbol(g.targetAmount, currency) } }}</span>
+        <span *ngIf="g.reached" class="gol-reached">
+          <lucide-icon [img]="iconCheck" [size]="12" aria-hidden="true"></lucide-icon>{{ 'GOAL_REACHED' | translate }}
+        </span>
+        <span class="dbt-due" *ngIf="g.deadline && !g.reached" [attr.data-state]="g.deadlinePassed ? 'overdue' : 'later'">
+          <lucide-icon [img]="iconDeadline" [size]="12" aria-hidden="true"></lucide-icon>
+          {{ (g.deadlinePassed ? 'GOAL_DEADLINE_PASSED' : 'GOAL_DEADLINE_ON') | translate: { date: formatService.formatLocalizedDate(g.deadline) } }}
+        </span>
+      </span>
+    </span>
+    <lucide-icon [img]="iconChevronRight" [size]="16" class="wal-row-chevron" aria-hidden="true"></lucide-icon>
+  </button>
+</ng-template>
+
+<!-- ── Sheet: add/edit, detail, add / take out ── -->
+<div class="wal-backdrop" [class.open]="!!sheetMode" (click)="closeSheet()"></div>
+<div appSwipeToClose (swipeClose)="datePickerFor ? closeDatePicker() : closeSheet()" [swipeSubview]="!!datePickerFor"
+  class="wal-sheet" [class.open]="!!sheetMode"
+  role="dialog" aria-modal="true" [attr.aria-hidden]="!sheetMode">
+  <div class="wal-sheet-header">
+    <button *ngIf="datePickerFor" type="button" class="wal-sheet-back" (click)="closeDatePicker()" [title]="'BACK_BUTTON' | translate">
+      <lucide-icon [img]="iconBack" [size]="18" aria-hidden="true"></lucide-icon>
+    </button>
+    <span class="wal-sheet-title" *ngIf="datePickerFor">{{ (datePickerFor === 'deadline' ? 'GOAL_DEADLINE' : 'DATE_LABEL') | translate }}</span>
+    <span class="wal-sheet-title" [ngSwitch]="sheetMode" *ngIf="!datePickerFor">
+      <ng-container *ngSwitchCase="'goal'">{{ (editingGoal ? 'GOAL_EDIT' : 'GOAL_ADD') | translate }}</ng-container>
+      <ng-container *ngSwitchCase="'entry'">{{ (entryKind === 'add' ? 'GOAL_ADD_MONEY' : 'GOAL_WITHDRAW') | translate }}</ng-container>
+      <ng-container *ngSwitchCase="'detail'">{{ detail?.name }}</ng-container>
+    </span>
+    <button *ngIf="!datePickerFor" type="button" class="wal-sheet-close" (click)="backFromSubSheet()" [title]="'CANCEL_BUTTON_LABEL' | translate">
+      <lucide-icon [img]="iconX" [size]="18" aria-hidden="true"></lucide-icon>
+    </button>
+  </div>
+
+  <div class="wal-sheet-body" *ngIf="datePickerFor">
+    <app-inline-calendar [value]="datePickerValue" [min]="datePickerMin" (dateChange)="onDatePicked($event)"></app-inline-calendar>
+  </div>
+
+  <div class="wal-sheet-body" *ngIf="!datePickerFor">
+
+    <!-- Add / edit -->
+    <form *ngIf="sheetMode === 'goal'" class="wal-form" (ngSubmit)="saveGoal()">
+      <div class="wal-field">
+        <label class="wal-label" for="gol-name">{{ 'GOAL_NAME' | translate }}</label>
+        <input id="gol-name" name="goalName" type="text" class="wal-input" maxlength="60" autocomplete="off"
+          [(ngModel)]="goalName" (blur)="nameTouched = true" [placeholder]="'GOAL_NAME_PLACEHOLDER' | translate" />
+        <p class="wal-error" *ngIf="nameTouched && !goalName.trim()" role="alert">{{ 'WALLET_NAME_REQUIRED' | translate }}</p>
+      </div>
+
+      <app-amount-input inputId="gol-target" labelKey="GOAL_TARGET" [currency]="vm?.currency || 'MMK'"
+        [ngModel]="targetValue" (ngModelChange)="targetValue = $event || 0" [ngModelOptions]="{ standalone: true }"></app-amount-input>
+
+      <div class="wal-date-row">
+        <span class="wal-date-pill-group" [class.has-value]="!!deadline">
+          <button type="button" class="wal-date-pill" (click)="openDatePicker('deadline')">
+            <lucide-icon [img]="iconDeadline" [size]="15" aria-hidden="true"></lucide-icon>
+            <span>{{ deadline
+              ? ('GOAL_DEADLINE_ON' | translate: { date: formatService.formatLocalizedDate(deadline) })
+              : ('GOAL_ADD_DEADLINE' | translate) }}</span>
+          </button>
+          <button *ngIf="deadline" type="button" class="wal-date-clear" (click)="deadline = ''" [title]="'GOAL_REMOVE_DEADLINE' | translate">
+            <lucide-icon [img]="iconX" [size]="14" aria-hidden="true"></lucide-icon>
+          </button>
+        </span>
+      </div>
+
+      <div class="wal-footer">
+        <button type="submit" class="app-save-btn app-save-btn-block" [class.is-busy]="isSaving" [disabled]="!goalFormValid || isSaving">
+          <lucide-icon [img]="iconSave" [size]="16" aria-hidden="true"></lucide-icon>
+          {{ (editingGoal ? 'UPDATE_BUTTON_LABEL' : 'SAVE_BUTTON_LABEL') | translate }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Detail -->
+    <ng-container *ngIf="sheetMode === 'detail' && detail as g">
+      <div class="wal-detail-balance">
+        <span class="wal-hero-label">{{ (g.reached ? 'GOAL_REACHED' : 'GOAL_SAVED_LABEL') | translate }}</span>
+        <strong class="wal-hero-amount" [innerHTML]="formatService.formatAmountWithSymbolHtml(g.saved, vm?.currency || 'MMK')"></strong>
+        <span class="dbt-bar dbt-bar-lg gol-bar" [class.is-reached]="g.reached"><span [style.width.%]="g.pct"></span></span>
+        <span class="wal-row-meta">
+          {{ 'GOAL_SAVED_OF' | translate: { pct: formatService.formatCount(g.pct), target: formatService.formatAmountWithSymbol(g.targetAmount, vm?.currency || 'MMK') } }}
+        </span>
+        <span class="dbt-due" *ngIf="g.deadline && !g.reached" [attr.data-state]="g.deadlinePassed ? 'overdue' : 'later'">
+          <lucide-icon [img]="iconDeadline" [size]="12" aria-hidden="true"></lucide-icon>
+          {{ (g.deadlinePassed ? 'GOAL_DEADLINE_PASSED' : 'GOAL_DEADLINE_ON') | translate: { date: formatService.formatLocalizedDate(g.deadline) } }}
+        </span>
+        <p class="wal-hint wal-hint-inline gol-pace" *ngIf="g.reached && g.saved > 0">{{ 'GOAL_USED_HINT' | translate }}</p>
+        <p class="wal-hint wal-hint-inline gol-pace" *ngIf="g.perMonth">
+          {{ 'GOAL_PER_MONTH' | translate: { amount: formatService.formatAmountWithSymbol(g.perMonth, vm?.currency || 'MMK') } }}
+        </p>
+      </div>
+
+      <div class="wal-actions">
+        <button type="button" class="wal-action dbt-action-primary" *ngIf="!g.reached" (click)="openEntry('add')">
+          <lucide-icon [img]="iconPlus" [size]="16" aria-hidden="true"></lucide-icon>{{ 'GOAL_ADD_MONEY' | translate }}
+        </button>
+        <button type="button" class="wal-action" *ngIf="g.saved > 0" (click)="openEntry('withdraw')">
+          <lucide-icon [img]="iconMinus" [size]="16" aria-hidden="true"></lucide-icon>{{ 'GOAL_WITHDRAW' | translate }}
+        </button>
+        <button type="button" class="wal-action" (click)="openEdit(g)">
+          <lucide-icon [img]="iconEdit" [size]="16" aria-hidden="true"></lucide-icon>{{ 'EDIT' | translate }}
+        </button>
+        <button type="button" class="wal-action wal-action-danger" (click)="deleteGoal(g)">
+          <lucide-icon [img]="iconDelete" [size]="16" aria-hidden="true"></lucide-icon>{{ 'DELETE_BUTTON' | translate }}
+        </button>
+      </div>
+
+      <h4 class="wal-section-title">{{ 'GOAL_HISTORY' | translate }}</h4>
+      <p class="wal-hint wal-hint-inline" *ngIf="!g.entryList.length">{{ 'GOAL_NO_HISTORY' | translate }}</p>
+      <div class="wal-moves" *ngIf="g.entryList.length">
+        <div class="wal-move" *ngFor="let e of g.entryList; trackBy: trackById">
+          <span class="wal-move-icon" [class.in]="e.amount > 0" [class.out]="e.amount < 0">
+            <lucide-icon [img]="e.amount > 0 ? iconPlus : iconMinus" [size]="15" aria-hidden="true"></lucide-icon>
+          </span>
+          <span class="wal-move-main">
+            <span class="wal-move-title">{{ formatService.formatAmountWithSymbol(e.amount < 0 ? -e.amount : e.amount, vm?.currency || 'MMK') }}</span>
+            <span class="wal-move-date">{{ formatService.formatLocalizedDate(e.date) }}</span>
+          </span>
+          <button type="button" class="wal-move-delete" (click)="deleteEntry(e.id)" [title]="'DELETE_BUTTON' | translate">
+            <lucide-icon [img]="iconDelete" [size]="15" aria-hidden="true"></lucide-icon>
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Add money / take out -->
+    <form *ngIf="sheetMode === 'entry' && detail as g" class="wal-form" (ngSubmit)="saveEntry()">
+      <p class="wal-hint wal-hint-inline">
+        <ng-container *ngIf="entryKind === 'add'">{{ 'GOAL_STILL_NEEDED' | translate }}:
+          <strong>{{ formatService.formatAmountWithSymbol(g.remaining, vm?.currency || 'MMK') }}</strong></ng-container>
+        <ng-container *ngIf="entryKind === 'withdraw'">{{ 'GOAL_SAVED_LABEL' | translate }}:
+          <strong>{{ formatService.formatAmountWithSymbol(g.saved, vm?.currency || 'MMK') }}</strong></ng-container>
+      </p>
+      <app-amount-input inputId="gol-entry" [currency]="vm?.currency || 'MMK'"
+        [ngModel]="entryValue" (ngModelChange)="entryValue = $event || 0" [ngModelOptions]="{ standalone: true }"></app-amount-input>
+      <p class="wal-error" *ngIf="withdrawTooMuch" role="alert">{{ 'GOAL_WITHDRAW_TOO_MUCH' | translate }}</p>
+
+      <div class="wal-date-row">
+        <button type="button" class="wal-date-pill" (click)="openDatePicker('entryDate')">
+          <lucide-icon [img]="iconCalendar" [size]="15" aria-hidden="true"></lucide-icon>
+          <span class="visually-hidden">{{ 'DATE_LABEL' | translate }}</span>
+          <span>{{ formatService.formatLocalizedDate(entryDate) }}</span>
+        </button>
+      </div>
+
+      <p class="wal-hint wal-hint-inline">{{ 'GOAL_WALLET_NOTE' | translate }}</p>
+
+      <div class="wal-footer">
+        <button type="submit" class="app-save-btn app-save-btn-block" [class.is-busy]="isSaving" [disabled]="!entryValid || isSaving">
+          <lucide-icon [img]="iconSave" [size]="16" aria-hidden="true"></lucide-icon>
+          {{ 'SAVE_BUTTON_LABEL' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -493,6 +493,32 @@ body.exp-add-modal-open {
   padding: 2rem 1rem;
 }
 
+.exp-no-spend {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.4rem 0.8rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.exp-no-spend:active {
+  background: var(--surface-2);
+}
+
+.exp-no-spend.is-busy {
+  opacity: 0.6;
+}
+
 /* ── Category tiles ─────────────────────────────────────────────────────
    Icon + name tiles, four to a row: in the form (the most used seven plus
    "All") and in the full picker sheet. A big tap target with the name under
@@ -655,6 +681,13 @@ body.light-mode .exp-cat-tile:not(.exp-cat-tile-quiet) .exp-cat-tile-icon {
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: color-mix(in srgb, var(--surface-2) 76%, transparent);
+}
+
+/* Personal: only the date pill is left in the bar, so drop the bar's box. */
+.exp-personal-mode-bar.exp-mode-date-row-solo {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .exp-personal-mode-bar .exp-quick-toggle,

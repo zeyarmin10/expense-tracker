@@ -15,6 +15,36 @@ interface ReminderSendResult {
   errors: string[];
 }
 
+const DEFAULT_TIMEZONE = 'Asia/Yangon';
+
+/** 'YYYY-MM-DD' for `date` in `timeZone` (en-CA formats dates that way). */
+function dateKeyIn(timeZone: string, date: Date): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: DEFAULT_TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+  }
+}
+
+/**
+ * What to send this device: nothing when today already has a record (the
+ * reminder would nag someone who did it), a streak line when a run of two or
+ * more days ends yesterday, else the plain reminder (streak 0).
+ */
+function reminderFor(token: NotificationTokenRecord, now: Date): { skip: boolean; streak: number } {
+  const timeZone = token.timezone || DEFAULT_TIMEZONE;
+  const today = dateKeyIn(timeZone, now);
+  if (token.lastEntryDate && token.lastEntryDate >= today) {
+    return { skip: true, streak: 0 };
+  }
+  const yesterday = dateKeyIn(timeZone, new Date(now.getTime() - 24 * 60 * 60 * 1000));
+  const days = Number(token.streakDays) || 0;
+  return { skip: false, streak: token.streakEndDate === yesterday && days >= 2 ? days : 0 };
+}
+
+const MYANMAR_DIGITS = '၀၁၂၃၄၅၆၇၈၉';
+const toMyanmarDigits = (n: number) => String(n).replace(/\d/g, d => MYANMAR_DIGITS[Number(d)]);
+
 function splitTokensByLanguage(tokens: NotificationTokenRecord[]): {
   english: NotificationTokenRecord[];
   myanmar: NotificationTokenRecord[];
@@ -67,42 +97,66 @@ export default async function handler(
       });
     }
 
-    const { english, myanmar } = splitTokensByLanguage(tokens);
-    const results: ReminderSendResult[] = [];
-    const sharedLink = process.env['DAILY_REMINDER_LINK'] || '/expense';
-
-    if (myanmar.length > 0) {
-      results.push(
-        await sendToTokens(accessToken, myanmar, {
-          title:
-            process.env['DAILY_REMINDER_TITLE_MY'] ||
-            'Kyat Wise သတိပေးချက်',
-          body:
-            process.env['DAILY_REMINDER_BODY_MY'] ||
-            'ဒီနေ့ အသုံးစရိတ်ထည့်ဖို့ မမေ့ပါနဲ့။',
-          link:
-            process.env['DAILY_REMINDER_LINK_MY'] ||
-            sharedLink,
-          type: 'daily_expense_reminder',
-        }),
-      );
+    const now = new Date();
+    let skipped = 0;
+    // Devices that still need a reminder, grouped by streak length (0 = none)
+    // so each group shares one message.
+    const byStreak = new Map<number, NotificationTokenRecord[]>();
+    for (const token of tokens) {
+      const { skip, streak } = reminderFor(token, now);
+      if (skip) {
+        skipped += 1;
+        continue;
+      }
+      byStreak.set(streak, [...(byStreak.get(streak) || []), token]);
     }
 
-    if (english.length > 0) {
-      results.push(
-        await sendToTokens(accessToken, english, {
-          title:
-            process.env['DAILY_REMINDER_TITLE_EN'] ||
-            'Kyat Wise reminder',
-          body:
-            process.env['DAILY_REMINDER_BODY_EN'] ||
-            'Do not forget to add today\'s expenses.',
-          link:
-            process.env['DAILY_REMINDER_LINK_EN'] ||
-            sharedLink,
-          type: 'daily_expense_reminder',
-        }),
-      );
+    const results: ReminderSendResult[] = [];
+    // ?add opens the add form straight away: one tap from the notification to typing.
+    const sharedLink = process.env['DAILY_REMINDER_LINK'] || '/expense?add=reminder';
+    let myanmarCount = 0;
+    let englishCount = 0;
+
+    for (const [streak, group] of byStreak) {
+      const { english, myanmar } = splitTokensByLanguage(group);
+      myanmarCount += myanmar.length;
+      englishCount += english.length;
+
+      if (myanmar.length > 0) {
+        results.push(
+          await sendToTokens(accessToken, myanmar, {
+            title:
+              process.env['DAILY_REMINDER_TITLE_MY'] ||
+              'Kyat Wise သတိပေးချက်',
+            body: streak
+              ? `${toMyanmarDigits(streak)} ရက် ဆက်တိုက် မှတ်ထားပြီးပါပြီ။ ဆက်ဖြစ်နေအောင် ဒီနေ့စာရင်းလည်း ထည့်လိုက်ပါ။`
+              : process.env['DAILY_REMINDER_BODY_MY'] ||
+                'ဒီနေ့ အသုံးစရိတ်ထည့်ဖို့ မမေ့ပါနဲ့။',
+            link:
+              process.env['DAILY_REMINDER_LINK_MY'] ||
+              sharedLink,
+            type: 'daily_expense_reminder',
+          }),
+        );
+      }
+
+      if (english.length > 0) {
+        results.push(
+          await sendToTokens(accessToken, english, {
+            title:
+              process.env['DAILY_REMINDER_TITLE_EN'] ||
+              'Kyat Wise reminder',
+            body: streak
+              ? `Keep your ${streak}-day streak: add today's spending.`
+              : process.env['DAILY_REMINDER_BODY_EN'] ||
+                'Do not forget to add today\'s expenses.',
+            link:
+              process.env['DAILY_REMINDER_LINK_EN'] ||
+              sharedLink,
+            type: 'daily_expense_reminder',
+          }),
+        );
+      }
     }
 
     const result = results.reduce(
@@ -118,9 +172,10 @@ export default async function handler(
       message: 'Daily reminders sent',
       sent: result.sent,
       failed: result.failed,
+      skippedAlreadyLogged: skipped,
       languages: {
-        my: myanmar.length,
-        en: english.length,
+        my: myanmarCount,
+        en: englishCount,
       },
       errors: result.errors.slice(0, 5),
     });

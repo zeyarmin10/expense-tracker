@@ -59,6 +59,11 @@ export const routes: Routes = [
         data: { titleKey: 'NAV_DEBTS' },
       },
       {
+        path: 'goals',
+        loadComponent: () => import('./components/goals/goals').then((m) => m.GoalsComponent),
+        data: { titleKey: 'NAV_GOALS' },
+      },
+      {
         path: 'recurring',
         loadComponent: () => import('./components/recurring/recurring').then((m) => m.RecurringComponent),
         data: { titleKey: 'NAV_RECURRING' },

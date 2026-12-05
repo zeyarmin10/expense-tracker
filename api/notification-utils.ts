@@ -10,11 +10,20 @@ export interface NotificationTokenRecord {
   dailyReminderEnabled?: boolean;
   language?: string;
   timezone?: string;
+  /** From notification_settings (the app's streak copy), for the daily reminder. */
+  lastEntryDate?: string | null;
+  streakDays?: number | null;
+  streakEndDate?: string | null;
 }
 
 interface NotificationSettingRecord {
   enabled?: boolean;
   dailyReminderEnabled?: boolean;
+  /** Newest record date (the user's local day), written by the app's StreakService. */
+  lastEntryDate?: string | null;
+  streakDays?: number | null;
+  /** Today or yesterday: the last day of the streak in streakDays. */
+  streakEndDate?: string | null;
 }
 
 export interface NotificationSendPayload {
@@ -210,14 +219,24 @@ export async function readNotificationTokens(
     });
   }
 
-  return records.filter((record) => {
+  const settingsFor = (record: NotificationTokenRecord): NotificationSettingRecord => (canReadTargetPath
+    ? settingsData as NotificationSettingRecord
+    : (settingsData as Record<string, NotificationSettingRecord>)[record.uid]) || {};
+
+  return records.map((record) => {
+    const settings = settingsFor(record);
+    return {
+      ...record,
+      lastEntryDate: settings.lastEntryDate ?? null,
+      streakDays: settings.streakDays ?? null,
+      streakEndDate: settings.streakEndDate ?? null,
+    };
+  }).filter((record) => {
     if (target && !matchesNotificationTarget(record, target)) {
       return false;
     }
 
-    const settings = canReadTargetPath
-      ? settingsData as NotificationSettingRecord
-      : (settingsData as Record<string, NotificationSettingRecord>)[record.uid] || {};
+    const settings = settingsFor(record);
 
     if (settings.enabled === false) {
       return false;

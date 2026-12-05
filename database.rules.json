@@ -101,6 +101,26 @@
           }
         },
 
+        "goals": {
+          "$goalId": {
+            ".validate": "newData.hasChildren(['name', 'targetAmount'])",
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+            "targetAmount": { ".validate": "newData.isNumber() && newData.val() > 0" },
+            "deadline": { ".validate": "newData.isString() && newData.val().length === 10" },
+            "entries": {
+              "$entryId": {
+                ".validate": "newData.hasChildren(['amount', 'date']) && newData.child('amount').isNumber() && newData.child('amount').val() !== 0"
+              }
+            }
+          }
+        },
+
+        "noSpend": {
+          "$date": {
+            ".validate": "$date.length === 10 && newData.hasChildren(['date']) && newData.child('date').val() === $date"
+          }
+        },
+
         "recurring": {
           ".indexOn": ["nextDate"],
           "$ruleId": {
@@ -273,6 +293,26 @@
             "kind": { ".validate": "newData.val() === 'transfer' || newData.val() === 'adjustment'" },
             "amount": { ".validate": "newData.isNumber() && newData.val() > 0" },
             "date": { ".validate": "newData.isString()" }
+          }
+        },
+
+        "goals": {
+          "$goalId": {
+            ".validate": "newData.hasChildren(['name', 'targetAmount'])",
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+            "targetAmount": { ".validate": "newData.isNumber() && newData.val() > 0" },
+            "deadline": { ".validate": "newData.isString() && newData.val().length === 10" },
+            "entries": {
+              "$entryId": {
+                ".validate": "newData.hasChildren(['amount', 'date']) && newData.child('amount').isNumber() && newData.child('amount').val() !== 0"
+              }
+            }
+          }
+        },
+
+        "noSpend": {
+          "$date": {
+            ".validate": "$date.length === 10 && newData.hasChildren(['date']) && newData.child('date').val() === $date"
           }
         },
 

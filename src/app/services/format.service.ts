@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import {
   BURMESE_MONTH_ABBREVIATIONS,
+  BURMESE_MONTH_FULL_NAMES,
   BURMESE_DAY_NAMES,
   CURRENCY_SYMBOLS,
   HIGH_DENOMINATION_CURRENCIES,
@@ -586,6 +587,22 @@ export class FormatService {
         ) || ''
       );
     }
+  }
+
+  /** "November 2026" (or the Burmese month) for a 'YYYY-MM' key, in local digits. */
+  formatLocalizedMonth(month: string): string {
+    return this.memo(`month|${month}|${this.translate.currentLang}`, () => {
+      const [y, m] = month.split('-').map(Number);
+      const d = new Date(y, (m || 1) - 1, 1);
+      if (this.translate.currentLang === 'my') {
+        const name = this.datePipe.transform(d, 'MMMM');
+        const burmeseMonth = name
+          ? BURMESE_MONTH_FULL_NAMES[name as keyof typeof BURMESE_MONTH_FULL_NAMES]
+          : '';
+        return this.toLocalDigits(`${burmeseMonth} ${y}`);
+      }
+      return this.toLocalDigits(this.datePipe.transform(d, 'MMMM y', undefined, this.translate.currentLang) || month);
+    });
   }
 
   formatMobileDate(date: string | Date | null | undefined): string {

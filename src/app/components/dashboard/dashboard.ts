@@ -58,7 +58,7 @@ import {
   canManageSharedSpace,
   isPersonalContext,
 } from '../../services/user-data';
-import { LucideAngularModule, TrendingUp, TrendingDown, Banknote, PiggyBank, ShoppingCart, ChartColumn, ChartPie, RotateCw, Eye, EyeOff, ArrowDown, ArrowUp, ChevronRight, CalendarClock, Store, Plus, HandCoins, Repeat, Check, SkipForward, ListChecks, LucideIconData } from 'lucide-angular';
+import { LucideAngularModule, TrendingUp, TrendingDown, Banknote, PiggyBank, ShoppingCart, ChartColumn, ChartPie, RotateCw, Eye, EyeOff, ArrowDown, ArrowUp, ChevronRight, CalendarClock, Store, Plus, HandCoins, Repeat, Check, SkipForward, ListChecks, Flame, Target, Gauge, Receipt, X, LucideIconData } from 'lucide-angular';
 import { RecurringRule, RecurringService } from '../../services/recurring.service';
 import { createAppToast } from '../../services/toast';
 import { getCategoryHue, getIconData, getIconHue } from '../../utils/category-icons';
@@ -71,6 +71,9 @@ import { ShopDashboardComponent } from '../shop-dashboard/shop-dashboard';
 import { BrandLoaderComponent } from '../common/brand-loader/brand-loader.component';
 import { WalletService } from '../../services/wallet.service';
 import { DebtService } from '../../services/debt.service';
+import { GoalService } from '../../services/goal.service';
+import { InsightsService } from '../../services/insights.service';
+import { Insight } from '../../utils/insights';
 import { WALLET_TYPE_ICONS } from '../common/wallet-picker/wallet-picker.component';
 
 Chart.register(...registerables);
@@ -109,6 +112,7 @@ export type DashOverview = {
   showTrend: boolean;
 };
 
+import { StreakService } from '../../services/streak.service';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -169,6 +173,51 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly iconTodo = ListChecks;
   readonly iconCheck = Check;
   readonly iconSkip = SkipForward;
+  /** Days in a row with a record; shown quietly in the header from two days on. */
+  readonly streak$ = inject(StreakService).streak$;
+  readonly iconFlame = Flame;
+  /** Up to three open savings goals; the card stays hidden until the user makes one. */
+  readonly openGoals$ = inject(GoalService).views$.pipe(map(views => views.filter(g => !g.reached).slice(0, 3)));
+  readonly iconTarget = Target;
+  /** Goal money still sits in the wallets; the wallet card shows what is left to spend. */
+  readonly goalsSetAside$ = inject(GoalService).setAside$;
+
+  private insightsService = inject(InsightsService);
+  /** One or two plain facts about this month ("Food: 23% more than this time last month"). */
+  readonly insights$ = this.insightsService.insights$;
+  /** Last month in numbers, during the first days of the month until dismissed. */
+  readonly recap$ = this.insightsService.recap$;
+  readonly iconGauge = Gauge;
+  readonly iconReceipt = Receipt;
+  readonly iconClose = X;
+
+  insightIcon(i: Insight): LucideIconData {
+    switch (i.kind) {
+      case 'category-up': return this.iconTrendingUp;
+      case 'category-down': return this.iconTrendingDown;
+      case 'biggest': return this.iconReceipt;
+      default: return this.iconGauge;
+    }
+  }
+
+  insightText(i: Insight, currency: string): string {
+    const amt = (n: number) => this.formatService.formatAmountShort(n, currency);
+    switch (i.kind) {
+      case 'pace-over': return this.translate.instant('INSIGHT_PACE_OVER', { amount: amt(i.projected), budget: amt(i.budget) });
+      case 'pace-ok': return this.translate.instant('INSIGHT_PACE_OK', { amount: amt(i.projected), budget: amt(i.budget) });
+      case 'category-up': return this.translate.instant('INSIGHT_CATEGORY_UP', { category: i.category, pct: this.formatService.formatCount(i.pct) });
+      case 'category-down': return this.translate.instant('INSIGHT_CATEGORY_DOWN', { category: i.category, pct: this.formatService.formatCount(i.pct) });
+      case 'biggest': return this.translate.instant('INSIGHT_BIGGEST', { name: i.name, amount: amt(i.amount) });
+    }
+  }
+
+  walletTotal(wallets: { balance: number }[]): number {
+    return wallets.reduce((sum, w) => sum + w.balance, 0);
+  }
+
+  dismissRecap(month: string): void {
+    this.insightsService.dismissRecap(month);
+  }
   /** Rule ids with an Add / Skip in flight, so a double tap can't add twice. */
   recurringBusy = new Set<string>();
   private customBudgetPeriods: CustomBudgetPeriod[] = [];
