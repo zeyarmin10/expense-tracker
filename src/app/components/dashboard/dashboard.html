@@ -128,6 +128,49 @@
           </a>
         </section>
 
+        <!-- ── Recurring: waiting for Add / Skip, then the next few days ── -->
+        @let recurring = recurringCard$ | async;
+        <section class="dov-card dov-recurring" *ngIf="recurring && (recurring.waiting.length || recurring.upcoming.length)">
+          <div class="dov-card-head">
+            <span class="dov-card-title">
+              <lucide-icon [img]="iconRepeat" [size]="17"></lucide-icon>
+              {{ 'NAV_RECURRING' | translate }}
+            </span>
+            <a class="dov-see-all" routerLink="/recurring">{{ 'DASH_SEE_ALL' | translate }}</a>
+          </div>
+          <div *ngFor="let r of recurring.waiting" class="dov-debt dov-rec-waiting">
+            <a class="dov-debt-main dov-rec-link" routerLink="/recurring" [queryParams]="{ rule: r.id }">
+              <span class="dov-debt-name">{{ recurringTitle(r) }}</span>
+              <span class="dov-debt-due">
+                {{ 'RECURRING_DUE_ON' | translate: { date: formatService.formatLocalizedDate(r.nextDate) } }}
+              </span>
+            </a>
+            <span class="dov-debt-amount" [class.dov-rec-in]="r.kind === 'income'" [class.dov-hidden]="isBalanceHidden"
+              [innerHTML]="formatService.formatAmountShortHtml(r.amount, ov.currency)"></span>
+            <span class="dov-rec-actions">
+              <button type="button" class="dov-rec-btn" (click)="skipRecurring(r)" [disabled]="recurringBusy.has(r.id)"
+                [title]="'RECURRING_SKIP' | translate" [attr.aria-label]="'RECURRING_SKIP' | translate">
+                <lucide-icon [img]="iconSkip" [size]="15"></lucide-icon>
+              </button>
+              <button type="button" class="dov-rec-btn dov-rec-btn-primary" (click)="confirmRecurring(r)" [disabled]="recurringBusy.has(r.id)"
+                [title]="'RECURRING_ADD_NOW' | translate" [attr.aria-label]="'RECURRING_ADD_NOW' | translate">
+                <lucide-icon [img]="iconCheck" [size]="15"></lucide-icon>
+              </button>
+            </span>
+          </div>
+          <a *ngFor="let r of recurring.upcoming" class="dov-debt" routerLink="/recurring" [queryParams]="{ rule: r.id }">
+            <span class="dov-debt-main">
+              <span class="dov-debt-name">{{ recurringTitle(r) }}</span>
+              <span class="dov-rec-next">
+                {{ 'RECURRING_NEXT_ON' | translate: { date: formatService.formatLocalizedDate(r.nextDate) } }}
+              </span>
+            </span>
+            <span class="dov-debt-amount" [class.dov-rec-in]="r.kind === 'income'" [class.dov-hidden]="isBalanceHidden"
+              [innerHTML]="formatService.formatAmountShortHtml(r.amount, ov.currency)"></span>
+            <lucide-icon [img]="iconChevronRight" [size]="16" class="dov-chevron"></lucide-icon>
+          </a>
+        </section>
+
         <!-- ── Wallets: where the money is right now (all-time balances,
              not the period above) ── -->
         @let wallets = walletStrip$ | async;

@@ -12,6 +12,7 @@ import {
   equalTo,
   get,
   objectVal,
+  child,
 } from '@angular/fire/database';
 import { Observable, Subject, from, of, firstValueFrom, combineLatest } from 'rxjs';
 import { map, switchMap, catchError, filter } from 'rxjs/operators';
@@ -302,7 +303,12 @@ export class ExpenseService {
     expenseData: Omit<
       IExpense,
       'id' | 'userId' | 'groupId' | 'totalCost' | 'device' | 'editedDevice' | 'updatedAt' | 'updatedBy' | 'currency' | 'createdByName'
-    >
+    >,
+    /**
+     * Personal space only: create the record under this fixed id, and only if
+     * nothing is there yet (recurring entries, so no device creates one twice).
+     */
+    options: { recordId?: string } = {},
   ): Promise<void> {
     const profile = await firstValueFrom(this.authService.userProfile$);
     if (!profile?.uid) {
@@ -330,11 +336,12 @@ export class ExpenseService {
     }
 
     if (this.personalOfflineData.isOfflinePersonal(profile)) {
-      const id = this.personalOfflineData.createRecordId('expenses');
+      const id = options.recordId || this.personalOfflineData.createRecordId('expenses');
+      if (options.recordId && (await this.personalOfflineData.read(profile, 'expenses'))[id]) return;
       const totalCost = expenseData.lineItems?.length
         ? expenseData.lineItems.reduce((sum, item) => sum + item.subtotal, 0)
         : (expenseData.quantity ?? 0) * (expenseData.price ?? 0);
-      await this.personalOfflineData.write(profile, 'expenses', 'set', id, {
+      await this.personalOfflineData.write(profile, 'expenses', options.recordId ? 'setIfMissing' : 'set', id, {
         ...expenseData,
         userId: profile.uid,
         createdByName: profile.displayName || 'Anonymous',
@@ -380,6 +387,10 @@ export class ExpenseService {
       (newExpense as any).groupId = activeGroupId;
     }
 
+    if (options.recordId && !activeGroupId) {
+      await this.guardedWrite.setIfMissing(child(expensesRef, options.recordId), newExpense as unknown as Record<string, unknown>);
+      return;
+    }
     await this.guardedWrite.push(expensesRef, newExpense);
   }
 

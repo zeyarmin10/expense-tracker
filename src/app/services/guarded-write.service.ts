@@ -3,6 +3,7 @@ import {
   DatabaseReference,
   push as rtdbPush,
   remove as rtdbRemove,
+  runTransaction,
   set as rtdbSet,
   update as rtdbUpdate,
 } from '@angular/fire/database';
@@ -17,7 +18,7 @@ import { getActiveGroupId } from './user-data';
 export const ONLINE_WRITE_TIMEOUT_MS = 12000;
 
 const CACHED_COLLECTIONS = new Set<string>([
-  'expenses', 'incomes', 'categories', 'budgets', 'vouchers', 'products', 'shopExpenses', 'wallets', 'transfers', 'debts',
+  'expenses', 'incomes', 'categories', 'budgets', 'vouchers', 'products', 'shopExpenses', 'wallets', 'transfers', 'debts', 'recurring',
 ]);
 
 export class WriteTimeoutError extends Error {
@@ -69,6 +70,18 @@ export class GuardedWriteService {
 
   remove(target: DatabaseReference): Promise<void> {
     return this.guard('remove', target, undefined, () => rtdbRemove(target));
+  }
+
+  /**
+   * Writes `value` only if nothing is at `target` yet. For records with a
+   * deterministic id (recurring entries): two devices, or a device and its
+   * own offline queue, can both try to create the same one, and an existing
+   * record (perhaps edited or voided since) must never be overwritten.
+   */
+  setIfMissing(target: DatabaseReference, value: Record<string, unknown>): Promise<void> {
+    return this.guard('setIfMissing', target, value, async () => {
+      await runTransaction(target, current => (current === null ? value : undefined), { applyLocally: false });
+    });
   }
 
   /** Like RTDB push(parent, value), but the key is fixed before writing so a queued retry hits the same record. */

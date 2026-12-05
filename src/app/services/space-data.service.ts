@@ -13,7 +13,7 @@ import { Auth } from '@angular/fire/auth';
 import { getActiveGroupId, UserProfile } from './user-data';
 import { environment } from '../../environments/environment';
 
-export type SpaceCollection = 'expenses' | 'incomes' | 'budgets' | 'categories' | 'vouchers' | 'products' | 'shopExpenses' | 'wallets' | 'transfers' | 'debts';
+export type SpaceCollection = 'expenses' | 'incomes' | 'budgets' | 'categories' | 'vouchers' | 'products' | 'shopExpenses' | 'wallets' | 'transfers' | 'debts' | 'recurring';
 
 export interface ActiveSpaceDataContext {
   spaceId: string | null;
@@ -242,6 +242,7 @@ export class SpaceDataService {
         await this.backfillCollection(spaceId, 'wallets', migrationProfile);
         await this.backfillCollection(spaceId, 'transfers', migrationProfile);
         await this.backfillCollection(spaceId, 'debts', migrationProfile);
+        await this.backfillCollection(spaceId, 'recurring', migrationProfile);
       }
       this.ensuredSpaces.add(spaceId);
     } catch (error: any) {

@@ -1,0 +1,190 @@
+:host {
+  display: block;
+}
+
+.rp {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  padding: 0.7rem 0.8rem;
+}
+
+.rp-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  cursor: pointer;
+}
+
+.rp-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.rp-on .rp-icon {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.rp-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.rp-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rp-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.rp-switch {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.rp-switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rp-track {
+  width: 46px;
+  height: 26px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.rp-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-pill);
+  background: var(--text-muted);
+  transition: transform 0.18s, background 0.18s;
+}
+
+.rp-switch input:checked + .rp-track {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.rp-switch input:checked + .rp-track .rp-thumb {
+  background: var(--accent);
+  transform: translateX(20px);
+}
+
+.rp-switch input:focus-visible + .rp-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.rp-body {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* Own segmented control: expense.css (exp-seg-*) isn't loaded in every form. */
+.rp-seg {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.rp-seg-btn {
+  flex: 1;
+  min-height: 34px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.rp-seg-btn.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.rp-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.rp-mode {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.rp-mode lucide-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.rp-mode.selected {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.rp-mode-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.rp-mode-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rp-mode-sub {
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+}

@@ -72,6 +72,9 @@
           <app-wallet-picker *ngIf="isPersonalIncomeSpace" [allowArchived]="!!editingIncome"
             [walletId]="incomeForm.get('walletId')?.value"
             (walletIdChange)="incomeForm.get('walletId')?.setValue($event)"></app-wallet-picker>
+          <app-repeat-picker *ngIf="isPersonalIncomeSpace && !editingIncome"
+            [value]="repeatSettings" [date]="incomeForm.get('date')?.value"
+            (valueChange)="repeatSettings = $event"></app-repeat-picker>
           <div class="pnl-form-footer">
             <button type="submit" class="app-save-btn app-save-btn-block" [class.is-busy]="isSubmittingIncome" [disabled]="incomeForm.invalid || isSubmittingIncome">
               <span *ngIf="isSubmittingIncome" class="pnl-btn-spinner"></span>

@@ -101,6 +101,21 @@
           }
         },
 
+        "recurring": {
+          ".indexOn": ["nextDate"],
+          "$ruleId": {
+            ".validate": "newData.hasChildren(['kind', 'amount', 'frequency', 'startDate', 'nextDate', 'mode', 'active'])",
+            "kind": { ".validate": "newData.val() === 'expense' || newData.val() === 'income'" },
+            "title": { ".validate": "newData.isString() && newData.val().length <= 250" },
+            "amount": { ".validate": "newData.isNumber() && newData.val() > 0" },
+            "frequency": { ".validate": "newData.val() === 'weekly' || newData.val() === 'monthly' || newData.val() === 'yearly'" },
+            "startDate": { ".validate": "newData.isString() && newData.val().length === 10" },
+            "nextDate": { ".validate": "newData.isString() && newData.val().length === 10" },
+            "mode": { ".validate": "newData.val() === 'auto' || newData.val() === 'confirm'" },
+            "active": { ".validate": "newData.isBoolean()" }
+          }
+        },
+
         "vouchers": {
           ".indexOn": ["date"]
         },
@@ -259,6 +274,21 @@
             "kind": { ".validate": "newData.val() === 'transfer' || newData.val() === 'adjustment'" },
             "amount": { ".validate": "newData.isNumber() && newData.val() > 0" },
             "date": { ".validate": "newData.isString()" }
+          }
+        },
+
+        "recurring": {
+          ".indexOn": ["nextDate"],
+          "$ruleId": {
+            ".validate": "newData.hasChildren(['kind', 'amount', 'frequency', 'startDate', 'nextDate', 'mode', 'active'])",
+            "kind": { ".validate": "newData.val() === 'expense' || newData.val() === 'income'" },
+            "title": { ".validate": "newData.isString() && newData.val().length <= 250" },
+            "amount": { ".validate": "newData.isNumber() && newData.val() > 0" },
+            "frequency": { ".validate": "newData.val() === 'weekly' || newData.val() === 'monthly' || newData.val() === 'yearly'" },
+            "startDate": { ".validate": "newData.isString() && newData.val().length === 10" },
+            "nextDate": { ".validate": "newData.isString() && newData.val().length === 10" },
+            "mode": { ".validate": "newData.val() === 'auto' || newData.val() === 'confirm'" },
+            "active": { ".validate": "newData.isBoolean()" }
           }
         },
 

@@ -33,6 +33,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ServiceIIncome, IncomeService } from '../../services/income';
 import { DEFAULT_WALLET_ID, WalletService } from '../../services/wallet.service';
 import { WalletPickerComponent } from '../common/wallet-picker/wallet-picker.component';
+import { RepeatPickerComponent, RepeatSettings } from '../common/repeat-picker/repeat-picker.component';
+import { RecurringService } from '../../services/recurring.service';
 import { CategoryService, ServiceICategory } from '../../services/category';
 import { LucideAngularModule } from 'lucide-angular';
 import { getIconData } from '../../utils/category-icons';
@@ -101,6 +103,7 @@ interface IncomeDateGroup {
     ClampTextComponent,
     MobileFullscreenOverlayComponent,
     WalletPickerComponent,
+    RepeatPickerComponent,
   ],
   providers: [DatePipe],
   templateUrl: './profit.html',
@@ -111,6 +114,9 @@ export class Profit implements OnInit, OnDestroy {
   // --- Dependency Injection ---
   private fb = inject(FormBuilder);
   private walletService = inject(WalletService);
+  private recurringService = inject(RecurringService);
+  /** "Repeat" choice for a new personal income; null = once. */
+  repeatSettings: RepeatSettings | null = null;
   private dateFilterService = inject(DateFilterService);
   public datePipe = inject(DatePipe);
   private expenseService = inject(ExpenseService);
@@ -729,9 +735,29 @@ export class Profit implements OnInit, OnDestroy {
     if (!editingId && this.isPersonalIncomeSpace) {
       this.walletService.rememberWallet(this.userProfile?.uid, incomeData.walletId);
     }
+    const repeat = !editingId && this.isPersonalIncomeSpace ? this.repeatSettings : null;
     const savePromise = editingId
       ? this.incomeService.updateIncome(editingId, incomeData)
-      : this.incomeService.addIncome(incomeData);
+      : this.incomeService.addIncome(incomeData).then(async status => {
+        if (!repeat) return status;
+        try {
+          // The income just saved is the first occurrence; the rule starts after it.
+          await this.recurringService.createRule({
+            kind: 'income',
+            title: incomeData.description,
+            amount: Number(incomeData.amount) || 0,
+            walletId: incomeData.walletId || DEFAULT_WALLET_ID,
+            frequency: repeat.frequency,
+            mode: repeat.mode,
+            startDate: incomeData.date,
+          });
+        } catch (error) {
+          // The income itself is saved, so don't fail the whole save (a retry would add it twice).
+          console.error('Recurring rule:', error);
+          Toast.fire({ icon: 'error', title: this.translate.instant('RECURRING_ERROR_SAVE') });
+        }
+        return status;
+      });
     const successKey = editingId ? 'INCOME_UPDATE_SUCCESS' : 'INCOME_SAVE_SUCCESS';
 
     this.isSubmittingIncome = true;
@@ -827,6 +853,7 @@ export class Profit implements OnInit, OnDestroy {
     const defaultCurrency = this.userProfile?.currency || 'MMK';
     this.editingIncome = null;
     this.incomeAmountDisplay = '';
+    this.repeatSettings = null;
     this.incomeForm.reset({
       description: '',
       amount: '',

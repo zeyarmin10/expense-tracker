@@ -93,6 +93,8 @@ export interface DataIExpense {
   status?: 'active' | 'void';
   /** Personal space: the wallet paid from. Absent = the default Cash wallet. */
   walletId?: string;
+  /** Set on entries added by a recurring rule (personal space). */
+  recurringId?: string;
   voidedAt?: string;
   voidedBy?: string;
   voidedByName?: string;

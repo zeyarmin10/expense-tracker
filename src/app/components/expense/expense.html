@@ -405,6 +405,10 @@
             [walletId]="newExpenseForm.get('walletId')?.value"
             (walletIdChange)="newExpenseForm.get('walletId')?.setValue($event)"></app-wallet-picker>
 
+          <app-repeat-picker *ngIf="isPersonalExpenseSpace && !editingExpense" class="exp-repeat-picker"
+            [value]="repeatSettings" [date]="newExpenseForm.get('date')?.value"
+            (valueChange)="repeatSettings = $event"></app-repeat-picker>
+
           <div class="exp-form-footer">
             <button
               type="submit"

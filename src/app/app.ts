@@ -10,7 +10,7 @@ import { Observable, combineLatest, defer, of, firstValueFrom, timer } from 'rxj
 import { map, filter, startWith, switchMap, distinctUntilChanged, debounceTime, take, shareReplay } from 'rxjs/operators';
 import { AuthService } from './services/auth';
 import { User } from '@angular/fire/auth';
-import { LucideAngularModule, LogOut, Users as LucideUsers, User as LucideUserIcon, ChevronDown, Sun, Moon, PiggyBank, ShoppingCart, Tags, ArrowDown, RotateCw, TrendingUp, Banknote, Package, HandCoins, ChartColumn, Images, Wallet as LucideWallet } from 'lucide-angular';
+import { LucideAngularModule, LogOut, Users as LucideUsers, User as LucideUserIcon, ChevronDown, Sun, Moon, PiggyBank, ShoppingCart, Tags, ArrowDown, RotateCw, TrendingUp, Banknote, Package, HandCoins, ChartColumn, Images, Wallet as LucideWallet, Repeat } from 'lucide-angular';
 import { InvitationService } from './services/invitation.service';
 import { SyncDetailItem, SyncDetailsSheetComponent } from './components/common/sync-details-sheet/sync-details-sheet.component';
 import { DataManagerService } from './services/data-manager';
@@ -23,6 +23,7 @@ import { GroupOfflineAccessService, GroupOfflineAccessState } from './services/g
 import { ThemeService } from './services/theme.service';
 import { NotificationService } from './services/notification.service';
 import { DebtReminderService } from './services/debt-reminder.service';
+import { RecurringService } from './services/recurring.service';
 import { AppUpdateService, AppUpdateStatus } from './services/app-update.service';
 import { FlexibleUpdateInstallStatus } from '@capawesome/capacitor-app-update';
 import { StatusBar, Style } from '@capacitor/status-bar';
@@ -113,6 +114,7 @@ export class App implements OnInit, AfterViewInit {
   readonly iconImages = Images;
   readonly iconWallet = LucideWallet;
   readonly iconHandCoins = HandCoins;
+  readonly iconRepeat = Repeat;
   readonly iconArrowDown = ArrowDown;
   readonly iconRotateCw = RotateCw;
   readonly iconTrendingUp = TrendingUp;
@@ -158,6 +160,7 @@ export class App implements OnInit, AfterViewInit {
   private themeService = inject(ThemeService);
   private notificationService = inject(NotificationService);
   private debtReminderService = inject(DebtReminderService);
+  private recurringService = inject(RecurringService);
   private appUpdateService = inject(AppUpdateService);
   protected formatService = inject(FormatService);
   private documentTitle = inject(Title);
@@ -299,6 +302,7 @@ export class App implements OnInit, AfterViewInit {
       '/vouchers':           'NAV_VOUCHERS',
       '/wallets':            'NAV_WALLETS',
       '/debts':              'NAV_DEBTS',
+      '/recurring':          'NAV_RECURRING',
       '/member-management':  'NAV_MEMBER_MANAGEMENT',
       '/profile':            'NAV_PROFILE_AND_SETTING',
       '/onboarding':         'SPACE_CREATE_OR_JOIN',
@@ -362,7 +366,7 @@ export class App implements OnInit, AfterViewInit {
     });
 
 
-    const drawerRoutes = ['/expense-overview', '/sales-report', '/wallets', '/debts', '/vouchers', '/category', '/member-management', '/profile', '/privacy-policy', '/about'];
+    const drawerRoutes = ['/expense-overview', '/sales-report', '/wallets', '/debts', '/recurring', '/vouchers', '/category', '/member-management', '/profile', '/privacy-policy', '/about'];
     const routeBase$ = this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       map((e: NavigationEnd) => e.urlAfterRedirects.split('?')[0]),
@@ -735,6 +739,7 @@ export class App implements OnInit, AfterViewInit {
     void this.notificationService.startForegroundListener();
     this.notificationService.initAutoRegistration();
     this.debtReminderService.init();
+    this.recurringService.init();
 
     // ── Network monitoring ──────────────────────
     // Show durable queued changes immediately, even while the first native

@@ -1,0 +1,103 @@
+/* Hero pills and rows come from ../debts/debts.css; sheet and form styles
+   from ../wallets/wallets.css. */
+
+.wal-hero-amount.rec-in {
+  color: var(--income-color);
+}
+
+.rec-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.rec-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-sub);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.rec-fact-label {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* .wal-action comes from wallets.css, which loads after this file, so the
+   extra class is needed to win on specificity rather than source order. */
+.wal-action.rec-action-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.wal-action:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.rec-seg .exp-seg-btn {
+  min-height: 40px;
+  font-size: 0.85rem;
+}
+
+.rec-seg .exp-seg-btn.active {
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(2, 8, 23, 0.18);
+}
+
+.rec-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.rec-mode {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.rec-mode lucide-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.rec-mode.selected {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.rec-mode-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.rec-mode-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rec-mode-sub {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+}

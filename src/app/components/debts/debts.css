@@ -72,9 +72,11 @@
   font-size: 1rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.3;
+  /* Myanmar digits are wide: at 390px "၃၂၀,၀၀၀ ကျပ်" doesn't fit one line.
+     Let the currency unit drop to the next line instead of an ellipsis
+     hiding part of the number. */
+  white-space: normal;
 }
 
 /* ── Per-person totals ── */

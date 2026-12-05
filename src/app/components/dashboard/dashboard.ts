@@ -38,6 +38,8 @@ import {
   startWith,
 } from 'rxjs';
 import { Chart, registerables } from 'chart.js';
+
+const DashboardToast = createAppToast();
 import { ServiceIIncome, IncomeService } from '../../services/income';
 import {
   trigger,
@@ -56,7 +58,9 @@ import {
   canManageSharedSpace,
   isPersonalContext,
 } from '../../services/user-data';
-import { LucideAngularModule, TrendingUp, TrendingDown, Banknote, PiggyBank, ShoppingCart, ChartColumn, ChartPie, RotateCw, Eye, EyeOff, ArrowDown, ArrowUp, ChevronRight, CalendarClock, Store, Plus, HandCoins, LucideIconData } from 'lucide-angular';
+import { LucideAngularModule, TrendingUp, TrendingDown, Banknote, PiggyBank, ShoppingCart, ChartColumn, ChartPie, RotateCw, Eye, EyeOff, ArrowDown, ArrowUp, ChevronRight, CalendarClock, Store, Plus, HandCoins, Repeat, Check, SkipForward, LucideIconData } from 'lucide-angular';
+import { RecurringRule, RecurringService } from '../../services/recurring.service';
+import { createAppToast } from '../../services/toast';
 import { getCategoryHue, getIconData, getIconHue } from '../../utils/category-icons';
 import { FormatService } from '../../services/format.service';
 import { CurrentSpaceTitleComponent } from '../common/current-space-title/current-space-title.component';
@@ -157,6 +161,20 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   );
   readonly iconPlus = Plus;
   readonly iconHandCoins = HandCoins;
+
+  private recurringService = inject(RecurringService);
+  /**
+   * Repeating entries that need the user: 'confirm' ones whose date has come
+   * (Add / Skip right here), then what repeats in the next few days.
+   */
+  readonly recurringCard$ = combineLatest([this.recurringService.dueToConfirm$, this.recurringService.upcoming$]).pipe(
+    map(([waiting, upcoming]) => ({ waiting: waiting.slice(0, 3), upcoming: upcoming.slice(0, 3) })),
+  );
+  readonly iconRepeat = Repeat;
+  readonly iconCheck = Check;
+  readonly iconSkip = SkipForward;
+  /** Rule ids with an Add / Skip in flight, so a double tap can't add twice. */
+  recurringBusy = new Set<string>();
   private customBudgetPeriods: CustomBudgetPeriod[] = [];
 
   // The trend canvas lives inside an *ngIf (only once data has loaded), so
@@ -982,6 +1000,34 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         },
       ],
     };
+  }
+
+  async confirmRecurring(rule: RecurringRule): Promise<void> {
+    const key = rule.kind === 'expense' ? 'RECURRING_ADDED_EXPENSE' : 'RECURRING_ADDED_INCOME';
+    await this.runRecurring(rule, () => this.recurringService.confirm(rule), key);
+  }
+
+  async skipRecurring(rule: RecurringRule): Promise<void> {
+    await this.runRecurring(rule, () => this.recurringService.skip(rule), 'RECURRING_SKIPPED');
+  }
+
+  recurringTitle(rule: RecurringRule): string {
+    return rule.title || rule.category || this.translate.instant(rule.kind === 'expense' ? 'EXPENSE' : 'NAV_INCOME');
+  }
+
+  private async runRecurring(rule: RecurringRule, task: () => Promise<void>, successKey: string): Promise<void> {
+    if (this.recurringBusy.has(rule.id)) return;
+    this.recurringBusy.add(rule.id);
+    this.cdr.markForCheck();
+    try {
+      await task();
+      DashboardToast.fire({ icon: 'success', title: this.translate.instant(successKey) });
+    } catch {
+      DashboardToast.fire({ icon: 'error', title: this.translate.instant('WALLET_SAVE_ERROR') });
+    } finally {
+      this.recurringBusy.delete(rule.id);
+      this.cdr.markForCheck();
+    }
   }
 
   private isBudgetInRange(budget: ServiceIBudget, rangeStart: Date, rangeEnd: Date): boolean {

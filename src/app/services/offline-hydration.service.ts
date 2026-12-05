@@ -94,7 +94,7 @@ export class OfflineHydrationService {
         ...(['categories', 'budgets', 'products', 'expenses', 'incomes', 'vouchers', 'shopExpenses'] as SpaceCollection[])
           .map(collection => this.hydrateCollection(profile, collection)),
         // Wallets exist only in the personal space.
-        ...(getActiveGroupId(profile) ? [] : (['wallets', 'transfers', 'debts'] as SpaceCollection[]))
+        ...(getActiveGroupId(profile) ? [] : (['wallets', 'transfers', 'debts', 'recurring'] as SpaceCollection[]))
           .map(collection => this.hydrateCollection(profile, collection)),
       ]);
     if (getActiveGroupId(profile)) {

@@ -21,6 +21,8 @@ import {
 import { ServiceIExpense as IExpense, ExpenseService } from '../../services/expense';
 import { DEFAULT_WALLET_ID, WalletService } from '../../services/wallet.service';
 import { WalletPickerComponent } from '../common/wallet-picker/wallet-picker.component';
+import { RepeatPickerComponent, RepeatSettings } from '../common/repeat-picker/repeat-picker.component';
+import { RecurringService } from '../../services/recurring.service';
 import { ServiceIVoucher, VoucherImageRef, VoucherService } from '../../services/voucher';
 import { ServiceICategory, CategoryService } from '../../services/category';
 import flatpickr from 'flatpickr';
@@ -100,6 +102,7 @@ interface ExpenseDateGroup {
     CategoryModalComponent,
     LightboxComponent,
     WalletPickerComponent,
+    RepeatPickerComponent,
     TranslateModule,
     CurrentSpaceTitleComponent,
     UserAvatarComponent,
@@ -288,6 +291,9 @@ export class Expense implements OnInit, OnDestroy {
   router = inject(Router);
   route = inject(ActivatedRoute);
   private walletService = inject(WalletService);
+  private recurringService = inject(RecurringService);
+  /** "Repeat" choice for a new personal expense; null = once. */
+  repeatSettings: RepeatSettings | null = null;
 
   constructor(private fb: FormBuilder) {
     const todayFormatted = new DatePipe('en').transform(new Date(), 'yyyy-MM-dd') || '';
@@ -433,6 +439,7 @@ export class Expense implements OnInit, OnDestroy {
       date: today, category: '', itemName: '', quantity: 1, unit: '', price: '', walletId: DEFAULT_WALLET_ID
     });
     this.priceDisplayValue = '';
+    this.repeatSettings = null;
   }
 
   setAddModalTab(tab: 'expense' | 'voucher'): void {
@@ -798,6 +805,31 @@ export class Expense implements OnInit, OnDestroy {
       };
       await this.expenseService.addExpense(newExpense as any);
       if (this.isPersonalExpenseSpace) this.walletService.rememberWallet(this.userProfile?.uid, fv.walletId);
+      if (this.isPersonalExpenseSpace && this.repeatSettings) {
+        try {
+          // The entry just saved is the first occurrence; the rule starts after it.
+          await this.recurringService.createRule({
+            kind: 'expense',
+            title: fv.itemName,
+            category: fv.category,
+            quantity: Number(fv.quantity) || 1,
+            unit: fv.unit || '',
+            amount: (Number(fv.quantity) || 1) * (Number(fv.price) || 0),
+            walletId: fv.walletId || DEFAULT_WALLET_ID,
+            frequency: this.repeatSettings.frequency,
+            mode: this.repeatSettings.mode,
+            startDate: fv.date,
+          });
+        } catch (error) {
+          // The expense itself is saved; only the repeat failed.
+          console.error('Recurring rule:', error);
+          // Still close: saving again would add the expense twice.
+          Toast.fire({ icon: 'error', title: this.translate.instant('RECURRING_ERROR_SAVE') });
+          this.refreshExpenses$.next();
+          this.closeAddModal();
+          return;
+        }
+      }
       Toast.fire({ icon: 'success', title: this.translate.instant('EXPENSE_SUCCESS_ADDED') });
       this.newExpenseForm.reset({
         date: this.datePipe.transform(fv.date, 'yyyy-MM-dd') || '',

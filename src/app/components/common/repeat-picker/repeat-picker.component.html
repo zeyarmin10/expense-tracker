@@ -1,0 +1,39 @@
+<div class="rp" [class.rp-on]="!!value">
+  <label class="rp-head">
+    <span class="rp-icon"><lucide-icon [img]="iconRepeat" [size]="16" aria-hidden="true"></lucide-icon></span>
+    <span class="rp-copy">
+      <span class="rp-title">{{ 'RECURRING_REPEAT' | translate }}</span>
+      <span class="rp-sub">{{ value ? summary : ('RECURRING_REPEAT_HINT' | translate) }}</span>
+    </span>
+    <span class="rp-switch">
+      <input type="checkbox" [checked]="!!value" (change)="toggle($event)" />
+      <span class="rp-track" aria-hidden="true"><span class="rp-thumb"></span></span>
+    </span>
+  </label>
+
+  <div class="rp-body" *ngIf="value">
+    <div class="rp-seg" role="radiogroup" [attr.aria-label]="'RECURRING_REPEAT' | translate">
+      <button *ngFor="let f of frequencies" type="button" class="rp-seg-btn" role="radio"
+        [class.active]="value.frequency === f" [attr.aria-checked]="value.frequency === f" (click)="setFrequency(f)">
+        {{ frequencyKey(f) | translate }}
+      </button>
+    </div>
+
+    <div class="rp-modes" role="radiogroup">
+      <button type="button" class="rp-mode" role="radio" [class.selected]="value.mode === 'auto'" [attr.aria-checked]="value.mode === 'auto'" (click)="setMode('auto')">
+        <lucide-icon [img]="iconAuto" [size]="15" aria-hidden="true"></lucide-icon>
+        <span class="rp-mode-text">
+          <span class="rp-mode-title">{{ 'RECURRING_MODE_AUTO' | translate }}</span>
+          <span class="rp-mode-sub">{{ 'RECURRING_MODE_AUTO_HINT' | translate }}</span>
+        </span>
+      </button>
+      <button type="button" class="rp-mode" role="radio" [class.selected]="value.mode === 'confirm'" [attr.aria-checked]="value.mode === 'confirm'" (click)="setMode('confirm')">
+        <lucide-icon [img]="iconAsk" [size]="15" aria-hidden="true"></lucide-icon>
+        <span class="rp-mode-text">
+          <span class="rp-mode-title">{{ 'RECURRING_MODE_CONFIRM' | translate }}</span>
+          <span class="rp-mode-sub">{{ 'RECURRING_MODE_CONFIRM_HINT' | translate }}</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</div>

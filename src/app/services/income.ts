@@ -14,6 +14,7 @@ import {
   objectVal,
   runTransaction,
   onValue,
+  child,
 } from '@angular/fire/database';
 import { AuthService } from './auth';
 import { getActiveGroupId, UserDataService, UserProfile, PublicUserProfile } from './user-data';
@@ -55,6 +56,8 @@ export interface ServiceIIncome {
   lineItems?: IncomeLineItem[];
   /** Personal space: the wallet the money went into. Absent = the default Cash wallet. */
   walletId?: string;
+  /** Set on entries added by a recurring rule (personal space). */
+  recurringId?: string;
   userId?: string;
   groupId?: string;
   createdAt?: string;
@@ -337,7 +340,12 @@ export class IncomeService {
   }
 
   async addIncome(
-    incomeData: Omit<ServiceIIncome, 'id' | 'userId' | 'groupId' | 'createdAt' | 'device' | 'editedDevice'>
+    incomeData: Omit<ServiceIIncome, 'id' | 'userId' | 'groupId' | 'createdAt' | 'device' | 'editedDevice'>,
+    /**
+     * Personal space only: create the record under this fixed id, and only if
+     * nothing is there yet (recurring entries, so no device creates one twice).
+     */
+    options: { recordId?: string } = {},
   ): Promise<'saved' | 'queued'> {
     const profile = await firstValueFrom(this.authService.userProfile$);
     if (!profile?.uid) {
@@ -365,6 +373,11 @@ export class IncomeService {
     }
 
     if (this.personalOfflineData.isOfflinePersonal(profile)) {
+      if (options.recordId && !incomeData.isProductSale) {
+        if ((await this.personalOfflineData.read(profile, 'incomes'))[options.recordId]) return 'queued';
+        await this.personalOfflineData.write(profile, 'incomes', 'setIfMissing', options.recordId, newIncomeToSave);
+        return 'queued';
+      }
       if (incomeData.isProductSale) await this.assertOfflineProductSaleStock(profile, newIncomeToSave as ServiceIIncome);
       await this.personalOfflineData.write(
         profile, 'incomes', incomeData.isProductSale ? 'stockSaleSet' : 'set', this.personalOfflineData.createRecordId('incomes'), newIncomeToSave,
@@ -394,6 +407,10 @@ export class IncomeService {
         incomesRef = canonicalRef || legacyRef;
     }
 
+    if (options.recordId && !activeGroupId) {
+      await this.guardedWrite.setIfMissing(child(incomesRef, options.recordId), newIncomeToSave as unknown as Record<string, unknown>);
+      return 'saved';
+    }
     await this.guardedWrite.push(incomesRef, newIncomeToSave);
     return 'saved';
   }
