@@ -129,6 +129,10 @@ new one.
 - A lightly tinted card (hero tint, see §2) with normal text, then two "in / out" pills below. Each pill is
   a `--surface` box with a `--border`, a round icon on `--income-dim` / `--loss-dim` (green ↓, red ↑), a label
   in `--text-muted` and the amount.
+- Debts uses only the two pills (they double as tabs). On phones (≤600px) it drops the tinted frame around them,
+  so the pills sit straight on the page and the Burmese amounts get the width.
+  Every debt amount (hero, rows, per person, detail) is `--income-color` when it is owed to me and
+  `--loss-color` when I owe it, matching the hero icons. A settled debt shows its amount in normal text.
 - Progress inside a hero uses a `--surface-2` track with an `--accent` fill (`--loss-color` when over).
 - Only one hero per page.
 
@@ -152,6 +156,11 @@ cart tab. The page's FAB is the only "+" on screen, so "+" always means "add som
   the UI.
 - A tinted square tile behind an icon is allowed only where the colour *identifies* something, such as a
   category, the in/out pills or a budget chip. Don't use it for decoration in section headers.
+
+**Detail sheet actions (`.wal-actions`).** Wallets, Debts and Goals share them. On phones (≤600px) they sit on
+one 40px row: actions with words (Paid back, Add money, Adjust balance, Transfer) come first and share the width,
+then edit, archive/restore and delete as 40×40 icon-only buttons (`.wal-action-icon`, label hidden, with `title`
+and `aria-label`). Keep that order: words first, icons last, delete at the end.
 
 **Save button (overlays and sheets).** Every overlay's main action uses the shared `.app-save-btn` from
 `src/styles.css`: 56px tall, `--r-lg`, `--accent` fill, white text with a leading icon, and full width with

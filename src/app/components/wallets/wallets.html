@@ -215,21 +215,22 @@
       </div>
 
       <div class="wal-actions">
-        <button type="button" class="wal-action" (click)="openEditWallet(d.wallet)">
-          <lucide-icon [img]="iconEdit" [size]="16" aria-hidden="true"></lucide-icon>{{ 'EDIT' | translate }}
-        </button>
         <button type="button" class="wal-action" (click)="openAdjust()">
           <lucide-icon [img]="iconAdjust" [size]="16" aria-hidden="true"></lucide-icon>{{ 'WALLET_ADJUST_BALANCE' | translate }}
         </button>
         <button type="button" class="wal-action" *ngIf="!d.wallet.archived && (vm?.active?.length || 0) > 1" (click)="openTransfer(d.wallet.id)">
           <lucide-icon [img]="iconTransfer" [size]="16" aria-hidden="true"></lucide-icon>{{ 'WALLET_TRANSFER' | translate }}
         </button>
-        <button type="button" class="wal-action" *ngIf="!d.wallet.isDefault" (click)="toggleArchive(d)">
-          <lucide-icon [img]="d.wallet.archived ? iconRestore : iconArchive" [size]="16" aria-hidden="true"></lucide-icon>
-          {{ (d.wallet.archived ? 'WALLET_RESTORE' : 'WALLET_ARCHIVE') | translate }}
+        <button type="button" class="wal-action wal-action-icon" (click)="openEditWallet(d.wallet)" [title]="'EDIT' | translate" [attr.aria-label]="'EDIT' | translate">
+          <lucide-icon [img]="iconEdit" [size]="16" aria-hidden="true"></lucide-icon><span class="wal-action-label">{{ 'EDIT' | translate }}</span>
         </button>
-        <button type="button" class="wal-action wal-action-danger" *ngIf="!d.wallet.isDefault && d.movementCount === 0" (click)="deleteWallet(d)">
-          <lucide-icon [img]="iconDelete" [size]="16" aria-hidden="true"></lucide-icon>{{ 'DELETE_BUTTON' | translate }}
+        <button type="button" class="wal-action wal-action-icon" *ngIf="!d.wallet.isDefault" (click)="toggleArchive(d)"
+          [title]="(d.wallet.archived ? 'WALLET_RESTORE' : 'WALLET_ARCHIVE') | translate" [attr.aria-label]="(d.wallet.archived ? 'WALLET_RESTORE' : 'WALLET_ARCHIVE') | translate">
+          <lucide-icon [img]="d.wallet.archived ? iconRestore : iconArchive" [size]="16" aria-hidden="true"></lucide-icon>
+          <span class="wal-action-label">{{ (d.wallet.archived ? 'WALLET_RESTORE' : 'WALLET_ARCHIVE') | translate }}</span>
+        </button>
+        <button type="button" class="wal-action wal-action-icon wal-action-danger" *ngIf="!d.wallet.isDefault && d.movementCount === 0" (click)="deleteWallet(d)" [title]="'DELETE_BUTTON' | translate" [attr.aria-label]="'DELETE_BUTTON' | translate">
+          <lucide-icon [img]="iconDelete" [size]="16" aria-hidden="true"></lucide-icon><span class="wal-action-label">{{ 'DELETE_BUTTON' | translate }}</span>
         </button>
       </div>
 

@@ -5,6 +5,17 @@
   padding: 0.85rem;
 }
 
+/* Phones: the two pills are cards already; a tinted frame around them only
+   eats width that the Burmese amounts need. Two classes so it beats .wal-hero
+   (wallets.css comes later in styleUrls). */
+@media (max-width: 600px) {
+  .wal-hero.dbt-hero {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+}
+
 .dbt-hero-pills {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -146,12 +157,20 @@
   white-space: nowrap;
 }
 
-.dbt-row-amount.in {
+/* Money coming back to me is green, money I still have to pay is red, the
+   same as the in/out icons in the hero. One rule for every debt amount. */
+.dbt-row-amount.in,
+.dbt-pill-amount.in,
+.dbt-person-amount.in,
+.wal-hero-amount.dbt-detail-amount.in {
   color: var(--income-color);
 }
 
-.dbt-row-amount.out {
-  color: var(--expense-color);
+.dbt-row-amount.out,
+.dbt-pill-amount.out,
+.dbt-person-amount.out,
+.wal-hero-amount.dbt-detail-amount.out {
+  color: var(--loss-color);
 }
 
 .dbt-row-meta {

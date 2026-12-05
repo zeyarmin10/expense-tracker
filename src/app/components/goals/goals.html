@@ -168,11 +168,11 @@
         <button type="button" class="wal-action" *ngIf="g.saved > 0" (click)="openEntry('withdraw')">
           <lucide-icon [img]="iconMinus" [size]="16" aria-hidden="true"></lucide-icon>{{ 'GOAL_WITHDRAW' | translate }}
         </button>
-        <button type="button" class="wal-action" (click)="openEdit(g)">
-          <lucide-icon [img]="iconEdit" [size]="16" aria-hidden="true"></lucide-icon>{{ 'EDIT' | translate }}
+        <button type="button" class="wal-action wal-action-icon" (click)="openEdit(g)" [title]="'EDIT' | translate" [attr.aria-label]="'EDIT' | translate">
+          <lucide-icon [img]="iconEdit" [size]="16" aria-hidden="true"></lucide-icon><span class="wal-action-label">{{ 'EDIT' | translate }}</span>
         </button>
-        <button type="button" class="wal-action wal-action-danger" (click)="deleteGoal(g)">
-          <lucide-icon [img]="iconDelete" [size]="16" aria-hidden="true"></lucide-icon>{{ 'DELETE_BUTTON' | translate }}
+        <button type="button" class="wal-action wal-action-icon wal-action-danger" (click)="deleteGoal(g)" [title]="'DELETE_BUTTON' | translate" [attr.aria-label]="'DELETE_BUTTON' | translate">
+          <lucide-icon [img]="iconDelete" [size]="16" aria-hidden="true"></lucide-icon><span class="wal-action-label">{{ 'DELETE_BUTTON' | translate }}</span>
         </button>
       </div>
 

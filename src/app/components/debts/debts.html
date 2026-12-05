@@ -31,14 +31,14 @@
               <span class="dbt-pill-icon in"><lucide-icon [img]="iconIn" [size]="16" aria-hidden="true"></lucide-icon></span>
               <span class="dbt-pill-text">
                 <span class="dbt-pill-label">{{ 'DEBT_OWED_TO_ME' | translate }}</span>
-                <span class="dbt-pill-amount" [innerHTML]="formatService.formatAmountWithSymbolHtml(vm.owedToMe, vm.currency)"></span>
+                <span class="dbt-pill-amount in" [innerHTML]="formatService.formatAmountWithSymbolHtml(vm.owedToMe, vm.currency)"></span>
               </span>
             </button>
             <button type="button" role="tab" class="dbt-pill" [class.active]="tab === 'borrowed'" [attr.aria-selected]="tab === 'borrowed'" (click)="setTab('borrowed')">
               <span class="dbt-pill-icon out"><lucide-icon [img]="iconOut" [size]="16" aria-hidden="true"></lucide-icon></span>
               <span class="dbt-pill-text">
                 <span class="dbt-pill-label">{{ 'DEBT_I_OWE' | translate }}</span>
-                <span class="dbt-pill-amount" [innerHTML]="formatService.formatAmountWithSymbolHtml(vm.iOwe, vm.currency)"></span>
+                <span class="dbt-pill-amount out" [innerHTML]="formatService.formatAmountWithSymbolHtml(vm.iOwe, vm.currency)"></span>
               </span>
             </button>
           </div>
@@ -52,7 +52,7 @@
           <div class="dbt-person" *ngFor="let p of personTotals">
             <span class="dbt-person-name">{{ p.name }}</span>
             <span class="dbt-person-count">{{ 'DEBT_COUNT' | translate: { count: formatService.formatCount(p.count) } }}</span>
-            <span class="dbt-person-amount" [innerHTML]="formatService.formatAmountWithSymbolHtml(p.remaining, vm.currency)"></span>
+            <span class="dbt-person-amount" [class.in]="tab === 'lent'" [class.out]="tab === 'borrowed'" [innerHTML]="formatService.formatAmountWithSymbolHtml(p.remaining, vm.currency)"></span>
           </div>
         </section>
 
@@ -204,7 +204,8 @@
     <ng-container *ngIf="sheetMode === 'detail' && detail as d">
       <div class="wal-detail-balance">
         <span class="wal-hero-label">{{ (d.settled ? 'DEBT_SETTLED_LABEL' : d.direction === 'lent' ? 'DEBT_THEY_STILL_OWE' : 'DEBT_I_STILL_OWE') | translate }}</span>
-        <strong class="wal-hero-amount" [innerHTML]="formatService.formatAmountWithSymbolHtml(d.settled ? d.amount : d.remaining, vm?.currency || 'MMK')"></strong>
+        <strong class="wal-hero-amount dbt-detail-amount" [class.in]="!d.settled && d.direction === 'lent'" [class.out]="!d.settled && d.direction === 'borrowed'"
+          [innerHTML]="formatService.formatAmountWithSymbolHtml(d.settled ? d.amount : d.remaining, vm?.currency || 'MMK')"></strong>
         <span class="dbt-bar dbt-bar-lg" *ngIf="!d.settled"><span [style.width.%]="progress(d)"></span></span>
         <span class="wal-row-meta">
           {{ (d.direction === 'lent' ? 'DEBT_LENT_ON' : 'DEBT_BORROWED_ON') | translate: {
@@ -223,11 +224,11 @@
           <lucide-icon [img]="iconCheck" [size]="16" aria-hidden="true"></lucide-icon>
           {{ (d.direction === 'lent' ? 'DEBT_RECORD_REPAID_TO_ME' : 'DEBT_RECORD_REPAID_BY_ME') | translate }}
         </button>
-        <button type="button" class="wal-action" (click)="openEdit(d)">
-          <lucide-icon [img]="iconEdit" [size]="16" aria-hidden="true"></lucide-icon>{{ 'EDIT' | translate }}
+        <button type="button" class="wal-action wal-action-icon" (click)="openEdit(d)" [title]="'EDIT' | translate" [attr.aria-label]="'EDIT' | translate">
+          <lucide-icon [img]="iconEdit" [size]="16" aria-hidden="true"></lucide-icon><span class="wal-action-label">{{ 'EDIT' | translate }}</span>
         </button>
-        <button type="button" class="wal-action wal-action-danger" (click)="deleteDebt(d)">
-          <lucide-icon [img]="iconDelete" [size]="16" aria-hidden="true"></lucide-icon>{{ 'DELETE_BUTTON' | translate }}
+        <button type="button" class="wal-action wal-action-icon wal-action-danger" (click)="deleteDebt(d)" [title]="'DELETE_BUTTON' | translate" [attr.aria-label]="'DELETE_BUTTON' | translate">
+          <lucide-icon [img]="iconDelete" [size]="16" aria-hidden="true"></lucide-icon><span class="wal-action-label">{{ 'DELETE_BUTTON' | translate }}</span>
         </button>
       </div>
 
