@@ -19,7 +19,9 @@ import {
   take,
   switchMap,
   shareReplay,
+  filter,
 } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ServiceIBudget, BudgetService } from '../../services/budget';
 import { ServiceIExpense, ExpenseService } from '../../services/expense';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -161,6 +163,8 @@ export class BudgetComponent implements OnInit, OnDestroy {
   budgetPickerMenuLeft = 0;
   budgetPickerMenuWidth = 0;
   private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private dateFilterService = inject(DateFilterService);
   public datePipe = inject(DatePipe);
   private budgetService = inject(BudgetService);
@@ -1043,6 +1047,22 @@ export class BudgetComponent implements OnInit, OnDestroy {
       this.cdr.markForCheck();
     });
     this.subscriptions.add(profileSubscription);
+
+    // The dashboard's "Set budget" step links here with ?add=1. Wait for the
+    // profile (the permission check needs it, and the first profile emit
+    // resets the form), drop the param so Back closes only the form, then open.
+    this.subscriptions.add(
+      combineLatest([
+        this.route.queryParamMap.pipe(map(p => p.get('add')), filter((add): add is string => !!add)),
+        this.authService.userProfile$.pipe(filter(profile => !!profile)),
+      ]).pipe(take(1)).subscribe(() => {
+        void this.router.navigate([], { relativeTo: this.route, queryParams: { add: null }, queryParamsHandling: 'merge', replaceUrl: true })
+          .then(() => {
+            this.openAddModal();
+            this.cdr.markForCheck();
+          });
+      }),
+    );
 
     // --- Initialize Categories ---
     this.categories$ = this.categoryService

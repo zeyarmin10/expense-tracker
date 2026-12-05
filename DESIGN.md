@@ -195,10 +195,13 @@ sheet sideways.
 **Category tiles (Expense form).** Category is picked from icon tiles four to a row: the seven most used in
 the last 90 days, then "All", which opens the picker sheet. The sheet uses the same tiles, with search and an
 "Add new category" tile. A tile is a `--surface-2` box with a round tinted icon and the name under it (two lines
-at most). The selected tile has an `--accent` border on `--accent-dim`. Actions ("All", "Add", "No category")
+at most). The selected tile is coloured in its category's hue (see below). Actions ("All", "Add", "No category")
 use a dashed border with no tint.
 The Budget form uses the same tiles: "All categories" first, then six categories, then "All" for the picker,
 and its picker sheet shows tiles too. Don't bring back a dropdown for categories.
+A selected tile takes its category's own hue (`--cat-hue`): a 2px ring, a light tint, the icon circle filled
+solid with `--bg` for the icon, and the name in a darker or lighter shade of the hue. Tiles without a hue (like
+"All categories") use 220.
 
 **Repeat switch (`app-repeat-picker`).** Turning it on scrolls its options into view
 (`scrollIntoView({ block: 'nearest' })`), stopping short of the sticky Save footer (`scroll-margin-bottom`),

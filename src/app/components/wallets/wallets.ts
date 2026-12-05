@@ -6,7 +6,7 @@ import {
 import { AsyncPipe, DatePipe, NgFor, NgIf, NgSwitch, NgSwitchCase } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AmountInputComponent } from '../common/amount-input/amount-input.component';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   ArrowDownLeft, ArrowLeft, ArrowLeftRight, ArrowUpRight, Archive, ArchiveRestore, CalendarDays, ChevronDown, ChevronRight,
@@ -65,6 +65,7 @@ export class WalletsComponent implements OnDestroy {
   private translate = inject(TranslateService);
   private cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private datePipe = inject(DatePipe);
   formatService = inject(FormatService);
 
@@ -149,8 +150,20 @@ export class WalletsComponent implements OnDestroy {
   private latestBalances: WalletBalance[] = [];
 
   constructor() {
-    // Dashboard chips link here with ?wallet=<id> to open that wallet.
+    // Dashboard chips link here with ?wallet=<id> to open that wallet, and
+    // the dashboard's "Add wallet" with ?add=1 to open the add form.
     this.subs.add(this.route.queryParamMap.subscribe(params => {
+      if (params.get('add')) {
+        // Drop the param first (replaceUrl), so the sheet's own history entry
+        // sits on top of a clean URL: Back closes the sheet, and a reload
+        // doesn't open it again.
+        void this.router.navigate([], { relativeTo: this.route, queryParams: { add: null }, queryParamsHandling: 'merge', replaceUrl: true })
+          .then(() => {
+            if (this.sheetMode !== 'wallet') this.openAddWallet();
+            this.cdr.markForCheck();
+          });
+        return;
+      }
       const id = params.get('wallet');
       if (!id) return;
       this.pendingDetailId = id;

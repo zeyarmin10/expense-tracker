@@ -577,8 +577,11 @@ body.exp-add-modal-open {
 }
 
 .exp-cat-tile.is-selected {
-  border-color: var(--accent);
-  background: var(--accent-dim);
+  /* The chosen category in its own hue (--cat-hue), so it stands out from
+     the other tiles: a 2px ring, a tint, and the icon filled solid below. */
+  border-color: hsl(var(--cat-hue, 220) 82% 62%);
+  box-shadow: inset 0 0 0 1px hsl(var(--cat-hue, 220) 82% 62%);
+  background: hsl(var(--cat-hue, 220) 80% 56% / 0.18);
 }
 
 .exp-cat-tile-icon {
@@ -613,8 +616,8 @@ body.exp-add-modal-open {
 }
 
 .exp-cat-tile.is-selected .exp-cat-tile-label {
-  color: var(--accent);
-  font-weight: 600;
+  color: hsl(var(--cat-hue, 220) 85% 78%);
+  font-weight: 700;
 }
 
 /* "All", "Add new category" and "No category": actions, not categories. */
@@ -2922,4 +2925,28 @@ textarea.exp-float-input.full-form-item-name {
   .exp-image-add-more-wrap .exp-image-add-camera {
     display: none;
   }
+}
+
+/* Selected tile: the icon circle filled solid in the category hue. Placed
+   after the base and light-mode icon rules, and with enough classes to beat
+   `body.light-mode .exp-cat-tile:not(.exp-cat-tile-quiet) .exp-cat-tile-icon`. */
+.exp-cat-tile.is-selected .exp-cat-tile-icon {
+  background: hsl(var(--cat-hue, 220) 82% 62%);
+  color: var(--bg);
+}
+
+body.light-mode .exp-cat-tile.is-selected {
+  border-color: hsl(var(--cat-hue, 220) 78% 44%);
+  box-shadow: inset 0 0 0 1px hsl(var(--cat-hue, 220) 78% 44%);
+  background: hsl(var(--cat-hue, 220) 90% 50% / 0.12);
+}
+
+body.light-mode .exp-cat-tile.is-selected .exp-cat-tile-label {
+  color: hsl(var(--cat-hue, 220) 80% 28%);
+}
+
+body.light-mode .exp-cat-tile.is-selected:not(.exp-cat-tile-quiet) .exp-cat-tile-icon,
+body.light-mode .exp-cat-tile.is-selected .exp-cat-tile-icon {
+  background: hsl(var(--cat-hue, 220) 78% 44%);
+  color: var(--bg);
 }

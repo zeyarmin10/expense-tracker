@@ -295,6 +295,14 @@
           </div>
         </fieldset>
 
+        <div class="bgt-form-field">
+          <app-amount-input #budgetAmountInput formControlName="amount" inputId="budget-amount"
+            [currency]="budgetForm.get('currency')?.value || 'MMK'" [invalid]="showAmountError"></app-amount-input>
+          <p *ngIf="showAmountError" id="budget-amount-error" class="bgt-field-error" role="alert">
+            {{ budgetAmountErrorKey | translate: { min: formatService.formatCount(minimumAmount), max: formatService.formatCount(maximumAmount) } }}
+          </p>
+        </div>
+
         <!-- Category tiles, the same as the Expense form: "All categories",
              six categories, then "More", which opens the full picker. -->
         <div class="bgt-form-field exp-cat-grid" role="group" [attr.aria-label]="'CATEGORY' | translate">
@@ -318,14 +326,6 @@
               <span class="exp-cat-tile-label">{{ 'ALL' | translate }}</span>
             </button>
           </div>
-        </div>
-
-        <div class="bgt-form-field">
-          <app-amount-input #budgetAmountInput formControlName="amount" inputId="budget-amount"
-            [currency]="budgetForm.get('currency')?.value || 'MMK'" [invalid]="showAmountError"></app-amount-input>
-          <p *ngIf="showAmountError" id="budget-amount-error" class="bgt-field-error" role="alert">
-            {{ budgetAmountErrorKey | translate: { min: formatService.formatCount(minimumAmount), max: formatService.formatCount(maximumAmount) } }}
-          </p>
         </div>
 
         <div class="exp-float-field">
