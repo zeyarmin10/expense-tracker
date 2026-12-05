@@ -1,3 +1,5 @@
+import { clampAmountDigits } from '../../utils/amount-limit';
+import { localDateKey } from '../../services/debt.service';
 import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -178,6 +180,7 @@ export class Inventory implements OnInit, OnDestroy {
     let raw = input.value.replace(/[^\d.]/g, '');
     const parts = raw.split('.');
     if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
+    raw = clampAmountDigits(raw);
     const numericValue = parseFloat(raw.replace(/,/g, '')) || null;
     const intPart = (raw.split('.')[0] || '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     const decPart = raw.includes('.') ? '.' + (raw.split('.')[1] || '') : '';
@@ -247,7 +250,7 @@ export class Inventory implements OnInit, OnDestroy {
       barcode: [''],
     });
     this.shopExpenseForm = this.fb.group({
-      date: [new Date().toISOString().slice(0, 10), Validators.required],
+      date: [localDateKey(), Validators.required],
       category: ['', [Validators.required, Validators.maxLength(50)]],
       description: ['', Validators.maxLength(250)],
       amount: ['', [Validators.required, Validators.min(0.01)]],
@@ -288,7 +291,7 @@ export class Inventory implements OnInit, OnDestroy {
 
   openShopExpenseOverlay(): void {
     this.editingShopExpense = null;
-    this.shopExpenseForm.reset({ date: new Date().toISOString().slice(0, 10), category: '', description: '', amount: '' });
+    this.shopExpenseForm.reset({ date: localDateKey(), category: '', description: '', amount: '' });
     this.clearShopExpenseReceipt();
     this.presentShopExpenseOverlay();
   }
@@ -385,7 +388,7 @@ export class Inventory implements OnInit, OnDestroy {
     this.showShopExpenseOverlay = false;
     this.editingShopExpense = null;
     document.body.classList.remove('inv-add-modal-open');
-    this.shopExpenseForm.reset({ date: new Date().toISOString().slice(0, 10), category: '', description: '', amount: '' });
+    this.shopExpenseForm.reset({ date: localDateKey(), category: '', description: '', amount: '' });
     this.clearShopExpenseReceipt();
   }
 
@@ -639,7 +642,7 @@ export class Inventory implements OnInit, OnDestroy {
         await this.shopExpenseService.addShopExpense({ ...this.shopExpenseForm.value, receiptUrl });
         Toast.fire({ icon: 'success', title: this.translateService.instant('SHOP_EXPENSE_SAVED') });
       }
-      this.shopExpenseForm.reset({ date: new Date().toISOString().slice(0, 10), category: '', description: '', amount: '' });
+      this.shopExpenseForm.reset({ date: localDateKey(), category: '', description: '', amount: '' });
       this.clearShopExpenseReceipt();
       this.closeShopExpenseOverlay();
     } catch (error) {

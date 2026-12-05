@@ -546,10 +546,18 @@
   color: var(--tone-mark);
 }
 
+/* The chosen type is filled solid in its own hue: the soft tint alone looked
+   almost the same as the unselected tiles. --bg is navy in dark mode and
+   near-white in light mode, which reads on the bright and the deep mark. */
 .wal-type-btn.selected {
   border-color: var(--tone-mark);
-  background: var(--tone-bg-strong);
-  color: var(--tone-ink);
+  background: var(--tone-mark);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.wal-type-btn.selected lucide-icon {
+  color: var(--bg);
 }
 
 .wal-suggestions,

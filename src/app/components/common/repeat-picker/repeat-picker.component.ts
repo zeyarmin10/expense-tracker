@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { AfterViewChecked, ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, Output, inject } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BellRing, LucideAngularModule, Repeat, Zap } from 'lucide-angular';
@@ -62,8 +62,11 @@ function safeIntl(lang: string, options: Intl.DateTimeFormatOptions, date: Date)
   styleUrls: ['./repeat-picker.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RepeatPickerComponent {
+export class RepeatPickerComponent implements AfterViewChecked {
   private translate = inject(TranslateService);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Set when the user turns repeat on; cleared once the opened options are scrolled into view. */
+  private revealPending = false;
   private formatService = inject(FormatService);
 
   /** null = doesn't repeat. */
@@ -87,7 +90,21 @@ export class RepeatPickerComponent {
 
   toggle(event: Event): void {
     const on = (event.target as HTMLInputElement).checked;
+    this.revealPending = on;
     this.emit(on ? { frequency: 'monthly', mode: 'auto' } : null);
+  }
+
+  /**
+   * Turning repeat on opens the frequency and mode choices below the switch,
+   * usually past the bottom of the form behind the sticky Save button. Bring
+   * them fully into view once they have rendered (the value comes back from
+   * the parent, so the body exists only after its change detection).
+   */
+  ngAfterViewChecked(): void {
+    if (!this.revealPending || !this.value) return;
+    this.revealPending = false;
+    const el = this.host.nativeElement;
+    requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   }
 
   setFrequency(frequency: RecurringFrequency): void {

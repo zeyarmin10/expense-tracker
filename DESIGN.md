@@ -69,6 +69,9 @@ person, a status) gets a hue instead of a hex. Add `.kw-tone` and `[style.--tone
 Categories keep their own icon hue (`--cat-hue`). Use the shared `.kw-pill` for a pill: compact (30px, 0.8rem), `--r-pill`,
 tinted, no dot (an icon in `--tone-mark` only where it says something, like a wallet type), and stronger when `.selected` or `aria-pressed/checked`. Don't restyle
 its colours in a component. Date pills (`.wal-date-pill`) use the accent tone. Text inside a pill uses `--tone-ink`, which is readable in both themes.
+A one-of-few choice tile, like the wallet type (`.wal-type-btn`), is filled solid when selected:
+`--tone-mark` as the background and `--bg` for the text and icon. `--bg` is navy in dark mode and near-white
+in light mode. A soft tint alone was too close to the unselected tiles.
 
 ## 3. Radius
 
@@ -183,12 +186,23 @@ the app language's digits (၁,၅၀၀ in Burmese). The buttons don't take foc
 and `[ngModel]`, and the value is a number or `''`. Pass `[invalid]` for the error border and keep the error
 text under it. Product prices use it too. Numbers inside a list or cart row (POS cart quantity and price, the inventory
 row's inline edit) stay plain inputs.
+Every amount, in this field and in those plain price inputs, takes at most nine whole digits (999,999,999.99;
+`clampAmountDigits` in `utils/amount-limit.ts`), and a quick-add step that would pass it does nothing. The
+number keeps one size however long it is. When it no longer fits, it scrolls inside the field like any text
+input: the sizer is capped at the row's width, beside the currency name. So the number can never push the
+sheet sideways.
 
 **Category tiles (Expense form).** Category is picked from icon tiles four to a row: the seven most used in
 the last 90 days, then "All", which opens the picker sheet. The sheet uses the same tiles, with search and an
 "Add new category" tile. A tile is a `--surface-2` box with a round tinted icon and the name under it (two lines
 at most). The selected tile has an `--accent` border on `--accent-dim`. Actions ("All", "Add", "No category")
 use a dashed border with no tint.
+The Budget form uses the same tiles: "All categories" first, then six categories, then "All" for the picker,
+and its picker sheet shows tiles too. Don't bring back a dropdown for categories.
+
+**Repeat switch (`app-repeat-picker`).** Turning it on scrolls its options into view
+(`scrollIntoView({ block: 'nearest' })`), stopping short of the sticky Save footer (`scroll-margin-bottom`),
+so the user never has to scroll to finish the choice.
 
 **Streak pill (dashboard header).** From two days in a row, a small `--r-pill` pill shows a flame icon
 (`--expense-color`) and "12 days in a row". Until today has a record it is dashed with a muted icon and opens

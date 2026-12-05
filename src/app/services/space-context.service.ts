@@ -3,8 +3,10 @@ import { Capacitor } from '@capacitor/core';
 import {
   Database,
   get,
+  limitToFirst,
   objectVal,
   push,
+  query,
   ref,
   set,
   update,
@@ -391,6 +393,9 @@ export class SpaceContextService {
         groupId: profile.groupId || null,
       });
 
+      // No real space could be created, so users/{uid} is where this
+      // account's data lives (the virtual space reads it): the starter
+      // categories have to go there too.
       const personalCategoriesSnapshot = await get(ref(this.db, `users/${userId}/categories`));
       if (!personalCategoriesSnapshot.exists()) {
         const language = profile.language || 'my';
@@ -400,13 +405,25 @@ export class SpaceContextService {
       return virtualPersonalSpaceId;
     }
 
-    const language = profile.language || 'my';
-    const personalCategoriesSnapshot = await get(ref(this.db, `users/${userId}/categories`));
-    if (!personalCategoriesSnapshot.exists()) {
-      await this.categoryService.addDefaultCategories(userId, language);
-    }
-
+    await this.seedPersonalSpaceCategories(userId, personalSpaceId, profile.language || 'my');
     return personalSpaceId;
+  }
+
+  /**
+   * Starter categories for a new personal space, written straight to
+   * space_data (never users/{uid}, which is legacy storage). Skipped when
+   * either place already has categories: an offline signup queues its seeds
+   * to users/{uid}, and the backfill copies those into the space, so seeding
+   * again here would leave every category twice.
+   */
+  private async seedPersonalSpaceCategories(userId: string, spaceId: string, language: string): Promise<void> {
+    const canonicalRef = ref(this.db, `space_data/${spaceId}/categories`);
+    const [canonical, legacy] = await Promise.all([
+      get(query(canonicalRef, limitToFirst(1))),
+      get(query(ref(this.db, `users/${userId}/categories`), limitToFirst(1))),
+    ]);
+    if (canonical.exists() || legacy.exists()) return;
+    await this.categoryService.addDefaultCategories(userId, language, canonicalRef);
   }
 
   async switchSpace(userId: string, spaceId: string): Promise<void> {

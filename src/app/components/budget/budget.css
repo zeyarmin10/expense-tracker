@@ -1225,3 +1225,13 @@ summary.bgt-panel-heading:hover {
     background: var(--surface);
   }
 }
+
+/* The picker sheet uses the Expense category tiles. Two classes so the grid
+   wins over the old list layout (.bgt-cat-picker-list) whatever the order of
+   budget.css and expense.css. */
+.bgt-cat-picker-list.exp-cat-picker-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  align-content: start;
+}

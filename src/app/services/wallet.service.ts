@@ -11,6 +11,7 @@ import { GuardedWriteService } from './guarded-write.service';
 import { OfflineStoreService } from './offline-store.service';
 import { ExpenseService, ServiceIExpense } from './expense';
 import { IncomeService, ServiceIIncome } from './income';
+import { filterByCurrency, filterExactCurrency, isInCurrency } from '../utils/currency-scope';
 import { Debt, DebtService } from './debt.service';
 
 export type WalletType = 'cash' | 'mobile' | 'bank' | 'other';
@@ -22,6 +23,11 @@ export interface Wallet {
   openingBalance: number;
   order: number;
   archived?: boolean;
+  /**
+   * Currency of openingBalance (the profile currency when last saved). In
+   * another currency the opening balance counts as 0; see utils/currency-scope.
+   */
+  currency?: string | null;
   createdAt?: string;
   updatedAt?: string;
   /** Set only on the built-in Cash wallet, which can't be archived or deleted. */
@@ -42,6 +48,8 @@ export interface WalletTransfer {
   amount: number;
   date: string;
   note?: string;
+  /** Profile currency when saved; see utils/currency-scope. */
+  currency?: string | null;
   createdAt?: string;
 }
 
@@ -50,6 +58,11 @@ export interface WalletBalance {
   balance: number;
   /** Expenses, incomes and transfers that touch this wallet. */
   movementCount: number;
+  /**
+   * Some record in any currency points at this wallet, so it can only be
+   * archived, not deleted. movementCount counts only the current currency.
+   */
+  inUse: boolean;
 }
 
 export interface WalletMovement {
@@ -111,12 +124,17 @@ export class WalletService {
 
   private readonly personalProfile$ = this.authService.userProfile$.pipe(
     map(profile => (profile?.uid && isPersonalContext(profile) ? profile : null)),
-    distinctUntilChanged((a, b) => (a?.uid ?? null) === (b?.uid ?? null) && (a?.personalSpaceId ?? null) === (b?.personalSpaceId ?? null)),
+    distinctUntilChanged((a, b) => (a?.uid ?? null) === (b?.uid ?? null)
+      && (a?.personalSpaceId ?? null) === (b?.personalSpaceId ?? null)
+      && (a?.currency ?? null) === (b?.currency ?? null)),
   );
 
   /** Every wallet, archived ones included, sorted. Always contains the Cash wallet. Empty outside a personal space. */
   readonly wallets$: Observable<Wallet[]> = combineLatest([this.personalProfile$, this.network.isOnline$]).pipe(
-    switchMap(([profile]) => profile ? this.readCollection<Wallet>(profile, 'wallets') : of(null)),
+    switchMap(([profile]) => profile
+      ? this.readCollection<Wallet>(profile, 'wallets').pipe(map(records => records.map(w =>
+        isInCurrency(w.currency, profile.currency) ? w : { ...w, openingBalance: 0 })))
+      : of(null)),
     map(records => records === null ? [] : this.withDefaultWallet(records)),
     shareReplay({ bufferSize: 1, refCount: true }),
   );
@@ -125,9 +143,17 @@ export class WalletService {
     map(wallets => wallets.filter(w => !w.archived)),
   );
 
-  readonly transfers$: Observable<WalletTransfer[]> = combineLatest([this.personalProfile$, this.network.isOnline$]).pipe(
-    switchMap(([profile]) => profile ? this.readCollection<WalletTransfer>(profile, 'transfers') : of([])),
-    map(records => (records || [])
+  /** Every transfer and adjustment in every currency; only for wallet usage, never for totals. */
+  private readonly allTransfers$: Observable<{ currency: string | null; list: WalletTransfer[] }> =
+    combineLatest([this.personalProfile$, this.network.isOnline$]).pipe(
+      switchMap(([profile]) => profile
+        ? this.readCollection<WalletTransfer>(profile, 'transfers').pipe(map(list => ({ currency: profile.currency || null, list })))
+        : of({ currency: null, list: [] as WalletTransfer[] })),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
+
+  readonly transfers$: Observable<WalletTransfer[]> = this.allTransfers$.pipe(
+    map(({ currency, list }) => filterByCurrency(list, currency)
       .map(t => ({ ...t, amount: Number(t.amount) || 0 }))
       .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''))),
     shareReplay({ bufferSize: 1, refCount: true }),
@@ -146,10 +172,22 @@ export class WalletService {
           this.incomeService.getIncomes(),
           this.transfers$,
           this.debtService.debts$,
+          this.allTransfers$,
+          this.debtService.allDebts$,
         ]).pipe(
-          map(([wallets, expenses, incomes, transfers, debts]) => {
-            const data: WalletLedgerData = { wallets, expenses, incomes, transfers, debts };
-            return { balances: this.computeBalances(data), data };
+          map(([wallets, expenses, incomes, transfers, debts, allTransfers, allDebts]) => {
+            // Only records in the profile's currency, the same rule as the
+            // Dashboard and Expense Overview: after a currency change, old MMK
+            // amounts added to a USD balance made it meaningless.
+            const data: WalletLedgerData = {
+              wallets,
+              expenses: filterExactCurrency(expenses, profile.currency),
+              incomes: filterExactCurrency(incomes, profile.currency),
+              transfers,
+              debts,
+            };
+            const inUse = this.walletIdsInUse(expenses, incomes, allTransfers.list, allDebts);
+            return { balances: this.computeBalances(data, inUse), data };
           }),
         );
       }),
@@ -158,7 +196,7 @@ export class WalletService {
 
   readonly balances$: Observable<WalletBalance[]> = this.ledger$.pipe(map(l => l.balances));
 
-  computeBalances(data: WalletLedgerData): WalletBalance[] {
+  computeBalances(data: WalletLedgerData, inUse: ReadonlySet<string> = new Set()): WalletBalance[] {
     const totals = new Map<string, { balance: number; count: number }>(
       data.wallets.map(w => [w.id, { balance: Number(w.openingBalance) || 0, count: 0 }]),
     );
@@ -172,7 +210,27 @@ export class WalletService {
       wallet,
       balance: totals.get(wallet.id)?.balance ?? 0,
       movementCount: totals.get(wallet.id)?.count ?? 0,
+      inUse: inUse.has(wallet.id) || (totals.get(wallet.id)?.count ?? 0) > 0,
     }));
+  }
+
+  /** Wallet ids any record points at, in every currency. */
+  private walletIdsInUse(
+    expenses: { walletId?: string | null }[],
+    incomes: { walletId?: string | null }[],
+    transfers: WalletTransfer[],
+    debts: Debt[],
+  ): Set<string> {
+    const ids = new Set<string>();
+    const add = (id: string | null | undefined) => { if (id) ids.add(id); };
+    expenses.forEach(e => add(e.walletId));
+    incomes.forEach(i => add(i.walletId));
+    transfers.forEach(t => { add(t.fromWalletId); add(t.toWalletId); });
+    debts.forEach(d => {
+      add(d.walletId);
+      Object.values(d.payments || {}).forEach(p => add(p.walletId));
+    });
+    return ids;
   }
 
   /** Newest first. */
@@ -253,6 +311,7 @@ export class WalletService {
       name: data.name.trim(),
       type: data.type,
       openingBalance: Number(data.openingBalance) || 0,
+      currency: profile.currency || null,
     };
     if (walletId) {
       const existing = (await firstValueFrom(this.wallets$)).find(w => w.id === walletId);
@@ -306,6 +365,7 @@ export class WalletService {
       amount,
       date: data.date,
       note: (data.note || '').trim(),
+      currency: profile.currency || null,
       createdAt: new Date().toISOString(),
     });
   }

@@ -26,8 +26,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   LucideAngularModule, LucideIconData,
   Save, ChevronDown, TriangleAlert, PiggyBank, ShoppingCart, ListChecks,
-  ChartColumn, Wallet, Plus, X, Search, Check, CalendarDays, CalendarRange,
-} from 'lucide-angular';
+  ChartColumn, Wallet, Plus, X, Search, Check, CalendarDays, CalendarRange, LayoutGrid } from 'lucide-angular';
 import { Chart, registerables } from 'chart.js';
 import { AuthService } from '../../services/auth';
 import {
@@ -118,6 +117,9 @@ const DESKTOP_BREAKPOINT = 992;
 
 
 import { AmountInputComponent } from '../common/amount-input/amount-input.component';
+/** Categories shown as tiles in the form, after "All categories" and before the "All" picker tile. */
+const QUICK_BUDGET_TILES = 6;
+
 @Component({
   selector: 'app-budget',
   standalone: true,
@@ -205,6 +207,7 @@ export class BudgetComponent implements OnInit, OnDestroy {
   readonly iconX = X;
   readonly iconSearch = Search;
   readonly iconCheck = Check;
+  readonly iconLayoutGrid = LayoutGrid;
   readonly iconCalendarDays = CalendarDays;
   readonly iconCalendarRange = CalendarRange;
 
@@ -358,7 +361,9 @@ export class BudgetComponent implements OnInit, OnDestroy {
   }
 
   private positionBudgetPicker(event: MouseEvent): void {
-    const trigger = event.currentTarget as HTMLElement;
+    // Anchor the desktop dropdown to the whole tile grid, not the small tile.
+    const tile = event.currentTarget as HTMLElement;
+    const trigger = (tile.closest('.exp-cat-grid') as HTMLElement | null) || tile;
     const dialog = trigger.closest('.bgt-add-modal-sheet');
     if (!dialog || window.innerWidth < 992) return;
     const triggerRect = trigger.getBoundingClientRect();
@@ -377,6 +382,23 @@ export class BudgetComponent implements OnInit, OnDestroy {
     if (!target?.closest('#budget-category-picker, [aria-controls="budget-category-picker"]')) {
       this.closeCategoryPicker(true);
     }
+  }
+
+  /**
+   * The form's tiles, as in the Expense form (4 × 2): "All categories", six
+   * categories, then the "All" tile that opens the picker. A category picked
+   * there takes the sixth spot, so the choice always shows.
+   */
+  get quickBudgetCategories(): { id?: string; name: string; icon?: string }[] {
+    const all = this.categories.find(c => c.id === 'all');
+    if (!all) return [];
+    const selected = this.budgetForm.get('category')?.value;
+    let list: { id?: string; name: string; icon?: string }[] = this.categoryList.slice(0, QUICK_BUDGET_TILES);
+    if (selected && selected !== 'all' && !list.some(c => c.id === selected)) {
+      const picked = this.categoryList.find(c => c.id === selected);
+      if (picked) list = [...list.slice(0, QUICK_BUDGET_TILES - 1), picked];
+    }
+    return [all, ...list];
   }
 
   selectBudgetCategory(categoryId: string): void {

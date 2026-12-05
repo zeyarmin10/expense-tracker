@@ -252,22 +252,20 @@
             [placeholder]="'CUSTOM_SELECT_SEARCH' | translate" [attr.aria-label]="'CUSTOM_SELECT_SEARCH' | translate"
             class="bgt-cat-picker-search-input" />
         </div>
-        <div class="bgt-cat-picker-list">
-          <p class="bgt-cat-picker-empty" *ngIf="filteredPickerCategories.length === 0">
+        <div class="bgt-cat-picker-list exp-cat-picker-list">
+          <p class="bgt-cat-picker-empty exp-cat-picker-empty" *ngIf="filteredPickerCategories.length === 0">
             {{ 'CUSTOM_SELECT_NO_RESULTS' | translate }}
           </p>
-          <button *ngFor="let cat of filteredPickerCategories; trackBy: trackByCategoryName" type="button" class="bgt-cat-picker-item"
-            [class.bgt-cat-picker-item-selected]="budgetForm.get('category')?.value === cat.id"
+          <button *ngFor="let cat of filteredPickerCategories; trackBy: trackByCategoryName" type="button" class="exp-cat-tile"
+            [class.is-selected]="budgetForm.get('category')?.value === cat.id"
             [attr.aria-pressed]="budgetForm.get('category')?.value === cat.id"
             [style.--cat-hue]="cat.id === 'all' ? null : getIconHueForCategoryId(cat.id)"
             (click)="selectBudgetCategory(cat.id || '')">
-            <span class="bgt-cat-picker-item-icon" aria-hidden="true">
-              <img *ngIf="getIconUrlForCategoryId(cat.id) as iconUrl; else pickerIcon" [src]="iconUrl" alt="" class="bgt-picker-image" />
-              <ng-template #pickerIcon><lucide-icon [img]="getIconForCategoryId(cat.id)" [size]="15"></lucide-icon></ng-template>
+            <span class="exp-cat-tile-icon" aria-hidden="true">
+              <img *ngIf="getIconUrlForCategoryId(cat.id) as iconUrl; else pickerIcon" [src]="iconUrl" alt="" class="cat-img-icon" />
+              <ng-template #pickerIcon><lucide-icon [img]="getIconForCategoryId(cat.id)" [size]="20"></lucide-icon></ng-template>
             </span>
-            <span class="bgt-cat-picker-item-label">{{ cat.name }}</span>
-            <lucide-icon *ngIf="budgetForm.get('category')?.value === cat.id" [img]="iconCheck" [size]="16"
-              class="bgt-cat-picker-item-check" aria-hidden="true"></lucide-icon>
+            <span class="exp-cat-tile-label">{{ cat.name }}</span>
           </button>
         </div>
       </div>
@@ -297,19 +295,29 @@
           </div>
         </fieldset>
 
-        <div class="bgt-form-field">
-          <span id="budget-category-label" class="bgt-field-label">{{ 'CATEGORY' | translate }}</span>
-          <button #budgetCategoryButton type="button" class="bgt-cat-select-trigger" aria-controls="budget-category-picker"
-            [attr.aria-expanded]="isCategoryPickerOpen" aria-labelledby="budget-category-label budget-category-value"
-            (click)="openCategoryPicker($event)">
-            <span class="bgt-cat-select-trigger-icon" [style.--cat-hue]="getIconHueForCategoryId(budgetForm.get('category')?.value)" aria-hidden="true">
-              <img *ngIf="getIconUrlForCategoryId(budgetForm.get('category')?.value) as iconUrl; else formCategoryIcon"
-                [src]="iconUrl" alt="" class="bgt-picker-image" />
-              <ng-template #formCategoryIcon><lucide-icon [img]="getIconForCategoryId(budgetForm.get('category')?.value)" [size]="15"></lucide-icon></ng-template>
-            </span>
-            <span id="budget-category-value" class="bgt-cat-select-trigger-value">{{ selectedCategoryName }}</span>
-            <lucide-icon [img]="iconChevronDown" [size]="15" class="bgt-cat-select-trigger-chevron" aria-hidden="true"></lucide-icon>
-          </button>
+        <!-- Category tiles, the same as the Expense form: "All categories",
+             six categories, then "More", which opens the full picker. -->
+        <div class="bgt-form-field exp-cat-grid" role="group" [attr.aria-label]="'CATEGORY' | translate">
+          <span class="exp-cat-grid-label">{{ 'CATEGORY' | translate }}</span>
+          <div class="exp-cat-grid-tiles">
+            <button type="button" class="exp-cat-tile" *ngFor="let cat of quickBudgetCategories; trackBy: trackByCategoryName"
+              [class.is-selected]="budgetForm.get('category')?.value === cat.id"
+              [attr.aria-pressed]="budgetForm.get('category')?.value === cat.id"
+              [style.--cat-hue]="cat.id === 'all' ? null : getIconHueForCategoryId(cat.id)"
+              (click)="selectBudgetCategory(cat.id || '')">
+              <span class="exp-cat-tile-icon" aria-hidden="true">
+                <img *ngIf="getIconUrlForCategoryId(cat.id) as iconUrl; else quickIcon" [src]="iconUrl" alt="" class="cat-img-icon" />
+                <ng-template #quickIcon><lucide-icon [img]="getIconForCategoryId(cat.id)" [size]="20"></lucide-icon></ng-template>
+              </span>
+              <span class="exp-cat-tile-label">{{ cat.name }}</span>
+            </button>
+            <button #budgetCategoryButton type="button" class="exp-cat-tile exp-cat-tile-quiet" *ngIf="categoryList.length"
+              aria-controls="budget-category-picker" [attr.aria-expanded]="isCategoryPickerOpen"
+              (click)="openCategoryPicker($event)">
+              <span class="exp-cat-tile-icon" aria-hidden="true"><lucide-icon [img]="iconLayoutGrid" [size]="20"></lucide-icon></span>
+              <span class="exp-cat-tile-label">{{ 'ALL' | translate }}</span>
+            </button>
+          </div>
         </div>
 
         <div class="bgt-form-field">

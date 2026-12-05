@@ -14,6 +14,7 @@ import { OfflineStoreService } from './offline-store.service';
 import { ExpenseService } from './expense';
 import { IncomeService } from './income';
 import { localDateKey } from './debt.service';
+import { filterByCurrency } from '../utils/currency-scope';
 
 export type RecurringKind = 'expense' | 'income';
 export type RecurringFrequency = 'weekly' | 'monthly' | 'yearly';
@@ -32,6 +33,12 @@ export interface RecurringRule {
   /** Total per occurrence. */
   amount: number;
   walletId?: string;
+  /**
+   * Profile currency when the rule was made. A rule in another currency is
+   * hidden and doesn't run, so it can't post MMK amounts as dollars; see
+   * utils/currency-scope.
+   */
+  currency?: string | null;
   frequency: RecurringFrequency;
   /** First occurrence; fixes the weekday / day of month / date of year. */
   startDate: string;
@@ -125,7 +132,9 @@ export class RecurringService {
 
   private readonly personalProfile$ = this.authService.userProfile$.pipe(
     map(profile => (profile?.uid && isPersonalContext(profile) ? profile : null)),
-    distinctUntilChanged((a, b) => (a?.uid ?? null) === (b?.uid ?? null) && (a?.personalSpaceId ?? null) === (b?.personalSpaceId ?? null)),
+    distinctUntilChanged((a, b) => (a?.uid ?? null) === (b?.uid ?? null)
+      && (a?.personalSpaceId ?? null) === (b?.personalSpaceId ?? null)
+      && (a?.currency ?? null) === (b?.currency ?? null)),
   );
 
   /** Today's key; refreshed when the app returns to the foreground (it may have been open past midnight). */
@@ -134,7 +143,9 @@ export class RecurringService {
 
   /** Every rule, sorted by next date. [] outside a personal space. */
   readonly rules$: Observable<RecurringRule[]> = combineLatest([this.personalProfile$, this.network.isOnline$]).pipe(
-    switchMap(([profile]) => (profile ? this.readRules(profile) : of([] as RecurringRule[]))),
+    switchMap(([profile]) => (profile
+      ? this.readRules(profile).pipe(map(rules => filterByCurrency(rules, profile.currency)))
+      : of([] as RecurringRule[]))),
     map(rules => rules
       // No mode means 'confirm': never add an entry the user didn't ask for.
       .map(r => ({ ...r, amount: Number(r.amount) || 0, mode: r.mode === 'auto' ? 'auto' as const : 'confirm' as const }))
@@ -179,6 +190,7 @@ export class RecurringService {
       title: (input.title || '').trim(),
       amount: Number(input.amount) || 0,
       nextDate: occurrenceAfter(input, input.startDate),
+      currency: profile.currency || null,
       createdAt: now,
       updatedAt: now,
     }));

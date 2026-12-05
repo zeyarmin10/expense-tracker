@@ -331,17 +331,13 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.provisionalProfileUserId = user.uid;
       }
       profile = newUserProfile; // use the new profile
-      // Don't block navigation on these — the dashboard reads categories via a
+      // Don't block navigation on this — the dashboard reads categories via a
       // live RTDB listener, so they can arrive a moment after the user lands
-      // there. Sequenced (not parallel) because ensurePersonalSpace also
-      // seeds default categories when none exist yet — racing the two would
-      // write the defaults twice.
+      // there. ensurePersonalSpace creates the space and seeds the starter
+      // categories into space_data; they are no longer written to the legacy
+      // users/{uid}/categories path first.
       if (!provisionedLocally) {
-        this.categoryService.addDefaultCategories(user.uid, this.currentLang)
-          .catch((error) => {
-            console.error('Failed to create default categories:', error);
-          })
-          .then(() => this.spaceContextService.ensurePersonalSpace(user.uid))
+        this.spaceContextService.ensurePersonalSpace(user.uid)
           .catch((error) => {
             // Non-fatal: every consumer falls back to the virtual personal
             // space (personal:{uid}) until a real one exists.

@@ -57,6 +57,34 @@ android/  resources/        Capacitor native project and icon/splash sources
   `styleUrls`). Global tokens and light mode (`body.light-mode`) are in `src/styles.css`. Tailwind is
   available only as utilities.
 
+## Money rules (every feature that reads or adds up amounts)
+
+These are how the existing screens already behave. New features must follow them, at the point where the
+collection is read, so every screen built on top gets the same answer.
+
+- **One currency at a time.** Records keep the currency they were saved in (`currency`), and screens count
+  only records in the profile's current currency. Never add amounts across currencies. Use
+  `utils/currency-scope.ts`:
+  - expenses, incomes and budgets: `filterExactCurrency`, the exact match the Dashboard and Expense Overview
+    have always used
+  - wallets, transfers, debts, goals and recurring rules: `filterByCurrency` / `isInCurrency`, where a
+    record without `currency` (saved before 2026-12-05) counts as the current one
+  A new collection that holds amounts stamps `currency: profile.currency` on create, and its read stream's
+  `distinctUntilChanged` on the profile must include `currency`, so a currency change re-reads it.
+- **"Is it still used?" checks look at every currency.** For example, a wallet with only MMK records is
+  still in use while the profile is on USD (`WalletBalance.inUse`, built from `allDebts$` and the unfiltered
+  transfers). Never add up amounts from those unfiltered streams.
+- **Voided records don't exist.** `status: 'void'` is filtered out in `getExpenses()` / `getIncomes()`. Read
+  through those services, never the raw path.
+- **Derived, not stored.** Balances, progress, streaks and stock are computed from the records each time.
+  There are no running counters.
+- **Local dates.** Date keys are local `YYYY-MM-DD` (`localDateKey()` in `debt.service.ts`), never
+  `toISOString().slice(0, 10)`: that is UTC, and in Myanmar (+6:30) it gives yesterday before 6:30 AM.
+- **Personal-only features** (wallets, debts, goals, recurring, streak) return empty outside the
+  personal space (`isPersonalContext`). Group and shop spaces don't change.
+- **Scheduled or background writes** (recurring entries) use deterministic ids with
+  `GuardedWriteService.setIfMissing`, so a second device or a retry can't post the same entry twice.
+
 ## Conventions
 
 - **i18n:** every user-facing string is a translation key. Add each new key to **all five** files in

@@ -200,6 +200,11 @@ export class WalletsComponent implements OnDestroy {
     return `WALLET_TYPE_${type.toUpperCase()}`;
   }
 
+  /** An example name that fits the chosen type (a bank name under Bank, and so on). */
+  get namePlaceholderKey(): string {
+    return `WALLET_NAME_PLACEHOLDER_${this.walletType.toUpperCase()}`;
+  }
+
   get nameSuggestions(): string[] {
     return NAME_SUGGESTIONS[this.walletType] || [];
   }
@@ -385,7 +390,7 @@ export class WalletsComponent implements OnDestroy {
 
   async deleteWallet(balance: WalletBalance): Promise<void> {
     const wallet = balance.wallet;
-    if (wallet.isDefault || balance.movementCount > 0) return;
+    if (wallet.isDefault || balance.inUse) return;
     const result = await Swal.fire({
       title: this.translate.instant('CONFIRM_DELETE_TITLE'),
       text: this.translate.instant('WALLET_DELETE_CONFIRM', { name: this.displayName(wallet) }),

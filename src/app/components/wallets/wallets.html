@@ -137,7 +137,7 @@
         <label class="wal-label" for="wal-name">{{ 'WALLET_NAME_LABEL' | translate }}</label>
         <input id="wal-name" name="walletName" type="text" class="wal-input" maxlength="50" autocomplete="off"
           [(ngModel)]="walletName" (blur)="walletNameTouched = true"
-          [placeholder]="editingWallet?.isDefault ? ('WALLET_DEFAULT_CASH' | translate) : ('WALLET_NAME_PLACEHOLDER' | translate)" />
+          [placeholder]="editingWallet?.isDefault ? ('WALLET_DEFAULT_CASH' | translate) : (namePlaceholderKey | translate)" />
         <div class="wal-suggestions" *ngIf="nameSuggestions.length && !editingWallet">
           <button type="button" class="kw-pill kw-tone" *ngFor="let s of nameSuggestions" [style.--tone]="suggestionTone(s)"
             [class.selected]="walletName === s" (click)="useSuggestion(s)">{{ s }}</button>
@@ -229,7 +229,7 @@
           <lucide-icon [img]="d.wallet.archived ? iconRestore : iconArchive" [size]="16" aria-hidden="true"></lucide-icon>
           <span class="wal-action-label">{{ (d.wallet.archived ? 'WALLET_RESTORE' : 'WALLET_ARCHIVE') | translate }}</span>
         </button>
-        <button type="button" class="wal-action wal-action-icon wal-action-danger" *ngIf="!d.wallet.isDefault && d.movementCount === 0" (click)="deleteWallet(d)" [title]="'DELETE_BUTTON' | translate" [attr.aria-label]="'DELETE_BUTTON' | translate">
+        <button type="button" class="wal-action wal-action-icon wal-action-danger" *ngIf="!d.wallet.isDefault && !d.inUse" (click)="deleteWallet(d)" [title]="'DELETE_BUTTON' | translate" [attr.aria-label]="'DELETE_BUTTON' | translate">
           <lucide-icon [img]="iconDelete" [size]="16" aria-hidden="true"></lucide-icon><span class="wal-action-label">{{ 'DELETE_BUTTON' | translate }}</span>
         </button>
       </div>

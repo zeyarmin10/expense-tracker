@@ -243,6 +243,8 @@ export class SpaceDataService {
         await this.backfillCollection(spaceId, 'transfers', migrationProfile);
         await this.backfillCollection(spaceId, 'debts', migrationProfile);
         await this.backfillCollection(spaceId, 'recurring', migrationProfile);
+        await this.backfillCollection(spaceId, 'noSpend', migrationProfile);
+        await this.backfillCollection(spaceId, 'goals', migrationProfile);
       }
       this.ensuredSpaces.add(spaceId);
     } catch (error: any) {

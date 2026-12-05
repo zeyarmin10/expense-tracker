@@ -8,6 +8,7 @@ import { isPersonalContext, UserProfile } from './user-data';
 import { PersonalOfflineDataService } from './personal-offline-data.service';
 import { NetworkService } from './network.service';
 import { GuardedWriteService } from './guarded-write.service';
+import { filterByCurrency } from '../utils/currency-scope';
 import { OfflineStoreService } from './offline-store.service';
 
 export type DebtDirection = 'lent' | 'borrowed';
@@ -31,6 +32,8 @@ export interface Debt {
   note?: string;
   /** Wallet the money left (lent) or arrived in (borrowed). */
   walletId?: string;
+  /** Profile currency when the debt was saved; see utils/currency-scope. */
+  currency?: string | null;
   payments?: Record<string, DebtPayment>;
   createdAt?: string;
   updatedAt?: string;
@@ -73,13 +76,30 @@ export class DebtService {
 
   private readonly personalProfile$ = this.authService.userProfile$.pipe(
     map(profile => (profile?.uid && isPersonalContext(profile) ? profile : null)),
-    distinctUntilChanged((a, b) => (a?.uid ?? null) === (b?.uid ?? null) && (a?.personalSpaceId ?? null) === (b?.personalSpaceId ?? null)),
+    distinctUntilChanged((a, b) => (a?.uid ?? null) === (b?.uid ?? null)
+      && (a?.personalSpaceId ?? null) === (b?.personalSpaceId ?? null)
+      && (a?.currency ?? null) === (b?.currency ?? null)),
   );
 
-  /** Raw records; [] outside a personal space. */
-  readonly debts$: Observable<Debt[]> = combineLatest([this.personalProfile$, this.network.isOnline$]).pipe(
-    switchMap(([profile]) => (profile ? this.readDebts(profile) : of([] as Debt[]))),
-    map(debts => debts.map(d => ({ ...d, amount: Number(d.amount) || 0 }))),
+  private readonly read$ = combineLatest([this.personalProfile$, this.network.isOnline$]).pipe(
+    switchMap(([profile]) => (profile
+      ? this.readDebts(profile).pipe(map(list => ({
+        currency: profile.currency,
+        debts: list.map(d => ({ ...d, amount: Number(d.amount) || 0 })),
+      })))
+      : of({ currency: null as string | null, debts: [] as Debt[] }))),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
+
+  /**
+   * Every debt in every currency. Only for "is this wallet still used?":
+   * amounts from here must never be added up.
+   */
+  readonly allDebts$: Observable<Debt[]> = this.read$.pipe(map(r => r.debts));
+
+  /** Raw records in the profile's currency; [] outside a personal space. */
+  readonly debts$: Observable<Debt[]> = this.read$.pipe(
+    map(r => filterByCurrency(r.debts, r.currency)),
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
@@ -137,7 +157,9 @@ export class DebtService {
     if (debtId) {
       await this.write(profile, 'update', debtId, { ...fields, updatedAt: now });
     } else {
-      await this.write(profile, 'set', this.personalOfflineData.createRecordId('debts'), { ...fields, createdAt: now });
+      await this.write(profile, 'set', this.personalOfflineData.createRecordId('debts'), {
+        ...fields, currency: profile.currency || null, createdAt: now,
+      });
     }
   }
 

@@ -1,3 +1,4 @@
+import { clampAmountDigits } from '../../utils/amount-limit';
 import { BrandLoaderComponent } from '../common/brand-loader/brand-loader.component';
 import {
   Component,
@@ -373,6 +374,7 @@ export class Purchase implements OnInit, OnDestroy {
     let raw = input.value.replace(/[^\d.]/g, '');
     const parts = raw.split('.');
     if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
+    raw = clampAmountDigits(raw);
     line.price = parseFloat(raw.replace(/,/g, '')) || 0;
     const intPart = (raw.split('.')[0] || '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     const decPart = raw.includes('.') ? '.' + (raw.split('.')[1] || '') : '';

@@ -501,16 +501,6 @@ export class CategoryService {
     return snapshot.exists();
   }
 
-  private async checkAndAddDefaultCategories(userId: string): Promise<void> {
-    const categories$ = this.getCategories();
-    const existingCategories = await firstValueFrom(categories$.pipe(take(1)));
-
-    if (existingCategories.length === 0) {
-      const currentLang = this.translateService.currentLang || 'my';
-      await this.addDefaultCategories(userId, currentLang);
-    }
-  }
-
   async addDefaultCategories(userId: string, language: string, categoriesRef?: DatabaseReference): Promise<void> {
     const targetRef = categoriesRef || this.getCategoriesRef(userId);
     await Promise.all(DEFAULT_CATEGORY_SEEDS.map((seed) => {

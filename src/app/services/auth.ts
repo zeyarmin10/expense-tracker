@@ -594,6 +594,15 @@ export class AuthService {
       }
     }
 
+    // Push tokens and reminder settings live outside users/{uid}. Left behind,
+    // the daily-reminder cron keeps sending to a deleted account, and the
+    // streak copy (lastEntryDate, streakDays) outlives the account. Best
+    // effort: the account deletion goes ahead even if this fails.
+    await Promise.all([
+      this.db.database.ref(`notification_tokens/${uid}`).remove(),
+      this.db.database.ref(`notification_settings/${uid}`).remove(),
+    ]).catch(error => console.warn('Notification cleanup skipped:', error));
+
     // Delete user profile node
     await userDataService.deleteUserData(uid);
 

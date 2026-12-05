@@ -42,12 +42,23 @@
   /* Room for the clear button on the right, mirrored on the left to keep
      the number centred. */
   padding: 0.15rem 2.2rem 0;
+  /* Never wider than the card: a long number used to push the whole sheet
+     sideways on a phone. */
+  min-width: 0;
+  overflow: hidden;
 }
 
 .amt-sizer {
   display: inline-grid;
+  /* One column no wider than the sizer, and the sizer no wider than the row
+     minus the currency name: a number too long for the phone keeps its size
+     and scrolls inside the field, like any text input, instead of shrinking
+     or spilling out. */
+  grid-template-columns: minmax(0, 1fr);
+  flex: 0 1 auto;
   min-width: 2ch;
   max-width: 100%;
+  overflow: hidden;
   font-size: clamp(1.6rem, 7vw, 1.9rem);
   font-weight: 700;
   line-height: 1.2;

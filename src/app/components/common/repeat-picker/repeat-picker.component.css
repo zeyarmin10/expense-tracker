@@ -1,5 +1,9 @@
 :host {
   display: block;
+  /* scrollIntoView stops short of the sticky Save footer in the phone forms
+     (about 100px plus the safe area), so the opened options aren't hidden
+     behind it. */
+  scroll-margin-bottom: calc(env(safe-area-inset-bottom, 0px) + 7rem);
 }
 
 .rp {

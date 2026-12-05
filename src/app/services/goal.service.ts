@@ -10,6 +10,7 @@ import { NetworkService } from './network.service';
 import { GuardedWriteService } from './guarded-write.service';
 import { OfflineStoreService } from './offline-store.service';
 import { localDateKey } from './debt.service';
+import { filterByCurrency } from '../utils/currency-scope';
 
 /** Money put towards a goal (positive) or taken back out (negative). */
 export interface GoalEntry {
@@ -25,6 +26,8 @@ export interface Goal {
   /** Optional "by" date, 'YYYY-MM-DD'. */
   deadline?: string | null;
   entries?: Record<string, GoalEntry>;
+  /** Profile currency when the goal was saved; see utils/currency-scope. */
+  currency?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -66,11 +69,15 @@ export class GoalService {
 
   private readonly personalProfile$ = this.authService.userProfile$.pipe(
     map(profile => (profile?.uid && isPersonalContext(profile) ? profile : null)),
-    distinctUntilChanged((a, b) => (a?.uid ?? null) === (b?.uid ?? null) && (a?.personalSpaceId ?? null) === (b?.personalSpaceId ?? null)),
+    distinctUntilChanged((a, b) => (a?.uid ?? null) === (b?.uid ?? null)
+      && (a?.personalSpaceId ?? null) === (b?.personalSpaceId ?? null)
+      && (a?.currency ?? null) === (b?.currency ?? null)),
   );
 
   readonly goals$: Observable<Goal[]> = combineLatest([this.personalProfile$, this.network.isOnline$]).pipe(
-    switchMap(([profile]) => (profile ? this.readGoals(profile) : of([] as Goal[]))),
+    switchMap(([profile]) => (profile
+      ? this.readGoals(profile).pipe(map(goals => filterByCurrency(goals, profile.currency)))
+      : of([] as Goal[]))),
     map(goals => goals.map(g => ({ ...g, targetAmount: Number(g.targetAmount) || 0 }))),
     shareReplay({ bufferSize: 1, refCount: true }),
   );
@@ -128,7 +135,9 @@ export class GoalService {
     if (goalId) {
       await this.write(profile, 'update', goalId, { ...fields, updatedAt: now });
     } else {
-      await this.write(profile, 'set', this.personalOfflineData.createRecordId('goals'), { ...fields, createdAt: now });
+      await this.write(profile, 'set', this.personalOfflineData.createRecordId('goals'), {
+        ...fields, currency: profile.currency || null, createdAt: now,
+      });
     }
   }
 

@@ -8,6 +8,7 @@ import { LucideAngularModule, X } from 'lucide-angular';
 import { FormatService } from '../../../services/format.service';
 import { AMOUNT_STEPS, AMOUNT_STEPS_DEFAULT } from '../../../core/constants/app.constants';
 import { toAsciiDigits } from '../../../utils/local-digits';
+import { MAX_AMOUNT, clampAmountDigits } from '../../../utils/amount-limit';
 
 /** What the form control holds: a number, or '' while the field is empty. */
 export type AmountValue = number | '';
@@ -105,7 +106,8 @@ export class AmountInputComponent implements ControlValueAccessor {
     let raw = toAsciiDigits(input.value).replace(/[^\d.]/g, '');
     const parts = raw.split('.');
     if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
-    const intPart = (raw.split('.')[0] || '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    raw = clampAmountDigits(raw);
+    const intPart = (raw.split('.')[0] || '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     const decPart = raw.includes('.') ? '.' + (raw.split('.')[1] || '').slice(0, 2) : '';
     this.display = intPart + decPart;
     // Local digits go back in as they were typed; the app-wide local-digit
@@ -123,6 +125,8 @@ export class AmountInputComponent implements ControlValueAccessor {
   addStep(step: number): void {
     if (this.disabled) return;
     const next = Math.round(((typeof this.value === 'number' ? this.value : 0) + step) * 100) / 100;
+    // A step that would pass the nine-digit limit does nothing.
+    if (next > MAX_AMOUNT) return;
     this.set(next);
   }
 

@@ -9,6 +9,7 @@ import { BudgetService } from './budget';
 import {
   Insight, MonthlyRecap, RECAP_DAYS, computeInsights, computeRecap, monthKey,
 } from '../utils/insights';
+import { filterExactCurrency } from '../utils/currency-scope';
 
 const RECAP_SEEN_KEY = 'kw.recapSeen';
 
@@ -51,8 +52,8 @@ export class InsightsService {
       const now = new Date();
       const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
       const end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
-      const inCurrency = <T extends { currency?: string }>(list: T[]) =>
-        list.filter(r => !r.currency || r.currency === scope.currency);
+      // The Dashboard's rule: the currency must match exactly.
+      const inCurrency = <T extends { currency?: string }>(list: T[]) => filterExactCurrency(list, scope.currency);
       return combineLatest([
         this.expenseService.getExpenses(start, end).pipe(startWith([])),
         this.incomeService.getIncomes(start, end).pipe(startWith([])),
