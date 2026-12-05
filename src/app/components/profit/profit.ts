@@ -36,6 +36,7 @@ import { ServiceIIncome, IncomeService } from '../../services/income';
 import { DEFAULT_WALLET_ID, WalletService } from '../../services/wallet.service';
 import { WalletPickerComponent } from '../common/wallet-picker/wallet-picker.component';
 import { RepeatPickerComponent, RepeatSettings } from '../common/repeat-picker/repeat-picker.component';
+import { AmountInputComponent } from '../common/amount-input/amount-input.component';
 import { RecurringService } from '../../services/recurring.service';
 import { CategoryService, ServiceICategory } from '../../services/category';
 import { LucideAngularModule } from 'lucide-angular';
@@ -106,6 +107,7 @@ interface IncomeDateGroup {
     MobileFullscreenOverlayComponent,
     WalletPickerComponent,
     RepeatPickerComponent,
+    AmountInputComponent,
   ],
   providers: [DatePipe],
   templateUrl: './profit.html',
@@ -279,31 +281,6 @@ export class Profit implements OnInit, OnDestroy {
   readonly iconCalendarDays = CalendarDays;
   readonly iconTrendingUp = TrendingUp;
   readonly iconTrendingDown = TrendingDown;
-
-  // ── Comma formatting ──────────────────────────
-  incomeAmountDisplay: string = '';
-
-  formatWithCommas(value: number | string | null): string {
-    if (value === null || value === undefined || value === '') return '';
-    const num = typeof value === 'string' ? parseFloat(value.replace(/,/g, '')) : value;
-    if (isNaN(num)) return '';
-    const parts = num.toString().split('.');
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    return parts.join('.');
-  }
-
-  onIncomeAmountInput(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    let raw = input.value.replace(/[^\d.]/g, '');
-    const parts = raw.split('.');
-    if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
-    const numericValue = parseFloat(raw.replace(/,/g, '')) || null;
-    this.incomeForm.get('amount')?.setValue(numericValue, { emitEvent: true });
-    const intPart = (raw.split('.')[0] || '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const decPart = raw.includes('.') ? '.' + (raw.split('.')[1] || '') : '';
-    this.incomeAmountDisplay = intPart + decPart;
-    input.value = this.incomeAmountDisplay;
-  }
 
   formatCount(n: number): string {
     return this.formatService.formatCount(n);
@@ -813,7 +790,6 @@ export class Profit implements OnInit, OnDestroy {
       return;
     }
     this.editingIncome = income;
-    this.incomeAmountDisplay = income.amount > 0 ? this.formatWithCommas(income.amount) : '';
     this.incomeForm.patchValue({
       description: income.description || '',
       amount: income.amount,
@@ -876,7 +852,6 @@ export class Profit implements OnInit, OnDestroy {
   resetForm(): void {
     const defaultCurrency = this.userProfile?.currency || 'MMK';
     this.editingIncome = null;
-    this.incomeAmountDisplay = '';
     this.repeatSettings = null;
     this.incomeForm.reset({
       description: '',

@@ -60,6 +60,41 @@
         </div>
       </div>
 
+      <!-- Category tiles shared by the quick and full expense forms: the most
+           used categories one tap away; "All" opens the full picker. -->
+      <ng-template #categoryTiles>
+        <div class="exp-cat-grid" role="group" [attr.aria-label]="'EXPENSE_CATEGORY_LABEL' | translate">
+          <span class="exp-cat-grid-label">{{ 'EXPENSE_CATEGORY_LABEL' | translate }}</span>
+          <div class="exp-cat-grid-tiles">
+            <button type="button" class="exp-cat-tile" *ngFor="let name of quickCategories; trackBy: trackByName"
+              [class.is-selected]="newExpenseForm.get('category')?.value === name"
+              [attr.aria-pressed]="newExpenseForm.get('category')?.value === name"
+              [style.--cat-hue]="getIconHueForCategory(name)"
+              (click)="pickQuickCategory(name)">
+              <span class="exp-cat-tile-icon" aria-hidden="true">
+                <img *ngIf="getIconUrlForCategory(name) as iconUrl" [src]="iconUrl" alt="" class="cat-img-icon" />
+                <lucide-icon *ngIf="!getIconUrlForCategory(name)" [img]="getIconForCategory(name)" [size]="20"></lucide-icon>
+              </span>
+              <span class="exp-cat-tile-label">{{ name }}</span>
+            </button>
+            <button type="button" class="exp-cat-tile exp-cat-tile-quiet" *ngIf="categoryList.length; else addFirstCategory"
+              (click)="openCategoryPicker('expense', $event)">
+              <span class="exp-cat-tile-icon" aria-hidden="true"><lucide-icon [img]="iconLayoutGrid" [size]="20"></lucide-icon></span>
+              <span class="exp-cat-tile-label">{{ 'ALL' | translate }}</span>
+            </button>
+            <ng-template #addFirstCategory>
+              <button type="button" class="exp-cat-tile exp-cat-tile-quiet" (click)="openCategoryModal()">
+                <span class="exp-cat-tile-icon" aria-hidden="true"><lucide-icon [img]="iconPlus" [size]="20"></lucide-icon></span>
+                <span class="exp-cat-tile-label">{{ 'EXPENSE_ADD_CATEGORY_BTN' | translate }}</span>
+              </button>
+            </ng-template>
+          </div>
+          <div class="exp-field-error" *ngIf="newExpenseForm.controls['category'].invalid && newExpenseForm.controls['category'].touched">
+            {{ 'CATEGORY_REQUIRED' | translate }}
+          </div>
+        </div>
+      </ng-template>
+
       <!-- Category picker is layered over the still-visible add form on mobile. -->
       <div class="exp-category-picker-backdrop" [class.open]="isCategoryPickerOpen"
         (click)="closeCategoryPicker()"></div>
@@ -88,38 +123,37 @@
           <div class="exp-cat-picker-list">
           <button
             type="button"
-            class="exp-cat-picker-item"
+            class="exp-cat-tile exp-cat-tile-quiet"
             *ngIf="categoryPickerTarget === 'voucher' && !categoryPickerSearch"
-            [class.exp-cat-picker-item-selected]="!voucherForm.get('category')?.value"
+            [class.is-selected]="!voucherForm.get('category')?.value"
+            [attr.aria-pressed]="!voucherForm.get('category')?.value"
             (click)="selectCategory('')"
           >
-            <span class="exp-cat-picker-item-label">{{ 'VOUCHER_NO_CATEGORY' | translate }}</span>
-            <lucide-icon
-              *ngIf="!voucherForm.get('category')?.value"
-              [img]="iconCheck" [size]="16" class="exp-cat-picker-item-check">
-            </lucide-icon>
+            <span class="exp-cat-tile-icon" aria-hidden="true"><lucide-icon [img]="iconBan" [size]="20"></lucide-icon></span>
+            <span class="exp-cat-tile-label">{{ 'VOUCHER_NO_CATEGORY' | translate }}</span>
           </button>
-          <p class="exp-cat-picker-empty" *ngIf="filteredPickerCategories.length === 0">
-            {{ 'CUSTOM_SELECT_NO_RESULTS' | translate }}
-          </p>
           <button
             type="button"
-            class="exp-cat-picker-item"
+            class="exp-cat-tile"
             *ngFor="let cat of filteredPickerCategories; trackBy: trackByCategoryId"
-            [class.exp-cat-picker-item-selected]="(categoryPickerTarget === 'voucher' ? voucherForm : newExpenseForm).get('category')?.value === cat.name"
+            [class.is-selected]="(categoryPickerTarget === 'voucher' ? voucherForm : newExpenseForm).get('category')?.value === cat.name"
+            [attr.aria-pressed]="(categoryPickerTarget === 'voucher' ? voucherForm : newExpenseForm).get('category')?.value === cat.name"
             [style.--cat-hue]="getIconHueForCategory(cat.name)"
             (click)="selectCategory(cat.name)"
           >
-            <span class="exp-cat-picker-item-icon">
-              <img *ngIf="getIconUrlForCategory(cat.name)" [src]="getIconUrlForCategory(cat.name)!" alt="" class="cat-img-icon" style="width:15px;height:15px" />
-              <lucide-icon *ngIf="!getIconUrlForCategory(cat.name)" [img]="getIconForCategory(cat.name)" [size]="15"></lucide-icon>
+            <span class="exp-cat-tile-icon" aria-hidden="true">
+              <img *ngIf="getIconUrlForCategory(cat.name) as iconUrl" [src]="iconUrl" alt="" class="cat-img-icon" />
+              <lucide-icon *ngIf="!getIconUrlForCategory(cat.name)" [img]="getIconForCategory(cat.name)" [size]="20"></lucide-icon>
             </span>
-            <span class="exp-cat-picker-item-label">{{ cat.name }}</span>
-            <lucide-icon
-              *ngIf="(categoryPickerTarget === 'voucher' ? voucherForm : newExpenseForm).get('category')?.value === cat.name"
-              [img]="iconCheck" [size]="16" class="exp-cat-picker-item-check">
-            </lucide-icon>
+            <span class="exp-cat-tile-label">{{ cat.name }}</span>
           </button>
+          <button type="button" class="exp-cat-tile exp-cat-tile-quiet" *ngIf="!categoryPickerSearch" (click)="openCategoryModal()">
+            <span class="exp-cat-tile-icon" aria-hidden="true"><lucide-icon [img]="iconPlus" [size]="20"></lucide-icon></span>
+            <span class="exp-cat-tile-label">{{ 'EXPENSE_ADD_CATEGORY_BTN' | translate }}</span>
+          </button>
+          <p class="exp-cat-picker-empty" *ngIf="filteredPickerCategories.length === 0 && categoryPickerSearch">
+            {{ 'CUSTOM_SELECT_NO_RESULTS' | translate }}
+          </p>
           </div>
         </div>
       </div>
@@ -170,49 +204,14 @@
               </button>
             </div>
 
-            <section class="exp-personal-amount-card">
-              <div class="exp-personal-field-heading">
-                <span>{{ 'AMOUNT' | translate }}</span>
-                <span class="exp-personal-currency-code">{{ formatService.currencyLabel(userProfile?.currency || 'MMK') }}</span>
-              </div>
-              <div class="exp-amount-hero exp-float-field">
-                <input
-                  type="text"
-                  inputmode="decimal"
-                  class="exp-float-input exp-amount-hero-input"
-                  id="expense-amount"
-                  [value]="priceDisplayValue"
-                  (input)="onPriceInput($event, newExpenseForm, 'price')"
-                  (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : '')" (blur)="newExpenseForm.get('price')?.markAsTouched()"
-                  [placeholder]="formatService.amountPlaceholder()"
-                  [class.is-invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"
-                />
-              </div>
-            </section>
+            <app-amount-input formControlName="price" inputId="expense-amount"
+              [currency]="userProfile?.currency || 'MMK'"
+              [invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"></app-amount-input>
             <div class="exp-field-error" *ngIf="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched">
               {{ 'AMOUNT_REQUIRED' | translate }}
             </div>
 
-            <div class="exp-personal-detail-field">
-              <div class="exp-float-field exp-float-group">
-                <button type="button" class="exp-cat-select-trigger" (click)="openCategoryPicker('expense', $event)">
-                  <ng-container *ngIf="newExpenseForm.get('category')?.value as catVal; else catPersonalPlaceholder">
-                    <span class="exp-cat-select-trigger-icon" [style.--cat-hue]="getIconHueForCategory(catVal)">
-                      <img *ngIf="getIconUrlForCategory(catVal)" [src]="getIconUrlForCategory(catVal)!" alt="" class="cat-img-icon" style="width:100%;height:100%" />
-                      <lucide-icon *ngIf="!getIconUrlForCategory(catVal)" [img]="getIconForCategory(catVal)" [size]="14"></lucide-icon>
-                    </span>
-                    <span class="exp-cat-select-trigger-value">{{ catVal }}</span>
-                  </ng-container>
-                  <ng-template #catPersonalPlaceholder>
-                    <span class="exp-cat-select-trigger-placeholder">{{ 'EXPENSE_CATEGORY_LABEL' | translate }}</span>
-                  </ng-template>
-                  <lucide-icon [img]="iconChevronDown" [size]="16" class="exp-cat-select-trigger-chevron"></lucide-icon>
-                </button>
-                <button type="button" class="exp-addon-btn" (click)="openCategoryModal()" [title]="'EXPENSE_ADD_CATEGORY_BTN' | translate">
-                  <lucide-icon [img]="iconPlus" [size]="18"></lucide-icon>
-                </button>
-              </div>
-            </div>
+            <ng-container *ngTemplateOutlet="categoryTiles"></ng-container>
 
             <!-- Item name (optional) — same field as the group quick form -->
             <div class="exp-float-field exp-personal-note-field">
@@ -236,55 +235,15 @@
             *ngIf="!isPersonalExpenseSpace && isQuickMode"
           >
             <!-- Amount — the only required value is deliberately the visual hero. -->
-            <section class="exp-personal-amount-card">
-              <div class="exp-personal-field-heading">
-                <span>{{ 'AMOUNT' | translate }}</span>
-                <span class="exp-personal-currency-code">{{ formatService.currencyLabel(userProfile?.currency || 'MMK') }}</span>
-              </div>
-              <div class="exp-amount-hero exp-float-field">
-                <input
-                  type="text"
-                  inputmode="decimal"
-                  class="exp-float-input exp-amount-hero-input"
-                  id="price-quick"
-                  [value]="priceDisplayValue"
-                  (input)="onPriceInput($event, newExpenseForm, 'price')"
-                  (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : '')" (blur)="newExpenseForm.get('price')?.markAsTouched()"
-                  [placeholder]="formatService.amountPlaceholder()"
-                  [class.is-invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"
-                />
-              </div>
-            </section>
+            <app-amount-input formControlName="price" inputId="price-quick"
+              [currency]="userProfile?.currency || 'MMK'"
+              [invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"></app-amount-input>
             <div class="exp-field-error" *ngIf="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched">
               {{ 'PRICE_REQUIRED' | translate }}
             </div>
 
             <!-- Category -->
-            <div class="exp-personal-detail-field">
-              <div class="exp-float-field exp-float-group">
-                <button type="button" class="exp-cat-select-trigger" (click)="openCategoryPicker('expense', $event)">
-                  <ng-container *ngIf="newExpenseForm.get('category')?.value as catVal; else catQuickPlaceholder">
-                    <span class="exp-cat-select-trigger-icon" [style.--cat-hue]="getIconHueForCategory(catVal)">
-                      <img *ngIf="getIconUrlForCategory(catVal)" [src]="getIconUrlForCategory(catVal)!" alt="" class="cat-img-icon" style="width:100%;height:100%" />
-                      <lucide-icon *ngIf="!getIconUrlForCategory(catVal)" [img]="getIconForCategory(catVal)" [size]="14"></lucide-icon>
-                    </span>
-                    <span class="exp-cat-select-trigger-value">{{ catVal }}</span>
-                  </ng-container>
-                  <ng-template #catQuickPlaceholder>
-                    <span class="exp-cat-select-trigger-placeholder">{{ 'EXPENSE_CATEGORY_LABEL' | translate }}</span>
-                  </ng-template>
-                  <lucide-icon [img]="iconChevronDown" [size]="16" class="exp-cat-select-trigger-chevron"></lucide-icon>
-                </button>
-                <button
-                  type="button"
-                  class="exp-addon-btn"
-                  (click)="openCategoryModal()"
-                  [title]="'EXPENSE_ADD_CATEGORY_BTN' | translate"
-                >
-                  <lucide-icon [img]="iconPlus" [size]="18"></lucide-icon>
-                </button>
-              </div>
-            </div>
+            <ng-container *ngTemplateOutlet="categoryTiles"></ng-container>
 
             <!-- Item name (optional) -->
             <div class="exp-float-field exp-personal-note-field">
@@ -308,29 +267,7 @@
             *ngIf="!isQuickMode"
           >
             <!-- Category -->
-            <div class="exp-float-field exp-float-group">
-              <button type="button" class="exp-cat-select-trigger" (click)="openCategoryPicker('expense', $event)">
-                <ng-container *ngIf="newExpenseForm.get('category')?.value as catVal; else catFullPlaceholder">
-                  <span class="exp-cat-select-trigger-icon" [style.--cat-hue]="getIconHueForCategory(catVal)">
-                    <img *ngIf="getIconUrlForCategory(catVal)" [src]="getIconUrlForCategory(catVal)!" alt="" class="cat-img-icon" style="width:100%;height:100%" />
-                    <lucide-icon *ngIf="!getIconUrlForCategory(catVal)" [img]="getIconForCategory(catVal)" [size]="14"></lucide-icon>
-                  </span>
-                  <span class="exp-cat-select-trigger-value">{{ catVal }}</span>
-                </ng-container>
-                <ng-template #catFullPlaceholder>
-                  <span class="exp-cat-select-trigger-placeholder">{{ 'EXPENSE_CATEGORY_LABEL' | translate }}</span>
-                </ng-template>
-                <lucide-icon [img]="iconChevronDown" [size]="14" class="exp-cat-select-trigger-chevron"></lucide-icon>
-              </button>
-              <button
-                type="button"
-                class="exp-addon-btn"
-                (click)="openCategoryModal()"
-                [title]="'EXPENSE_ADD_CATEGORY_BTN' | translate"
-              >
-                <lucide-icon [img]="iconPlus" [size]="16"></lucide-icon>
-              </button>
-            </div>
+            <ng-container *ngTemplateOutlet="categoryTiles"></ng-container>
 
             <!-- Item Name (optional) -->
             <div class="exp-float-field">
@@ -383,25 +320,9 @@
             </div>
 
             <!-- Price — same uncluttered, full-width amount input as Quick mode -->
-            <section class="exp-personal-full-amount exp-personal-amount-card">
-              <div class="exp-personal-field-heading">
-                <span>{{ 'AMOUNT' | translate }}</span>
-                <span class="exp-personal-currency-code">{{ formatService.currencyLabel(userProfile?.currency || 'MMK') }}</span>
-              </div>
-              <div class="exp-amount-hero exp-float-field">
-                <input
-                  type="text"
-                  inputmode="decimal"
-                  class="exp-float-input exp-amount-hero-input"
-                  id="price"
-                  [value]="priceDisplayValue"
-                  (input)="onPriceInput($event, newExpenseForm, 'price')"
-                  (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : '')" (blur)="newExpenseForm.get('price')?.markAsTouched()"
-                  [placeholder]="formatService.amountPlaceholder()"
-                  [class.is-invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"
-                />
-              </div>
-            </section>
+            <app-amount-input formControlName="price" inputId="price"
+              [currency]="userProfile?.currency || 'MMK'"
+              [invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"></app-amount-input>
             <div class="exp-field-error" *ngIf="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched">
               {{ (isPersonalExpenseSpace ? 'AMOUNT_REQUIRED' : 'PRICE_REQUIRED') | translate }}
             </div>
@@ -933,5 +854,5 @@
   </div>
 </div>
 
-<app-category-modal (categoryAdded)="loadCategories()"></app-category-modal>
+<app-category-modal (categoryAdded)="onCategoryAdded($event)"></app-category-modal>
 <app-lightbox></app-lightbox>

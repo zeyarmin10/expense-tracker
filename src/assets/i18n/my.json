@@ -1278,6 +1278,7 @@
   "RECURRING_WAITING_SINCE": "{{date}} ရောက်ပြီ · ထည့်မလား ကျော်မလား",
   "RECURRING_DUE_ON": "{{date}} ရောက်ပြီ",
   "EXPENSE_FREQUENT_LABEL": "မကြာခဏ သုံးတာတွေ",
+  "CLEAR_AMOUNT": "ပမာဏ ဖျက်ရန်",
   "RECURRING_NEXT_ON": "နောက်တစ်ကြိမ်: {{date}}",
   "RECURRING_NEXT_DATE": "နောက်တစ်ကြိမ် ရက်စွဲ",
   "RECURRING_EDIT": "ထပ်ခါထပ်ခါ ပြင်မယ်",

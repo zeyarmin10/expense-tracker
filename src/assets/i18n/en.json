@@ -1278,6 +1278,7 @@
   "RECURRING_WAITING_SINCE": "Due {{date}} · add or skip",
   "RECURRING_DUE_ON": "Due {{date}}",
   "EXPENSE_FREQUENT_LABEL": "Frequent expenses",
+  "CLEAR_AMOUNT": "Clear amount",
   "RECURRING_NEXT_ON": "Next: {{date}}",
   "RECURRING_NEXT_DATE": "Next date",
   "RECURRING_EDIT": "Edit repeat",

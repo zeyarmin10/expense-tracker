@@ -28,7 +28,8 @@ const Toast = createAppToast();
   styleUrls: ['./category-modal.css']
 })
 export class CategoryModalComponent implements OnInit, OnDestroy {
-  @Output() categoryAdded = new EventEmitter<void>();
+  /** The new category's name, so the form that asked for it can select it. */
+  @Output() categoryAdded = new EventEmitter<string>();
 
   categoryForm: FormGroup;
   categoryService = inject(CategoryService);
@@ -192,7 +193,7 @@ export class CategoryModalComponent implements OnInit, OnDestroy {
       await this.categoryService.addCategory(categoryName, this.selectedIcon, this.selectedIconUrl);
       Toast.fire({ icon: 'success', title: this.translateService.instant('CATEGORY_ADDED_SUCCESS') });
       await this.loadCategories();
-      this.categoryAdded.emit();
+      this.categoryAdded.emit(categoryName);
       this.resetForm();
       this.closeModal();
     } catch (error: any) {

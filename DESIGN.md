@@ -145,6 +145,22 @@ cart tab. The page's FAB is the only "+" on screen, so "+" always means "add som
 component styles. Only layout (margins, sticky position) belongs to the component. On phones the button
 sits at the bottom of the sheet.
 
+**Amount field.** Every form's main amount uses `<app-amount-input>` from
+[src/app/components/common/amount-input/](src/app/components/common/amount-input/). Don't build another one.
+It's a `--surface-2` card with a small label, a big centred number with the currency name right after it,
+the amount in words underneath, and quick-add buttons that add to the amount. The steps follow each currency's everyday banknotes
+(`AMOUNT_STEPS` in `app.constants.ts`): +10,000 / +50,000 / +100,000 for kyat, +10 / +50 / +100 for dollars. It uses the phone's own number keyboard, and the typed number shows in
+the app language's digits (၁,၅၀၀ in Burmese). The buttons don't take focus, so the keyboard stays open. It works with `formControlName`
+and `[ngModel]`, and the value is a number or `''`. Pass `[invalid]` for the error border and keep the error
+text under it. Product prices use it too. Numbers inside a list or cart row (POS cart quantity and price, the inventory
+row's inline edit) stay plain inputs.
+
+**Category tiles (Expense form).** Category is picked from icon tiles four to a row: the seven most used in
+the last 90 days, then "All", which opens the picker sheet. The sheet uses the same tiles, with search and an
+"Add new category" tile. A tile is a `--surface-2` box with a round tinted icon and the name under it (two lines
+at most). The selected tile has an `--accent` border on `--accent-dim`. Actions ("All", "Add", "No category")
+use a dashed border with no tint.
+
 **Empty states.** Use a muted icon (about 40px, `--text-muted`) and one short sentence. Don't say where the
 add button is ("above" or "below"), because the position is different on phone and desktop.
 

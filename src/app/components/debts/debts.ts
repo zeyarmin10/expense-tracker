@@ -3,6 +3,7 @@ import {
 } from '@angular/core';
 import { AsyncPipe, NgFor, NgIf, NgSwitch, NgSwitchCase, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AmountInputComponent } from '../common/amount-input/amount-input.component';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -23,7 +24,6 @@ import { SwipeToCloseDirective } from '../../directives/swipe-to-close.directive
 import { BrandLoaderComponent } from '../common/brand-loader/brand-loader.component';
 import { WalletPickerComponent } from '../common/wallet-picker/wallet-picker.component';
 import { InlineCalendarComponent } from '../common/inline-calendar/inline-calendar.component';
-import { toAsciiDigits } from '../../utils/local-digits';
 
 const Toast = createAppToast();
 
@@ -43,7 +43,7 @@ interface DebtsViewModel {
   standalone: true,
   imports: [
     NgIf, NgFor, NgSwitch, NgSwitchCase, NgTemplateOutlet, AsyncPipe, FormsModule, TranslateModule, LucideAngularModule,
-    SwipeToCloseDirective, BrandLoaderComponent, WalletPickerComponent, InlineCalendarComponent,
+    SwipeToCloseDirective, BrandLoaderComponent, WalletPickerComponent, InlineCalendarComponent, AmountInputComponent,
   ],
   templateUrl: './debts.html',
   styleUrls: ['./debts.css', '../wallets/wallets.css', '../expense/expense.css'],
@@ -91,7 +91,6 @@ export class DebtsComponent implements OnDestroy {
   formDirection: DebtDirection = 'lent';
   personName = '';
   personTouched = false;
-  amountDisplay = '';
   amountValue = 0;
   debtDate = localDateKey();
   dueDate = '';
@@ -100,7 +99,6 @@ export class DebtsComponent implements OnDestroy {
 
   // Detail + payment
   detail: DebtView | null = null;
-  paymentDisplay = '';
   paymentValue = 0;
   paymentDate = localDateKey();
   paymentWalletId = DEFAULT_WALLET_ID;
@@ -323,18 +321,11 @@ export class DebtsComponent implements OnDestroy {
     this.formDirection = d.direction;
     this.personName = d.personName;
     this.amountValue = d.amount;
-    this.amountDisplay = this.formatWithCommas(d.amount);
     this.debtDate = d.date;
     this.dueDate = d.dueDate || '';
     this.note = d.note || '';
     this.walletId = d.walletId || DEFAULT_WALLET_ID;
     this.openSheet('debt');
-  }
-
-  onAmountInput(event: Event): void {
-    const { display, value } = this.parseAmountInput(event);
-    this.amountDisplay = display;
-    this.amountValue = value;
   }
 
   get debtFormValid(): boolean {
@@ -402,7 +393,6 @@ export class DebtsComponent implements OnDestroy {
     this.formDirection = this.tab;
     this.personName = '';
     this.personTouched = false;
-    this.amountDisplay = '';
     this.amountValue = 0;
     this.debtDate = localDateKey();
     this.dueDate = '';
@@ -422,18 +412,11 @@ export class DebtsComponent implements OnDestroy {
     this.resetPaymentForm();
     // Most repayments clear the rest, so start there; it can be changed.
     this.paymentValue = this.detail.remaining;
-    this.paymentDisplay = this.formatWithCommas(this.detail.remaining);
     this.paymentWalletId = this.detail.walletId || this.walletService.getLastWalletId(this.uid);
     // A loan dated in the future can't be repaid before it was made.
     if (this.paymentDate < this.detail.date) this.paymentDate = this.detail.date;
     this.sheetMode = 'payment';
     this.cdr.markForCheck();
-  }
-
-  onPaymentInput(event: Event): void {
-    const { display, value } = this.parseAmountInput(event);
-    this.paymentDisplay = display;
-    this.paymentValue = value;
   }
 
   get paymentTooMuch(): boolean {
@@ -486,29 +469,9 @@ export class DebtsComponent implements OnDestroy {
   }
 
   private resetPaymentForm(): void {
-    this.paymentDisplay = '';
     this.paymentValue = 0;
     this.paymentDate = localDateKey();
     this.paymentWalletId = DEFAULT_WALLET_ID;
   }
 
-  // ── Amount input ──
-
-  private parseAmountInput(event: Event): { display: string; value: number } {
-    const input = event.target as HTMLInputElement;
-    let raw = toAsciiDigits(input.value).replace(/[^\d.]/g, '');
-    const parts = raw.split('.');
-    if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
-    const intPart = (raw.split('.')[0] || '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const decPart = raw.includes('.') ? '.' + (raw.split('.')[1] || '').slice(0, 2) : '';
-    const display = intPart + decPart;
-    input.value = display;
-    const parsed = parseFloat(raw);
-    return { display, value: Number.isNaN(parsed) ? 0 : parsed };
-  }
-
-  private formatWithCommas(value: number): string {
-    const [i, d] = String(value).split('.');
-    return i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d ? '.' + d : '');
-  }
 }

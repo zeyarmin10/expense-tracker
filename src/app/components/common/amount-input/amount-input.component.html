@@ -1,0 +1,39 @@
+<div class="amt" [class.amt-invalid]="invalid" [class.amt-disabled]="disabled" (click)="focus()">
+  <label class="amt-label" [attr.for]="inputId || null">{{ labelKey | translate }}</label>
+
+  <div class="amt-row">
+    <!-- The hidden copy of the text sizes the field, so the number and the
+         currency name stay centred together as the user types. -->
+    <span class="amt-sizer" [attr.data-value]="sizer">
+      <input
+        #input
+        type="text"
+        inputmode="decimal"
+        autocomplete="off"
+        class="amt-input"
+        [attr.id]="inputId || null"
+        [value]="shown"
+        [disabled]="disabled"
+        [placeholder]="formatService.amountPlaceholder()"
+        [attr.aria-invalid]="invalid"
+        (input)="onInput($event)"
+        (blur)="onBlur()" />
+    </span>
+    <span class="amt-unit">{{ formatService.currencyLabel(currency || 'MMK') }}</span>
+    <button *ngIf="display && !disabled" type="button" class="amt-clear" (click)="clear(); $event.stopPropagation()"
+      [title]="'CLEAR_AMOUNT' | translate" [attr.aria-label]="'CLEAR_AMOUNT' | translate">
+      <lucide-icon [img]="iconClear" [size]="14" aria-hidden="true"></lucide-icon>
+    </button>
+  </div>
+
+  <p class="amt-words" aria-live="polite">{{ words }}</p>
+
+  <div class="amt-steps" *ngIf="showSteps && !disabled">
+    <!-- mousedown default would take focus from the number and close the
+         phone keyboard mid-entry. -->
+    <button *ngFor="let step of steps" type="button" class="amt-step" (mousedown)="$event.preventDefault()"
+      (click)="addStep(step); $event.stopPropagation()">
+      {{ stepLabel(step) }}
+    </button>
+  </div>
+</div>

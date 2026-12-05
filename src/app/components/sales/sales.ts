@@ -98,10 +98,11 @@ interface IncomeDateGroup {
   count: number;
 }
 
+import { AmountInputComponent } from '../common/amount-input/amount-input.component';
 @Component({
   selector: 'app-sales',
   standalone: true,
-  imports: [AvatarTipComponent, SwipeToCloseDirective, AutoGrowDirective, 
+  imports: [AvatarTipComponent, AmountInputComponent, SwipeToCloseDirective, AutoGrowDirective, 
     CommonModule,
     RouterLink,
     ReactiveFormsModule,
@@ -551,7 +552,6 @@ export class Sales implements OnInit, OnDestroy {
   }
 
   // ── Comma formatting ──────────────────────────
-  incomeAmountDisplay: string = '';
 
   formatWithCommas(value: number | string | null): string {
     if (value === null || value === undefined || value === '') return '';
@@ -562,24 +562,9 @@ export class Sales implements OnInit, OnDestroy {
     return parts.join('.');
   }
 
-  onIncomeAmountInput(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    let raw = input.value.replace(/[^\d.]/g, '');
-    const parts = raw.split('.');
-    if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
-    const numericValue = parseFloat(raw.replace(/,/g, '')) || null;
-    this.incomeForm.get('amount')?.setValue(numericValue, { emitEvent: true });
-    const intPart = (raw.split('.')[0] || '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const decPart = raw.includes('.') ? '.' + (raw.split('.')[1] || '') : '';
-    this.incomeAmountDisplay = intPart + decPart;
-    input.value = this.incomeAmountDisplay;
-  }
-
-  // Quantity/Unit Price for a product sale — same plain-text,
-  // comma-formatted, digits-only pattern as the Amount field above (no
-  // native number-input spin buttons).
+  // Quantity for a product sale: plain text, comma-formatted, digits only
+  // (no native number-input spin buttons). Unit price uses app-amount-input.
   quantityDisplay: string = '';
-  unitPriceDisplay: string = '';
 
   onQuantityInput(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -594,18 +579,6 @@ export class Sales implements OnInit, OnDestroy {
     input.value = this.quantityDisplay;
   }
 
-  onUnitPriceInput(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    let raw = input.value.replace(/[^\d.]/g, '');
-    const parts = raw.split('.');
-    if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
-    const numericValue = parseFloat(raw.replace(/,/g, '')) || null;
-    this.incomeForm.get('unitPrice')?.setValue(numericValue, { emitEvent: true });
-    const intPart = (raw.split('.')[0] || '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const decPart = raw.includes('.') ? '.' + (raw.split('.')[1] || '') : '';
-    this.unitPriceDisplay = intPart + decPart;
-    input.value = this.unitPriceDisplay;
-  }
   // ──────────────────────────────────────────────
 
   // ── Product sale toggle (a legacy single-item sale can still be edited
@@ -651,7 +624,6 @@ export class Sales implements OnInit, OnDestroy {
     const unitPrice = Number(this.incomeForm.get('unitPrice')?.value);
     const amount = quantity > 0 && unitPrice > 0 ? Math.round(quantity * unitPrice * 100) / 100 : null;
     this.incomeForm.get('amount')?.setValue(amount, { emitEvent: false });
-    this.incomeAmountDisplay = amount ? this.formatWithCommas(amount) : '';
     this.cdr.markForCheck();
   }
 
@@ -729,7 +701,6 @@ export class Sales implements OnInit, OnDestroy {
     this.incomeForm.get('productId')?.setValue(product?.id ?? '');
     if (product?.sellingPrice) {
       this.incomeForm.get('unitPrice')?.setValue(product.sellingPrice);
-      this.unitPriceDisplay = this.formatWithCommas(product.sellingPrice);
     }
     this.closeProductPicker();
   }
@@ -1449,9 +1420,7 @@ export class Sales implements OnInit, OnDestroy {
       return;
     }
     this.editingIncome = income;
-    this.incomeAmountDisplay = income.amount > 0 ? this.formatWithCommas(income.amount) : '';
     this.quantityDisplay = income.quantity ? this.formatWithCommas(income.quantity) : '';
-    this.unitPriceDisplay = income.unitPrice ? this.formatWithCommas(income.unitPrice) : '';
     this.incomeForm.patchValue({
       description: income.description || '',
       amount: income.amount,
@@ -1519,9 +1488,7 @@ export class Sales implements OnInit, OnDestroy {
     this.editingIncome = null;
     this.cart = [];
     this.cartPriceError = false;
-    this.incomeAmountDisplay = '';
     this.quantityDisplay = '1';
-    this.unitPriceDisplay = '';
     this.incomeForm.reset({
       description: '',
       amount: '',

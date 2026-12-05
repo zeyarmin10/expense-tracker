@@ -136,14 +136,8 @@
       <p class="wal-hint wal-hint-inline">
         {{ 'RECURRING_CONFIRM_HINT' | translate: { date: formatService.formatLocalizedDate(r.nextDate) } }}
       </p>
-      <div class="exp-personal-amount-card">
-        <div class="exp-personal-field-heading">
-          <label for="rec-confirm-amount">{{ 'AMOUNT' | translate }}</label>
-          <span class="exp-personal-currency-code">{{ formatService.currencyLabel(vm?.currency || 'MMK') }}</span>
-        </div>
-        <input id="rec-confirm-amount" type="text" inputmode="decimal" class="wal-input exp-amount-hero-input"
-          [value]="amountDisplay" (input)="onAmountInput($event)" [placeholder]="formatService.amountPlaceholder()" />
-      </div>
+      <app-amount-input inputId="rec-confirm-amount" [currency]="vm?.currency || 'MMK'"
+        [ngModel]="amountValue" (ngModelChange)="amountValue = $event || 0" [ngModelOptions]="{ standalone: true }"></app-amount-input>
       <div class="wal-footer">
         <button type="submit" class="app-save-btn app-save-btn-block" [class.is-busy]="isSaving" [disabled]="amountValue <= 0 || isSaving">
           <lucide-icon [img]="iconCheck" [size]="16" aria-hidden="true"></lucide-icon>
@@ -160,14 +154,8 @@
           [(ngModel)]="title" [placeholder]="r.category || ''" />
       </div>
 
-      <div class="exp-personal-amount-card">
-        <div class="exp-personal-field-heading">
-          <label for="rec-amount">{{ 'AMOUNT' | translate }}</label>
-          <span class="exp-personal-currency-code">{{ formatService.currencyLabel(vm?.currency || 'MMK') }}</span>
-        </div>
-        <input id="rec-amount" type="text" inputmode="decimal" class="wal-input exp-amount-hero-input"
-          [value]="amountDisplay" (input)="onAmountInput($event)" [placeholder]="formatService.amountPlaceholder()" />
-      </div>
+      <app-amount-input inputId="rec-amount" [currency]="vm?.currency || 'MMK'"
+        [ngModel]="amountValue" (ngModelChange)="amountValue = $event || 0" [ngModelOptions]="{ standalone: true }"></app-amount-input>
 
       <div class="wal-field">
         <span class="wal-label">{{ 'RECURRING_REPEAT' | translate }}</span>

@@ -3,6 +3,7 @@ import {
 } from '@angular/core';
 import { AsyncPipe, DatePipe, NgFor, NgIf, NgSwitch, NgSwitchCase } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AmountInputComponent } from '../common/amount-input/amount-input.component';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -23,7 +24,6 @@ import { SwipeToCloseDirective } from '../../directives/swipe-to-close.directive
 import { BrandLoaderComponent } from '../common/brand-loader/brand-loader.component';
 import { WALLET_TYPE_ICONS } from '../common/wallet-picker/wallet-picker.component';
 import { InlineCalendarComponent } from '../common/inline-calendar/inline-calendar.component';
-import { toAsciiDigits } from '../../utils/local-digits';
 
 const Toast = createAppToast();
 
@@ -49,7 +49,7 @@ const NAME_SUGGESTIONS: Record<WalletType, string[]> = {
 @Component({
   selector: 'app-wallets',
   standalone: true,
-  imports: [NgIf, NgFor, NgSwitch, NgSwitchCase, AsyncPipe, FormsModule, TranslateModule, LucideAngularModule, SwipeToCloseDirective, BrandLoaderComponent, InlineCalendarComponent],
+  imports: [NgIf, NgFor, NgSwitch, NgSwitchCase, AsyncPipe, FormsModule, TranslateModule, LucideAngularModule, SwipeToCloseDirective, BrandLoaderComponent, InlineCalendarComponent, AmountInputComponent],
   templateUrl: './wallets.html',
   styleUrls: ['./wallets.css', '../expense/expense.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -116,14 +116,12 @@ export class WalletsComponent implements OnDestroy {
   editingWallet: Wallet | null = null;
   walletName = '';
   walletType: WalletType = 'mobile';
-  openingDisplay = '';
   openingValue = 0;
   walletNameTouched = false;
 
   // Transfer form
   transferFrom = DEFAULT_WALLET_ID;
   transferTo = '';
-  transferAmountDisplay = '';
   transferAmount = 0;
   transferDate = this.today();
   transferNote = '';
@@ -131,7 +129,6 @@ export class WalletsComponent implements OnDestroy {
   // Detail + adjust
   detailWallet: WalletBalance | null = null;
   detailMovements: WalletMovement[] = [];
-  adjustDisplay = '';
   adjustValue: number | null = null;
 
   private pendingDetailId: string | null = null;
@@ -250,7 +247,6 @@ export class WalletsComponent implements OnDestroy {
     this.resetTransferForm();
     this.detailWallet = null;
     this.detailMovements = [];
-    this.adjustDisplay = '';
     this.adjustValue = null;
     this.isSaving = false;
     this.cdr.markForCheck();
@@ -265,7 +261,6 @@ export class WalletsComponent implements OnDestroy {
     if (this.detailWallet && this.sheetMode !== 'detail') {
       this.resetWalletForm();
       this.resetTransferForm();
-      this.adjustDisplay = '';
       this.adjustValue = null;
       this.sheetMode = 'detail';
       this.cdr.markForCheck();
@@ -305,7 +300,6 @@ export class WalletsComponent implements OnDestroy {
     this.walletName = wallet.name;
     this.walletType = wallet.type;
     this.openingValue = wallet.openingBalance;
-    this.openingDisplay = wallet.openingBalance ? this.formatWithCommas(wallet.openingBalance) : '';
     this.openSheet('wallet');
   }
 
@@ -321,12 +315,6 @@ export class WalletsComponent implements OnDestroy {
   get walletNameInvalid(): boolean {
     // The built-in Cash wallet may keep an empty name (shown translated).
     return !this.walletName.trim() && !this.editingWallet?.isDefault;
-  }
-
-  onOpeningInput(event: Event): void {
-    const { display, value } = this.parseAmountInput(event, true);
-    this.openingDisplay = display;
-    this.openingValue = value ?? 0;
   }
 
   async saveWallet(): Promise<void> {
@@ -408,7 +396,6 @@ export class WalletsComponent implements OnDestroy {
     this.editingWallet = null;
     this.walletName = '';
     this.walletType = 'mobile';
-    this.openingDisplay = '';
     this.openingValue = 0;
     this.walletNameTouched = false;
   }
@@ -445,12 +432,6 @@ export class WalletsComponent implements OnDestroy {
     this.transferTo = id;
   }
 
-  onTransferAmountInput(event: Event): void {
-    const { display, value } = this.parseAmountInput(event, false);
-    this.transferAmountDisplay = display;
-    this.transferAmount = value ?? 0;
-  }
-
   get transferValid(): boolean {
     return this.transferAmount > 0 && !!this.transferTo && this.transferTo !== this.transferFrom && !!this.transferDate;
   }
@@ -483,7 +464,6 @@ export class WalletsComponent implements OnDestroy {
   private resetTransferForm(): void {
     this.transferFrom = DEFAULT_WALLET_ID;
     this.transferTo = '';
-    this.transferAmountDisplay = '';
     this.transferAmount = 0;
     this.transferDate = this.today();
     this.transferNote = '';
@@ -500,15 +480,8 @@ export class WalletsComponent implements OnDestroy {
   openAdjust(): void {
     if (!this.detailWallet) return;
     this.adjustValue = null;
-    this.adjustDisplay = '';
     this.sheetMode = 'adjust';
     this.cdr.markForCheck();
-  }
-
-  onAdjustInput(event: Event): void {
-    const { display, value } = this.parseAmountInput(event, true);
-    this.adjustDisplay = display;
-    this.adjustValue = value;
   }
 
   get adjustDifference(): number {
@@ -572,29 +545,8 @@ export class WalletsComponent implements OnDestroy {
     return this.walletService.movementsFor(walletId, vm.data).slice(0, 100);
   }
 
-  // ── Amount input (same behaviour as the other amount fields) ──
-
-  private parseAmountInput(event: Event, allowZero: boolean): { display: string; value: number | null } {
-    const input = event.target as HTMLInputElement;
-    let raw = toAsciiDigits(input.value).replace(/[^\d.]/g, '');
-    const parts = raw.split('.');
-    if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
-    const intPart = (raw.split('.')[0] || '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const decPart = raw.includes('.') ? '.' + (raw.split('.')[1] || '').slice(0, 2) : '';
-    const display = intPart + decPart;
-    input.value = display;
-    const parsed = raw === '' ? null : parseFloat(raw);
-    const value = parsed === null || Number.isNaN(parsed) ? null : (allowZero || parsed > 0 ? parsed : null);
-    return { display, value };
-  }
-
   private escapeHtml(text: string): string {
     return text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-  }
-
-  private formatWithCommas(value: number): string {
-    const [i, d] = String(value).split('.');
-    return i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d ? '.' + d : '');
   }
 
   private today(): string {

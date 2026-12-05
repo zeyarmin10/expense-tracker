@@ -3,6 +3,7 @@ import {
 } from '@angular/core';
 import { AsyncPipe, NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AmountInputComponent } from '../common/amount-input/amount-input.component';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -23,7 +24,6 @@ import { BrandLoaderComponent } from '../common/brand-loader/brand-loader.compon
 import { WalletPickerComponent } from '../common/wallet-picker/wallet-picker.component';
 import { InlineCalendarComponent } from '../common/inline-calendar/inline-calendar.component';
 import { describeRepeat } from '../common/repeat-picker/repeat-picker.component';
-import { toAsciiDigits } from '../../utils/local-digits';
 
 const Toast = createAppToast();
 
@@ -55,7 +55,7 @@ interface RecurringViewModel {
   standalone: true,
   imports: [
     NgIf, NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault, NgTemplateOutlet, AsyncPipe, FormsModule, TranslateModule, LucideAngularModule,
-    SwipeToCloseDirective, BrandLoaderComponent, WalletPickerComponent, InlineCalendarComponent,
+    SwipeToCloseDirective, BrandLoaderComponent, WalletPickerComponent, InlineCalendarComponent, AmountInputComponent,
   ],
   templateUrl: './recurring.html',
   // debts.css first: its hero pills and rows are reused; wallets.css holds
@@ -101,7 +101,6 @@ export class RecurringComponent implements OnDestroy {
 
   // Edit form
   title = '';
-  amountDisplay = '';
   amountValue = 0;
   frequency: RecurringFrequency = 'monthly';
   mode: RecurringMode = 'auto';
@@ -247,19 +246,12 @@ export class RecurringComponent implements OnDestroy {
     if (!r) return;
     this.title = r.title || '';
     this.amountValue = r.amount;
-    this.amountDisplay = this.formatWithCommas(r.amount);
     this.frequency = r.frequency;
     this.mode = r.mode;
     this.nextDate = r.nextDate;
     this.walletId = r.walletId || DEFAULT_WALLET_ID;
     this.sheetMode = 'edit';
     this.cdr.markForCheck();
-  }
-
-  onAmountInput(event: Event): void {
-    const { display, value } = this.parseAmountInput(event);
-    this.amountDisplay = display;
-    this.amountValue = value;
   }
 
   get editValid(): boolean {
@@ -313,7 +305,6 @@ export class RecurringComponent implements OnDestroy {
     const r = this.detail;
     if (!r) return;
     this.amountValue = r.amount;
-    this.amountDisplay = this.formatWithCommas(r.amount);
     this.sheetMode = 'confirm';
     this.cdr.markForCheck();
   }
@@ -364,7 +355,6 @@ export class RecurringComponent implements OnDestroy {
 
   private resetForm(): void {
     this.title = '';
-    this.amountDisplay = '';
     this.amountValue = 0;
     this.frequency = 'monthly';
     this.mode = 'auto';
@@ -373,23 +363,4 @@ export class RecurringComponent implements OnDestroy {
     this.isPickingDate = false;
   }
 
-  // ── Amount input ──
-
-  private parseAmountInput(event: Event): { display: string; value: number } {
-    const input = event.target as HTMLInputElement;
-    let raw = toAsciiDigits(input.value).replace(/[^\d.]/g, '');
-    const parts = raw.split('.');
-    if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
-    const intPart = (raw.split('.')[0] || '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const decPart = raw.includes('.') ? '.' + (raw.split('.')[1] || '').slice(0, 2) : '';
-    const display = intPart + decPart;
-    input.value = display;
-    const parsed = parseFloat(raw);
-    return { display, value: Number.isNaN(parsed) ? 0 : parsed };
-  }
-
-  private formatWithCommas(value: number): string {
-    const [i, d] = String(value).split('.');
-    return i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d ? '.' + d : '');
-  }
 }

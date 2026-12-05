@@ -70,13 +70,10 @@
             <div class="inv-add-form-fields">
               <input type="text" class="inv-input" formControlName="name" maxlength="100" autocomplete="off"
                 [placeholder]="'PRODUCT_NAME_LABEL' | translate" />
-              <div class="inv-add-form-row2">
-                <input type="text" class="inv-input inv-input-unit" formControlName="unit" maxlength="20"
-                  autocomplete="off" [placeholder]="'PRODUCT_UNIT_LABEL' | translate" />
-                <input type="text" inputmode="decimal" class="inv-input inv-input-price" autocomplete="off"
-                  [value]="sellingPriceDisplay" (input)="onSellingPriceInput($event)"
-                  [placeholder]="'PRODUCT_SELLING_PRICE_LABEL' | translate" />
-              </div>
+              <input type="text" class="inv-input" formControlName="unit" maxlength="20"
+                autocomplete="off" [placeholder]="'PRODUCT_UNIT_LABEL' | translate" />
+              <app-amount-input formControlName="sellingPrice" inputId="inv-add-selling-price" labelKey="PRODUCT_SELLING_PRICE_LABEL"
+                [currency]="currency"></app-amount-input>
               <div class="inv-add-form-row2">
                 <input type="text" class="inv-input" formControlName="barcode" autocomplete="off"
                   [placeholder]="'PRODUCT_BARCODE_LABEL' | translate" />
@@ -502,16 +499,8 @@
               <span>{{ formatService.formatLocalizedDate(shopExpenseForm.get('date')?.value) }}</span>
             </button>
           </div>
-          <section class="inv-shop-expense-amount-card">
-            <div class="inv-shop-expense-amount-heading">
-              <span>{{ 'AMOUNT' | translate }}</span>
-              <span>{{ formatService.currencyLabel(currency) }}</span>
-            </div>
-            <div class="inv-shop-amount-field">
-              <input type="text" inputmode="decimal" class="inv-input" formControlName="amount"
-                (input)="onShopExpenseAmountInput($event)" [placeholder]="formatService.amountPlaceholder()" />
-            </div>
-          </section>
+          <app-amount-input formControlName="amount" inputId="inv-shop-expense-amount" [currency]="currency"
+            [invalid]="shopExpenseForm.controls['amount'].invalid && shopExpenseForm.controls['amount'].touched"></app-amount-input>
           <div class="inv-shop-expense-category-row">
             <app-custom-select class="inv-shop-expense-category" formControlName="category" [options]="shopExpenseCategoryOptions"
               label="" [placeholder]="'CATEGORY_LABEL' | translate" [sheetTitle]="'CATEGORY_LABEL' | translate" [showIcons]="true"></app-custom-select>

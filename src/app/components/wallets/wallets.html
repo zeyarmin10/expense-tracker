@@ -140,14 +140,8 @@
         <p class="wal-error" *ngIf="walletNameTouched && walletNameInvalid" role="alert">{{ 'WALLET_NAME_REQUIRED' | translate }}</p>
       </div>
 
-      <div class="exp-personal-amount-card">
-        <div class="exp-personal-field-heading">
-          <label for="wal-opening">{{ 'WALLET_OPENING_BALANCE' | translate }}</label>
-          <span class="exp-personal-currency-code">{{ formatService.currencyLabel(vm?.currency || 'MMK') }}</span>
-        </div>
-        <input id="wal-opening" type="text" inputmode="decimal" class="wal-input exp-amount-hero-input"
-          [value]="openingDisplay" (input)="onOpeningInput($event)" [placeholder]="formatService.amountPlaceholder()" />
-      </div>
+      <app-amount-input inputId="wal-opening" labelKey="WALLET_OPENING_BALANCE" [currency]="vm?.currency || 'MMK'"
+        [ngModel]="openingValue" (ngModelChange)="openingValue = $event || 0" [ngModelOptions]="{ standalone: true }"></app-amount-input>
       <p class="wal-hint wal-hint-inline">{{ 'WALLET_OPENING_HINT' | translate }}</p>
 
       <div class="wal-footer">
@@ -160,14 +154,8 @@
 
     <!-- Transfer between wallets -->
     <form *ngIf="sheetMode === 'transfer'" class="wal-form" (ngSubmit)="saveTransfer()">
-      <div class="exp-personal-amount-card">
-        <div class="exp-personal-field-heading">
-          <label for="wal-transfer-amount">{{ 'AMOUNT' | translate }}</label>
-          <span class="exp-personal-currency-code">{{ formatService.currencyLabel(vm?.currency || 'MMK') }}</span>
-        </div>
-        <input id="wal-transfer-amount" type="text" inputmode="decimal" class="wal-input exp-amount-hero-input"
-          [value]="transferAmountDisplay" (input)="onTransferAmountInput($event)" [placeholder]="formatService.amountPlaceholder()" />
-      </div>
+      <app-amount-input inputId="wal-transfer-amount" labelKey="AMOUNT" [currency]="vm?.currency || 'MMK'"
+        [ngModel]="transferAmount" (ngModelChange)="transferAmount = $event || 0" [ngModelOptions]="{ standalone: true }"></app-amount-input>
 
       <div class="wal-field">
         <span class="wal-label">{{ 'WALLET_FROM' | translate }}</span>
@@ -268,14 +256,8 @@
       <p class="wal-hint wal-hint-inline">
         {{ 'WALLET_ADJUST_HINT' | translate: { amount: formatService.formatAmountWithSymbol(d.balance, vm?.currency || 'MMK') } }}
       </p>
-      <div class="exp-personal-amount-card">
-        <div class="exp-personal-field-heading">
-          <label for="wal-adjust">{{ 'WALLET_ACTUAL_BALANCE' | translate }}</label>
-          <span class="exp-personal-currency-code">{{ formatService.currencyLabel(vm?.currency || 'MMK') }}</span>
-        </div>
-        <input id="wal-adjust" type="text" inputmode="decimal" class="wal-input exp-amount-hero-input"
-          [value]="adjustDisplay" (input)="onAdjustInput($event)" [placeholder]="formatService.amountPlaceholder()" />
-      </div>
+      <app-amount-input inputId="wal-adjust" labelKey="WALLET_ACTUAL_BALANCE" [currency]="vm?.currency || 'MMK'" [allowZero]="true"
+        [ngModel]="adjustValue ?? ''" (ngModelChange)="adjustValue = $event === '' ? null : $event" [ngModelOptions]="{ standalone: true }"></app-amount-input>
       <p class="wal-hint wal-hint-inline" *ngIf="adjustValue !== null && adjustDifference !== 0">
         {{ (adjustDifference > 0 ? 'WALLET_ADJUST_ADD' : 'WALLET_ADJUST_REMOVE') | translate: {
           amount: formatService.formatAmountWithSymbol(adjustDifference < 0 ? -adjustDifference : adjustDifference, vm?.currency || 'MMK')

@@ -170,10 +170,6 @@ body.pd-modal-open {
   min-width: 0;
 }
 
-.pd-fl-unit {
-  flex: 0 0 30%;
-}
-
 .pd-fl-input {
   width: 100%;
   height: 52px;

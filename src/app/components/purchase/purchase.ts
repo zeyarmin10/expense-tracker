@@ -94,10 +94,11 @@ interface CartLine {
   priceDisplay: string;
 }
 
+import { AmountInputComponent } from '../common/amount-input/amount-input.component';
 @Component({
   selector: 'app-purchase',
   standalone: true,
-  imports: [BrandLoaderComponent, AvatarTipComponent, SwipeToCloseDirective, ImgFallbackDirective, AutoGrowDirective, 
+  imports: [BrandLoaderComponent, AmountInputComponent, AvatarTipComponent, SwipeToCloseDirective, ImgFallbackDirective, AutoGrowDirective, 
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
@@ -551,9 +552,7 @@ export class Purchase implements OnInit, OnDestroy {
   // ──────────────────────────────────────────────────
   objectKeys = Object.keys;
 
-  // ── Comma Formatting for the edit form's price input ──
-  priceDisplayValue: string = '';
-
+  // ── Comma formatting (line quantities) ──
   formatWithCommas(value: number | string | null): string {
     if (value === null || value === undefined || value === '') return '';
     const num = typeof value === 'string'
@@ -563,11 +562,6 @@ export class Purchase implements OnInit, OnDestroy {
     const parts = num.toString().split('.');
     parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     return parts.join('.');
-  }
-
-  parseCommaValue(value: string): number {
-    const cleaned = value.replace(/,/g, '');
-    return parseFloat(cleaned) || 0;
   }
 
   // Live quantity × price total shown under the edit form's price field —
@@ -581,25 +575,6 @@ export class Purchase implements OnInit, OnDestroy {
     return Math.round(quantity * price * 100) / 100;
   }
 
-  onPriceInput(event: Event, formGroup: FormGroup, controlName: string = 'price'): void {
-    const input = event.target as HTMLInputElement;
-    let raw = input.value.replace(/[^\d.]/g, '');
-    const parts = raw.split('.');
-    if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
-
-    const parsed = parseFloat(raw.replace(/,/g, ''));
-    const numericValue = raw && !isNaN(parsed) ? parsed : '';
-    formGroup.get(controlName)?.setValue(numericValue, { emitEvent: true });
-
-    const intPart = raw.split('.')[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const decPart = raw.includes('.') ? '.' + (raw.split('.')[1] || '') : '';
-    const formatted = intPart + decPart;
-
-    if (controlName === 'price' && formGroup === this.newExpenseForm) {
-      this.priceDisplayValue = formatted;
-    }
-    input.value = formatted;
-  }
   // ────────────────────────────────────────────────────
 
   // Icons
@@ -753,7 +728,6 @@ export class Purchase implements OnInit, OnDestroy {
     this.newExpenseForm.reset({
       date: today, category: '', productId: '', itemName: '', quantity: 1, unit: '', price: ''
     });
-    this.priceDisplayValue = '';
   }
 
   // ── Category picker (drill-down within the modal) — shared by the
@@ -1575,7 +1549,6 @@ export class Purchase implements OnInit, OnDestroy {
       unit: expense.unit || '',
       price: expense.price,
     });
-    this.priceDisplayValue = (expense.price ?? 0) > 0 ? this.formatWithCommas(expense.price ?? 0) : '';
     this.isAddModalOpen = true;
     this.isCategoryPickerOpen = false;
     this.closeDatePicker();

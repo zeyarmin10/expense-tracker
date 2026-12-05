@@ -1,0 +1,144 @@
+:host {
+  display: block;
+}
+
+.amt {
+  padding: 0.6rem 0.8rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  cursor: text;
+  transition: border-color 0.15s;
+}
+
+.amt:focus-within {
+  border-color: var(--accent);
+}
+
+.amt-invalid,
+.amt-invalid:focus-within {
+  border-color: var(--danger);
+}
+
+.amt-disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.amt-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: inherit;
+}
+
+.amt-row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.8rem;
+  /* Room for the clear button on the right, mirrored on the left to keep
+     the number centred. */
+  padding: 0.15rem 2.2rem 0;
+}
+
+.amt-sizer {
+  display: inline-grid;
+  min-width: 2ch;
+  max-width: 100%;
+  font-size: clamp(1.6rem, 7vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.amt-sizer::after {
+  content: attr(data-value);
+  grid-area: 1 / 1;
+  visibility: hidden;
+  white-space: pre;
+  padding: 0 0.1em;
+}
+
+.amt-input {
+  grid-area: 1 / 1;
+  /* width 0 + min-width 100%: the input's own default width (about 20
+     characters) must not size the grid track, only the hidden copy does. */
+  width: 0;
+  min-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  caret-color: var(--accent);
+}
+
+.amt-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.4;
+}
+
+.amt-unit {
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.amt-clear {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Always one line high, so the buttons below don't jump as words appear. */
+.amt-words {
+  min-height: 1.15rem;
+  margin: 0.05rem 0 0.5rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--text-sub);
+}
+
+.amt-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+}
+
+.amt-step {
+  min-height: 34px;
+  padding: 0 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text-sub);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.amt-step:active {
+  transform: scale(0.96);
+}

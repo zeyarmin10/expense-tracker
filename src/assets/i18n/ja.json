@@ -1278,6 +1278,7 @@
   "RECURRING_WAITING_SINCE": "{{date}} · 追加またはスキップ",
   "RECURRING_DUE_ON": "{{date}} 予定",
   "EXPENSE_FREQUENT_LABEL": "よく使う支出",
+  "CLEAR_AMOUNT": "金額を消去",
   "RECURRING_NEXT_ON": "次回: {{date}}",
   "RECURRING_NEXT_DATE": "次回の日付",
   "RECURRING_EDIT": "繰り返しを編集",

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, OnDestroy, Output, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, OnDestroy, Output, inject, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProductService, ServiceIProduct, getProductErrorMessage } from '../../../services/product';
 import { BarcodeScannerService } from '../../../services/barcode-scanner.service';
@@ -14,14 +14,17 @@ import { focusAfterOpen } from '../../../utils/focus-after-open';
 
 const Toast = createAppToast();
 
+import { AmountInputComponent } from '../amount-input/amount-input.component';
 @Component({
   selector: 'app-product-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, LucideAngularModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule, LucideAngularModule, AmountInputComponent],
   templateUrl: './product-modal.html',
   styleUrls: ['./product-modal.css']
 })
 export class ProductModalComponent implements OnInit, OnDestroy {
+  /** The space's currency, for the selling price field. */
+  @Input() currency = 'MMK';
   // Emits the newly created product — lets a caller with an open cart
   // (Sales/Purchase) add it straight in, e.g. after a scan-miss offers to
   // create the product on the spot. Callers that only refresh their own
@@ -99,22 +102,6 @@ export class ProductModalComponent implements OnInit, OnDestroy {
     if (!match) return;
     this.productForm.get('name')?.setValue(match.name);
     this.onNameInput();
-  }
-
-  // Plain text, comma-formatted, digits-only — no native number spin button.
-  sellingPriceDisplay = '';
-
-  onSellingPriceInput(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    let raw = input.value.replace(/[^\d.]/g, '');
-    const parts = raw.split('.');
-    if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
-    const numericValue = parseFloat(raw.replace(/,/g, '')) || null;
-    this.productForm.get('sellingPrice')?.setValue(numericValue, { emitEvent: true });
-    const intPart = (raw.split('.')[0] || '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const decPart = raw.includes('.') ? '.' + (raw.split('.')[1] || '') : '';
-    this.sellingPriceDisplay = intPart + decPart;
-    input.value = this.sellingPriceDisplay;
   }
 
   constructor(private fb: FormBuilder) {
@@ -207,7 +194,6 @@ export class ProductModalComponent implements OnInit, OnDestroy {
 
   resetForm(): void {
     this.productForm.reset();
-    this.sellingPriceDisplay = '';
     this.nameSuggestions = [];
     this.showNameSuggestions = false;
   }

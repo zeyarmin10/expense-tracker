@@ -90,3 +90,29 @@ export function buildNameCategoryMap(
   }
   return new Map([...latest].map(([name, v]) => [name, v.category]));
 }
+
+/** How far back category use counts for the form's quick category tiles. */
+const CATEGORY_WINDOW_DAYS = 90;
+
+/**
+ * Categories for the form's quick tiles: the most used in the last 90 days
+ * first, then the rest in their own order, so a new user still sees tiles.
+ */
+export function buildTopCategories(
+  expenses: readonly ExpenseLike[],
+  categoryOrder: readonly string[],
+  limit: number,
+  today = new Date(),
+): string[] {
+  const known = new Set(categoryOrder);
+  const since = dateKeyDaysAgo(CATEGORY_WINDOW_DAYS, today);
+  const counts = new Map<string, number>();
+  for (const e of expenses) {
+    const category = (e.category || '').trim();
+    if (!known.has(category) || (e.date || '').slice(0, 10) < since) continue;
+    counts.set(category, (counts.get(category) || 0) + 1);
+  }
+  const used = [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)!);
+  const rest = categoryOrder.filter(name => !counts.has(name));
+  return [...used, ...rest].slice(0, limit);
+}

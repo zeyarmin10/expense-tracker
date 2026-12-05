@@ -44,21 +44,9 @@
           </div>
 
           <!-- Amount uses the same clean, full-width card as Personal Expense. -->
-          <section class="pnl-amount-card">
-            <div class="pnl-amount-card-heading">
-              <span>{{ 'AMOUNT' | translate }}</span>
-              <span>{{ formatService.currencyLabel(userProfile?.currency || 'MMK') }}</span>
-            </div>
-            <div class="pnl-amount-hero pnl-float-field">
-              <input type="text" inputmode="decimal" id="incomeAmount"
-                class="pnl-input pnl-input-field pnl-amount-hero-input"
-                [value]="incomeAmountDisplay"
-                (input)="onIncomeAmountInput($event)"
-                (focus)="incomeAmountDisplay = (incomeForm.get('amount')?.value > 0 ? formatWithCommas(incomeForm.get('amount')?.value) : '')" (blur)="incomeForm.get('amount')?.markAsTouched()"
-                [placeholder]="formatService.amountPlaceholder()"
-                [class.is-invalid]="incomeForm.controls['amount'].invalid && incomeForm.controls['amount'].touched" />
-            </div>
-          </section>
+          <app-amount-input formControlName="amount" inputId="incomeAmount"
+            [currency]="userProfile?.currency || 'MMK'"
+            [invalid]="incomeForm.controls['amount'].invalid && incomeForm.controls['amount'].touched"></app-amount-input>
           <div class="pnl-field-error" *ngIf="incomeForm.controls['amount'].invalid && incomeForm.controls['amount'].touched">
             {{ 'AMOUNT_REQUIRED' | translate }}
           </div>

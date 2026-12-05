@@ -51,10 +51,11 @@ interface ShopExpenseDateGroup {
 
 const Toast = createAppToast();
 
+import { AmountInputComponent } from '../common/amount-input/amount-input.component';
 @Component({
   selector: 'app-inventory',
   standalone: true,
-  imports: [SwipeToCloseDirective, AutoGrowDirective, CommonModule, ReactiveFormsModule, FormsModule, TranslateModule, LucideAngularModule, MobileFullscreenOverlayComponent, CustomSelectComponent, CategoryModalComponent],
+  imports: [SwipeToCloseDirective, AutoGrowDirective, CommonModule, ReactiveFormsModule, FormsModule, TranslateModule, LucideAngularModule, MobileFullscreenOverlayComponent, CustomSelectComponent, CategoryModalComponent, AmountInputComponent],
   templateUrl: './inventory.html',
   styleUrls: ['./inventory.css'],
 })
@@ -159,10 +160,8 @@ export class Inventory implements OnInit, OnDestroy {
   editingSellingPriceControl: FormControl | null = null;
   editingBarcodeControl: FormControl | null = null;
 
-  // Selling price inputs are plain text (not type="number") so there's no
-  // native spin-button — same comma-formatted, digits-only pattern used for
-  // price fields on the Expense/Profit forms.
-  sellingPriceDisplay = '';
+  // The inline row edit's selling price is plain text (not type="number") so
+  // there's no native spin button. Full forms use app-amount-input.
   editingSellingPriceDisplay = '';
 
   formatWithCommas(value: number | string | null): string {
@@ -185,12 +184,6 @@ export class Inventory implements OnInit, OnDestroy {
     const formatted = intPart + decPart;
     input.value = formatted;
     return { numericValue, formatted };
-  }
-
-  onSellingPriceInput(event: Event): void {
-    const { numericValue, formatted } = this.parsePriceInput(event);
-    this.addProductForm.get('sellingPrice')?.setValue(numericValue, { emitEvent: true });
-    this.sellingPriceDisplay = formatted;
   }
 
   onEditingSellingPriceInput(event: Event): void {
@@ -291,7 +284,6 @@ export class Inventory implements OnInit, OnDestroy {
     document.body.classList.remove('inv-add-modal-open');
     // Closing abandons the add: the next open starts empty.
     this.addProductForm.reset();
-    this.sellingPriceDisplay = '';
   }
 
   openShopExpenseOverlay(): void {
@@ -630,11 +622,6 @@ export class Inventory implements OnInit, OnDestroy {
     this.shopExpenseReceiptPreview = null;
   }
 
-  onShopExpenseAmountInput(event: Event): void {
-    const { numericValue } = this.parsePriceInput(event);
-    this.shopExpenseForm.get('amount')?.setValue(numericValue, { emitEvent: false });
-  }
-
   async saveShopExpense(): Promise<void> {
     if (this.isSavingShopExpense) return;
     this.shopExpenseForm.markAllAsTouched();
@@ -963,7 +950,6 @@ export class Inventory implements OnInit, OnDestroy {
       this.upsertProductInList(product);
       Toast.fire({ icon: 'success', title: this.translateService.instant('PRODUCT_ADDED_SUCCESS') });
       this.addProductForm.reset();
-      this.sellingPriceDisplay = '';
     } catch (error: any) {
       const key = getProductErrorMessage(error) || 'DATA_SAVE_ERROR';
       this.showErrorModal(this.translateService.instant('ERROR_TITLE'), this.translateService.instant(key));

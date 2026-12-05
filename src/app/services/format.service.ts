@@ -213,6 +213,15 @@ export class FormatService {
     });
   }
 
+  /** ASCII digits in `raw` → the current language's digits (e.g. an amount field's typed text). */
+  toLocalDigits(raw: string): string {
+    const storedLanguage = typeof localStorage === 'undefined' ? '' : localStorage.getItem('selectedLanguage') || '';
+    const lang = (this.translate.currentLang || storedLanguage || this.translate.getDefaultLang() || 'en')
+      .toLowerCase()
+      .split('-')[0];
+    return this.localizeDigits(raw, lang);
+  }
+
   private localizeDigits(raw: string, lang: string): string {
     const digitsByLanguage: Record<string, string> = {
       my: '၀၁၂၃၄၅၆၇၈၉',

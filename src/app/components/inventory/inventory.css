@@ -690,57 +690,6 @@ body.inv-settings-modal-open {
   justify-content: flex-end;
 }
 
-.inv-shop-expense-amount-card {
-  padding: 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border));
-  border-radius: var(--r-xl);
-  background: var(--surface-2);
-}
-
-.inv-shop-expense-amount-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 0 0.45rem 0.2rem;
-  color: var(--text-muted);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.inv-shop-expense-amount-heading span:last-child {
-  color: var(--accent);
-}
-
-.inv-shop-amount-field {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  height: 74px;
-  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
-  border-radius: var(--r-md);
-  background: var(--surface);
-}
-
-.inv-shop-amount-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent); }
-
-.inv-shop-amount-field .inv-input {
-  width: 100%;
-  height: 72px !important;
-  padding: 0.5rem 0.9rem;
-  border: 0;
-  background: transparent;
-  border-radius: var(--r-md);
-  color: var(--text);
-  font-size: clamp(1.8rem, 8vw, 2.45rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  text-align: right;
-}
-
-.inv-shop-amount-field .inv-input::placeholder { color: color-mix(in srgb, var(--text-muted) 42%, transparent); opacity: 1; }
-
 .inv-shop-expense-category-row { display: flex; align-items: stretch; gap: 0; min-width: 0; }
 .inv-shop-expense-category { min-width: 0; flex: 1; }
 .inv-shop-expense-category ::ng-deep .csl-trigger {
@@ -921,7 +870,6 @@ body.inv-settings-modal-open {
   .inv-shop-profit-grid { grid-template-columns: 1fr; }
   .inv-shop-expense-date-trigger { min-height: 38px; padding: 0.4rem 0.72rem; font-size: 0.72rem; }
   .inv-shop-expense-form .inv-input { background: var(--surface-2); }
-  .inv-shop-amount-field .inv-input { background: transparent; font-size: clamp(1.8rem, 8vw, 2.45rem); }
   .inv-shop-expense-category-add { flex-basis: 52px; }
   .inv-shop-receipt-upload { min-height: 54px; }
 }

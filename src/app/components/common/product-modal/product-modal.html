@@ -48,7 +48,7 @@
             </ul>
           </div>
           <div class="pd-form-row">
-            <div class="pd-fl-wrap pd-fl-unit">
+            <div class="pd-fl-wrap">
               <input
                 type="text"
                 class="pd-fl-input"
@@ -61,21 +61,9 @@
                 {{ 'PRODUCT_UNIT_LABEL' | translate }}
               </label>
             </div>
-            <div class="pd-fl-wrap">
-              <input
-                type="text"
-                inputmode="decimal"
-                class="pd-fl-input"
-                [value]="sellingPriceDisplay"
-                (input)="onSellingPriceInput($event)"
-                placeholder=" "
-                id="pdSellingPriceInput"
-                autocomplete="off" />
-              <label class="pd-fl-label" for="pdSellingPriceInput">
-                {{ 'PRODUCT_SELLING_PRICE_LABEL' | translate }}
-              </label>
-            </div>
           </div>
+          <app-amount-input formControlName="sellingPrice" inputId="pdSellingPriceInput" labelKey="PRODUCT_SELLING_PRICE_LABEL"
+            [currency]="currency"></app-amount-input>
           <div class="pd-form-row">
             <div class="pd-fl-wrap">
               <input

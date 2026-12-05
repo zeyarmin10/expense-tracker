@@ -617,41 +617,11 @@ body.exp-add-modal-open {
   margin-inline: auto;
 }
 
-/* Amount — prominent hero field, quick mode only.
-   Placeholder and typed value share the same large size (no floating label). */
-.exp-amount-hero {
-  /* margin-bottom: 0.5rem; */
-}
-
 .exp-field-error {
   font-size: 0.72rem;
   color: var(--danger);
   padding-left: 0.2rem;
   font-weight: 500;
-}
-
-.exp-amount-hero-currency {
-  font-size: 1rem;
-  font-weight: 700;
-  padding: 0.5rem 0.8rem;
-  height: 4rem !important;
-}
-
-.exp-amount-hero-input {
-  font-size: 2rem !important;
-  font-weight: 800;
-  padding: 0.5rem 0.9rem !important;
-  height: 4rem !important;
-}
-
-/* At this size/weight, the placeholder reads almost like real content —
-   dim it further than the normal muted-text placeholder color.
-   (!important: this rule and .exp-float-input::placeholder have equal
-   specificity, and the general one sits later in this file and would win
-   the tie otherwise.) */
-.exp-amount-hero-input::placeholder {
-  color: var(--text-muted) !important;
-  opacity: 0.4 !important;
 }
 
 /* Live quantity × price total under the full-mode price field */
@@ -851,7 +821,6 @@ body.exp-add-modal-open {
   border-left: none;
 }
 
-.exp-currency-badge,
 .exp-addon-btn {
   display: flex;
   align-items: center;
@@ -863,10 +832,6 @@ body.exp-add-modal-open {
   color: var(--text-muted);
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-.exp-currency-badge {
-  border-radius: 12px 0 0 12px;
 }
 
 .exp-addon-btn {
@@ -2141,33 +2106,6 @@ body.light-mode .exp-item {
   /* border-left: none; */
 }
 
-/* Currency badge in float group */
-.exp-float-group .exp-currency-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--info-dim);
-  border: 1px solid var(--border);
-  border-right: none;
-  border-radius: 12px 0 0 12px;
-  padding: 0 0.85rem;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-  flex-shrink: 0;
-  height: 52px;
-  transition: border-color 0.15s;
-}
-
-/* The badge and the joined input meet at a borderless seam (badge's right
-   border is removed so they read as one pill) — without this, focusing the
-   input only turned *its own* border blue, leaving the badge's left/top/
-   bottom border stuck at the muted default and the pill's left edge
-   looking unhighlighted. */
-.exp-float-group:focus-within .exp-currency-badge {
-  border-color: var(--accent);
-}
-
 /* Addon button in float group */
 .exp-float-group .exp-addon-btn {
   display: flex;
@@ -2202,12 +2140,6 @@ body.light-mode .exp-item {
   border-radius: 12px 0 0 12px;
   /* border-right: none; */
   height: 52px;
-}
-
-/* For price field: left side is currency badge, so input loses left radius */
-.exp-float-group>.exp-currency-badge+.exp-float-field>.exp-float-input {
-  border-radius: 0 12px 12px 0;
-  /* border-left: none; */
 }
 
 /* ══════════════════════════════════════════════

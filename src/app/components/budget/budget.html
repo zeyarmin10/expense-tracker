@@ -313,16 +313,8 @@
         </div>
 
         <div class="bgt-form-field">
-          <div class="exp-personal-amount-card">
-            <div class="exp-personal-field-heading">
-              <label for="budget-amount">{{ 'AMOUNT' | translate }}</label>
-              <span id="budget-amount-currency" class="exp-personal-currency-code">{{ formatService.currencyLabel(budgetForm.get('currency')?.value || 'MMK') }}</span>
-            </div>
-            <input #budgetAmountInput type="text" inputmode="decimal" id="budget-amount" class="bgt-input exp-amount-hero-input"
-              [value]="amountDisplayValue" (input)="onAmountInput($event)" (blur)="budgetForm.controls['amount'].markAsTouched()"
-              [placeholder]="formatService.amountPlaceholder()" aria-required="true" [attr.aria-invalid]="showAmountError"
-              [attr.aria-describedby]="showAmountError ? 'budget-amount-currency budget-amount-error' : 'budget-amount-currency'" />
-          </div>
+          <app-amount-input #budgetAmountInput formControlName="amount" inputId="budget-amount"
+            [currency]="budgetForm.get('currency')?.value || 'MMK'" [invalid]="showAmountError"></app-amount-input>
           <p *ngIf="showAmountError" id="budget-amount-error" class="bgt-field-error" role="alert">
             {{ budgetAmountErrorKey | translate: { min: formatService.formatCount(minimumAmount), max: formatService.formatCount(maximumAmount) } }}
           </p>

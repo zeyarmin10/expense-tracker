@@ -1021,18 +1021,9 @@
         </div>
       </div>
 
-      <div class="exp-amount-hero exp-float-field exp-float-group">
-        <span class="exp-currency-badge exp-amount-hero-currency">{{ formatService.currencyLabel(userProfile?.currency || 'MMK') }}</span>
-        <div class="exp-float-field" style="flex: 1; min-width: 0">
-          <input type="text" inputmode="decimal" class="exp-float-input exp-float-input-joined exp-amount-hero-input"
-            id="edit-price"
-            [value]="priceDisplayValue"
-            (input)="onPriceInput($event, newExpenseForm, 'price')"
-            (focus)="priceDisplayValue = (newExpenseForm.get('price')?.value > 0 ? formatWithCommas(newExpenseForm.get('price')?.value) : '')" (blur)="newExpenseForm.get('price')?.markAsTouched()"
-            placeholder="10,000"
-            [class.is-invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched" />
-        </div>
-      </div>
+      <app-amount-input formControlName="price" inputId="edit-price" labelKey="PRICE_LABEL"
+        [currency]="userProfile?.currency || 'MMK'"
+        [invalid]="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched"></app-amount-input>
       <div class="exp-field-error" *ngIf="newExpenseForm.controls['price'].invalid && newExpenseForm.controls['price'].touched">
         {{ 'PRICE_REQUIRED' | translate }}
       </div>
@@ -1054,5 +1045,5 @@
 </div>
 
 <app-category-modal (categoryAdded)="loadCategories()"></app-category-modal>
-<app-product-modal (productAdded)="onProductModalAdded($event)"></app-product-modal>
+<app-product-modal [currency]="userProfile?.currency || 'MMK'" (productAdded)="onProductModalAdded($event)"></app-product-modal>
 <app-lightbox></app-lightbox>

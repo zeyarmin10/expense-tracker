@@ -117,6 +117,7 @@ const MAX_BUDGET_AMOUNT = 999999999;
 const DESKTOP_BREAKPOINT = 992;
 
 
+import { AmountInputComponent } from '../common/amount-input/amount-input.component';
 @Component({
   selector: 'app-budget',
   standalone: true,
@@ -133,6 +134,7 @@ const DESKTOP_BREAKPOINT = 992;
     FormsModule,
     ClampTextComponent,
     DateRangeInputComponent,
+    AmountInputComponent,
   ],
   providers: [DatePipe],
   templateUrl: './budget.html',
@@ -147,7 +149,7 @@ export class BudgetComponent implements OnInit, OnDestroy {
   @ViewChild('categorySearchInput') private categorySearchInput?: ElementRef<HTMLInputElement>;
   @ViewChild('budgetCategoryButton') private budgetCategoryButton?: ElementRef<HTMLButtonElement>;
   @ViewChild('budgetDateButton') private budgetDateButton?: ElementRef<HTMLButtonElement>;
-  @ViewChild('budgetAmountInput') private budgetAmountInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('budgetAmountInput') private budgetAmountInput?: AmountInputComponent;
   @ViewChild('budgetChart') private budgetChart?: ElementRef<HTMLCanvasElement>;
   @ViewChild(DateRangeInputComponent) private dateRangeInput?: DateRangeInputComponent;
   private budgetDialogTrigger: HTMLElement | null = null;
@@ -208,7 +210,6 @@ export class BudgetComponent implements OnInit, OnDestroy {
 
   hasChartData: boolean = false;
   isChartDataLoaded: boolean = false;
-  amountDisplayValue: string = '';
 
   // Add and edit dialog
   isAddModalOpen = false;
@@ -268,7 +269,6 @@ export class BudgetComponent implements OnInit, OnDestroy {
       period: budget.period,
       description: budget.description || '',
     });
-    this.amountDisplayValue = budget.amount > 0 ? this.formatWithCommas(budget.amount) : '';
     this.cdr.markForCheck();
   }
 
@@ -1110,7 +1110,7 @@ export class BudgetComponent implements OnInit, OnDestroy {
     }
     if (this.budgetForm.invalid) {
       this.budgetForm.markAllAsTouched();
-      if (this.showAmountError) this.budgetAmountInput?.nativeElement.focus();
+      if (this.showAmountError) this.budgetAmountInput?.focus();
       return;
     }
 
@@ -1333,7 +1333,6 @@ export class BudgetComponent implements OnInit, OnDestroy {
     const defaultCurrency = this.userProfile?.currency || 'MMK';
     const currentDate = new Date();
 
-    this.amountDisplayValue = '';
     this.budgetForm.reset({
       type: 'monthly',
       category: 'all',
@@ -1507,32 +1506,6 @@ export class BudgetComponent implements OnInit, OnDestroy {
 
   private chartInstance: Chart | undefined;
   private themeObserver: MutationObserver | undefined;
-
-  // ── Comma Formatting ─────────────────────────────────────────
-  formatWithCommas(value: number | string | null): string {
-    if (value === null || value === undefined || value === '') return '';
-    const num = typeof value === 'string' ? parseFloat(value.replace(/,/g, '')) : value;
-    if (isNaN(num)) return '';
-    const parts = num.toString().split('.');
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    return parts.join('.');
-  }
-
-  onAmountInput(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const localDigits = '၀၁၂၃၄၅၆၇၈၉០១២៣៤៥៦៧៨៩๐๑๒๓๔๕๖๗๘๙０１２３４５６７８９';
-    const digits = input.value.replace(/[၀-၉០-៩๐-๙０-９]/g, (digit) => String(localDigits.indexOf(digit) % 10));
-    let raw = digits.replace(/[^\d.]/g, '');
-    const parts = raw.split('.');
-    if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
-    const numericValue = parseFloat(raw.replace(/,/g, '')) || null;
-    this.budgetForm.get('amount')?.setValue(numericValue, { emitEvent: true });
-    const intPart = (raw.split('.')[0] || '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const decPart = raw.includes('.') ? '.' + (raw.split('.')[1] || '') : '';
-    this.amountDisplayValue = intPart + decPart;
-    input.value = this.amountDisplayValue;
-  }
-  // ─────────────────────────────────────────────────────────────
 
   renderChart(data: any): void {
     const canvas = this.budgetChart?.nativeElement;

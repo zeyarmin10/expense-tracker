@@ -22,6 +22,7 @@ import { ServiceIExpense as IExpense, ExpenseService } from '../../services/expe
 import { DEFAULT_WALLET_ID, WalletService } from '../../services/wallet.service';
 import { WalletPickerComponent } from '../common/wallet-picker/wallet-picker.component';
 import { RepeatPickerComponent, RepeatSettings } from '../common/repeat-picker/repeat-picker.component';
+import { AmountInputComponent } from '../common/amount-input/amount-input.component';
 import { RecurringService } from '../../services/recurring.service';
 import { ServiceIVoucher, VoucherImageRef, VoucherService } from '../../services/voucher';
 import { ServiceICategory, CategoryService } from '../../services/category';
@@ -43,7 +44,7 @@ import {
   distinctUntilChanged,
   filter,
 } from 'rxjs';
-import { FrequentEntry, buildFrequentEntries, buildNameCategoryMap } from '../../utils/frequent-entries';
+import { FrequentEntry, buildFrequentEntries, buildNameCategoryMap, buildTopCategories } from '../../utils/frequent-entries';
 import { Camera } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
@@ -55,7 +56,7 @@ import {
   Plus, ChevronRight, Pencil, Trash2, Save, X, RotateCcw, Info, Wallet, ListChecks,
   Coins, ChevronDown, ChevronUp, Calendar, CalendarDays, RotateCw, Receipt,
   Image, Images, Eye, Camera as LucideCamera, Zap, List, Archive,
-  Search, Check,
+  Search, Check, LayoutGrid, Ban,
 } from 'lucide-angular';
 
 import { CategoryModalComponent } from '../common/category-modal/category-modal';
@@ -95,6 +96,9 @@ interface ExpenseDateGroup {
   count: number;
 }
 
+
+/** Category tiles in the expense form, next to the "All" tile (two rows of four). */
+const QUICK_CATEGORY_TILES = 7;
 @Component({
   selector: 'app-expense',
   standalone: true,
@@ -108,6 +112,7 @@ interface ExpenseDateGroup {
     LightboxComponent,
     WalletPickerComponent,
     RepeatPickerComponent,
+    AmountInputComponent,
     TranslateModule,
     CurrentSpaceTitleComponent,
     UserAvatarComponent,
@@ -210,25 +215,6 @@ export class Expense implements OnInit, OnDestroy {
   // ──────────────────────────────────────────────────
   objectKeys = Object.keys;
 
-  // ── Comma Formatting for Price inputs ──────────────
-  priceDisplayValue: string = '';
-
-  formatWithCommas(value: number | string | null): string {
-    if (value === null || value === undefined || value === '') return '';
-    const num = typeof value === 'string'
-      ? parseFloat(value.replace(/,/g, ''))
-      : value;
-    if (isNaN(num)) return '';
-    const parts = num.toString().split('.');
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    return parts.join('.');
-  }
-
-  parseCommaValue(value: string): number {
-    const cleaned = value.replace(/,/g, '');
-    return parseFloat(cleaned) || 0;
-  }
-
   // Live quantity × price total shown under the full-mode price field —
   // matches the totalCost that onSubmit will actually save.
   get fullFormTotal(): number | null {
@@ -240,29 +226,11 @@ export class Expense implements OnInit, OnDestroy {
     return Math.round(quantity * price * 100) / 100;
   }
 
-  onPriceInput(event: Event, formGroup: FormGroup, controlName: string = 'price'): void {
-    const input = event.target as HTMLInputElement;
-    let raw = input.value.replace(/[^\d.]/g, '');
-    const parts = raw.split('.');
-    if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
-
-    const parsed = parseFloat(raw.replace(/,/g, ''));
-    const numericValue = raw && !isNaN(parsed) ? parsed : '';
-    formGroup.get(controlName)?.setValue(numericValue, { emitEvent: true });
-
-    const intPart = raw.split('.')[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const decPart = raw.includes('.') ? '.' + (raw.split('.')[1] || '') : '';
-    const formatted = intPart + decPart;
-
-    if (controlName === 'price' && formGroup === this.newExpenseForm) {
-      this.priceDisplayValue = formatted;
-    }
-    input.value = formatted;
-  }
-  // ────────────────────────────────────────────────────
 
   // Icons
   readonly iconPlus = Plus;
+  readonly iconLayoutGrid = LayoutGrid;
+  readonly iconBan = Ban;
   readonly iconPencil = Pencil;
   readonly iconChevronRight = ChevronRight;
   readonly iconTrash2 = Trash2;
@@ -306,6 +274,9 @@ export class Expense implements OnInit, OnDestroy {
   private readonly categoryNames$ = new BehaviorSubject<Set<string>>(new Set());
   /** The category was filled from the item name (not picked), so a new name may replace it. */
   private categoryAutoFilled = false;
+  /** Most used categories first (last 90 days), for the form's category tiles. */
+  private topCategories: string[] = [];
+  private quickCategoriesCache: { key: string; list: string[] } = { key: '', list: [] };
 
   constructor(private fb: FormBuilder) {
     const todayFormatted = new DatePipe('en').transform(new Date(), 'yyyy-MM-dd') || '';
@@ -479,6 +450,7 @@ export class Expense implements OnInit, OnDestroy {
       const personal = this.isPersonalExpenseSpace;
       this.frequentEntries = personal ? buildFrequentEntries(expenses, names) : [];
       this.nameCategoryMap = personal ? buildNameCategoryMap(expenses, names) : new Map();
+      this.topCategories = buildTopCategories(expenses, [...names], QUICK_CATEGORY_TILES);
       this.cdr.markForCheck();
     });
     // Typing a name used before picks its category, unless the user chose one.
@@ -512,7 +484,6 @@ export class Expense implements OnInit, OnDestroy {
     this.newExpenseForm.patchValue({ category: entry.category, itemName: entry.itemName, quantity: 1, price: entry.amount });
     this.applyingSuggestion = false;
     this.categoryAutoFilled = false;
-    this.priceDisplayValue = this.formatWithCommas(entry.amount);
     this.cdr.markForCheck();
   }
 
@@ -525,7 +496,6 @@ export class Expense implements OnInit, OnDestroy {
     this.newExpenseForm.reset({
       date: today, category: '', itemName: '', quantity: 1, unit: '', price: '', walletId: DEFAULT_WALLET_ID
     });
-    this.priceDisplayValue = '';
     this.repeatSettings = null;
     this.categoryAutoFilled = false;
   }
@@ -547,6 +517,35 @@ export class Expense implements OnInit, OnDestroy {
   categoryPickerMenuLeft = 0;
   categoryPickerMenuWidth = 0;
 
+  /**
+   * The form's category tiles: seven, most used first, plus the "All" tile
+   * (4 × 2). A category picked from "All" takes the last tile, so the choice
+   * always shows.
+   */
+  get quickCategories(): string[] {
+    const selected = String(this.newExpenseForm.get('category')?.value || '');
+    const key = selected + '\u0000' + this.topCategories.join('\u0000');
+    if (this.quickCategoriesCache.key !== key) {
+      let list = this.topCategories;
+      if (selected && !list.includes(selected)) {
+        list = [...list.slice(0, QUICK_CATEGORY_TILES - 1), selected];
+      }
+      this.quickCategoriesCache = { key, list };
+    }
+    return this.quickCategoriesCache.list;
+  }
+
+  pickQuickCategory(name: string): void {
+    const ctrl = this.newExpenseForm.get('category')!;
+    ctrl.setValue(name);
+    ctrl.markAsTouched();
+    this.closeCategoryPicker();
+  }
+
+  trackByName(_index: number, name: string): string {
+    return name;
+  }
+
   openCategoryPicker(target: 'expense' | 'voucher', event?: MouseEvent): void {
     event?.stopPropagation();
     if (this.isCategoryPickerOpen && this.categoryPickerTarget === target) {
@@ -567,7 +566,9 @@ export class Expense implements OnInit, OnDestroy {
   /** Keep the desktop menu attached to its trigger even when validation
    * messages or the quick/full form layout change the trigger's position. */
   private positionCategoryPicker(event?: MouseEvent): void {
-    const trigger = event?.currentTarget as HTMLElement | null;
+    const button = event?.currentTarget as HTMLElement | null;
+    // From a category tile's "All": open under the whole tile grid.
+    const trigger = (button?.closest('.exp-cat-grid') as HTMLElement | null) ?? button;
     const dialog = document.querySelector('.exp-add-modal-sheet') as HTMLElement | null;
     if (!trigger || !dialog || window.innerWidth < 992) return;
 
@@ -582,7 +583,7 @@ export class Expense implements OnInit, OnDestroy {
   onDocumentClick(event: MouseEvent): void {
     if (window.innerWidth < 992 || !this.isCategoryPickerOpen) return;
     const target = event.target as Element | null;
-    if (!target?.closest('.exp-category-bottom-sheet, .exp-cat-select-trigger')) {
+    if (!target?.closest('.exp-category-bottom-sheet, .exp-cat-select-trigger, .exp-cat-grid')) {
       this.closeCategoryPicker();
     }
   }
@@ -590,6 +591,7 @@ export class Expense implements OnInit, OnDestroy {
   selectCategory(name: string): void {
     const form = this.categoryPickerTarget === 'voucher' ? this.voucherForm : this.newExpenseForm;
     form.get('category')?.setValue(name);
+    form.get('category')?.markAsTouched();
     this.closeCategoryPicker();
   }
 
@@ -822,6 +824,17 @@ export class Expense implements OnInit, OnDestroy {
     this.categoryModal.open();
   }
 
+  /** A category added from the form is the one the user wants: select it. */
+  onCategoryAdded(name: string): void {
+    this.loadCategories();
+    if (!name || !this.isAddModalOpen) return;
+    const form = this.isCategoryPickerOpen && this.categoryPickerTarget === 'voucher' ? this.voucherForm : this.newExpenseForm;
+    form.get('category')?.setValue(name);
+    form.get('category')?.markAsTouched();
+    this.closeCategoryPicker();
+    this.cdr.markForCheck();
+  }
+
   trackByIndex(index: number): number {
     return index;
   }
@@ -929,7 +942,6 @@ export class Expense implements OnInit, OnDestroy {
         date: this.datePipe.transform(fv.date, 'yyyy-MM-dd') || '',
         category: '', itemName: '', quantity: 1, unit: '', price: '', walletId: DEFAULT_WALLET_ID
       });
-      this.priceDisplayValue = '';
       this.refreshExpenses$.next();
       this.closeAddModal();
     } catch (error: any) {
@@ -1465,7 +1477,6 @@ export class Expense implements OnInit, OnDestroy {
       price: expense.price,
       walletId: expense.walletId || DEFAULT_WALLET_ID,
     });
-    this.priceDisplayValue = (expense.price ?? 0) > 0 ? this.formatWithCommas(expense.price ?? 0) : '';
     this.openAddModal('expense');
   }
   // ─────────────────────────────────────────────────────────────────────────

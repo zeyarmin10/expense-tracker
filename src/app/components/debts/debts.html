@@ -159,14 +159,8 @@
         <p class="wal-error" *ngIf="personTouched && !personName.trim()" role="alert">{{ 'WALLET_NAME_REQUIRED' | translate }}</p>
       </div>
 
-      <div class="exp-personal-amount-card">
-        <div class="exp-personal-field-heading">
-          <label for="dbt-amount">{{ 'AMOUNT' | translate }}</label>
-          <span class="exp-personal-currency-code">{{ formatService.currencyLabel(vm?.currency || 'MMK') }}</span>
-        </div>
-        <input id="dbt-amount" type="text" inputmode="decimal" class="wal-input exp-amount-hero-input"
-          [value]="amountDisplay" (input)="onAmountInput($event)" [placeholder]="formatService.amountPlaceholder()" />
-      </div>
+      <app-amount-input inputId="dbt-amount" [currency]="vm?.currency || 'MMK'"
+        [ngModel]="amountValue" (ngModelChange)="amountValue = $event || 0" [ngModelOptions]="{ standalone: true }"></app-amount-input>
       <p class="wal-hint wal-hint-inline" *ngIf="editingDebt && editingDebt.paid > 0 && amountValue > 0 && amountValue < editingDebt.paid">
         {{ 'DEBT_AMOUNT_BELOW_PAID' | translate }}
       </p>
@@ -260,14 +254,8 @@
         {{ (d.direction === 'lent' ? 'DEBT_THEY_STILL_OWE' : 'DEBT_I_STILL_OWE') | translate }}:
         <strong>{{ formatService.formatAmountWithSymbol(d.remaining, vm?.currency || 'MMK') }}</strong>
       </p>
-      <div class="exp-personal-amount-card">
-        <div class="exp-personal-field-heading">
-          <label for="dbt-payment">{{ 'AMOUNT' | translate }}</label>
-          <span class="exp-personal-currency-code">{{ formatService.currencyLabel(vm?.currency || 'MMK') }}</span>
-        </div>
-        <input id="dbt-payment" type="text" inputmode="decimal" class="wal-input exp-amount-hero-input"
-          [value]="paymentDisplay" (input)="onPaymentInput($event)" [placeholder]="formatService.amountPlaceholder()" />
-      </div>
+      <app-amount-input inputId="dbt-payment" [currency]="vm?.currency || 'MMK'"
+        [ngModel]="paymentValue" (ngModelChange)="paymentValue = $event || 0" [ngModelOptions]="{ standalone: true }"></app-amount-input>
       <p class="wal-error" *ngIf="paymentTooMuch" role="alert">{{ 'DEBT_PAYMENT_TOO_MUCH' | translate }}</p>
 
       <div class="wal-date-row">
