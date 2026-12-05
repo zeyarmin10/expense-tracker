@@ -1277,6 +1277,7 @@
   "RECURRING_WAITING": "កំពុងរង់ចាំអ្នក",
   "RECURRING_WAITING_SINCE": "ដល់ថ្ងៃ {{date}} · បន្ថែម ឬរំលង",
   "RECURRING_DUE_ON": "ដល់ថ្ងៃ {{date}}",
+  "EXPENSE_FREQUENT_LABEL": "ចំណាយញឹកញាប់",
   "RECURRING_NEXT_ON": "បន្ទាប់: {{date}}",
   "RECURRING_NEXT_DATE": "កាលបរិច្ឆេទបន្ទាប់",
   "RECURRING_EDIT": "កែការធ្វើម្តងទៀត",

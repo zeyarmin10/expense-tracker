@@ -6,4 +6,10 @@
     <!-- Light mode dropdown -->
     <color name="dropdown_background">#ffffff</color>
     <color name="dropdown_text">#1a1a2e</color>
+    <!-- Home-screen widget (light); mirrors the app's light tokens -->
+    <color name="widget_background">#F4F8FF</color>
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_border">#E1E6EE</color>
+    <color name="widget_text">#1A202C</color>
+    <color name="widget_on_primary">#FFFFFF</color>
 </resources>

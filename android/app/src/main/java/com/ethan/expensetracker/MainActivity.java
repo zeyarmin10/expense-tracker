@@ -62,6 +62,14 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onStop() {
+        super.onStop();
+        // The quick-add widget shows labels in the in-app language: redraw it
+        // whenever the user leaves the app, in case they changed it.
+        QuickAddWidget.refreshAll(this);
+    }
+
+    @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) injectStatusBarInset();

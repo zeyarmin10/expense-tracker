@@ -158,6 +158,18 @@
           <!-- Personal quick add: amount and category, plus an optional item
                name. `price` remains only as the persisted field name. -->
           <ng-container *ngIf="isPersonalExpenseSpace && isQuickMode">
+            <!-- What this person adds again and again: one tap fills the form. -->
+            <div class="exp-frequent" *ngIf="!editingExpense && frequentEntries.length" role="group" [attr.aria-label]="'EXPENSE_FREQUENT_LABEL' | translate">
+              <button type="button" class="exp-frequent-chip" *ngFor="let f of frequentEntries" (click)="useFrequentEntry(f)">
+                <span class="exp-frequent-icon" [style.--cat-hue]="getIconHueForCategory(f.category)">
+                  <img *ngIf="getIconUrlForCategory(f.category)" [src]="getIconUrlForCategory(f.category)!" alt="" class="cat-img-icon" />
+                  <lucide-icon *ngIf="!getIconUrlForCategory(f.category)" [img]="getIconForCategory(f.category)" [size]="13"></lucide-icon>
+                </span>
+                <span class="exp-frequent-name">{{ frequentLabel(f) }}</span>
+                <span class="exp-frequent-amount">{{ formatService.formatAmountShort(f.amount, userProfile?.currency || 'MMK', false) }}</span>
+              </button>
+            </div>
+
             <section class="exp-personal-amount-card">
               <div class="exp-personal-field-heading">
                 <span>{{ 'AMOUNT' | translate }}</span>

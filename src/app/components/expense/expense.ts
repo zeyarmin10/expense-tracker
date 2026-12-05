@@ -38,7 +38,12 @@ import {
   firstValueFrom,
   Subject,
   takeUntil,
+  shareReplay,
+  debounceTime,
+  distinctUntilChanged,
+  filter,
 } from 'rxjs';
+import { FrequentEntry, buildFrequentEntries, buildNameCategoryMap } from '../../utils/frequent-entries';
 import { Camera } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
@@ -294,6 +299,13 @@ export class Expense implements OnInit, OnDestroy {
   private recurringService = inject(RecurringService);
   /** "Repeat" choice for a new personal expense; null = once. */
   repeatSettings: RepeatSettings | null = null;
+  /** "Tea · 1,500" shortcuts from the last 60 days (personal quick form). */
+  frequentEntries: FrequentEntry[] = [];
+  /** Item name → the category last used with it, to pre-select the category. */
+  private nameCategoryMap = new Map<string, string>();
+  private readonly categoryNames$ = new BehaviorSubject<Set<string>>(new Set());
+  /** The category was filled from the item name (not picked), so a new name may replace it. */
+  private categoryAutoFilled = false;
 
   constructor(private fb: FormBuilder) {
     const todayFormatted = new DatePipe('en').transform(new Date(), 'yyyy-MM-dd') || '';
@@ -324,6 +336,8 @@ export class Expense implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadExpenses();
     this.loadVouchers();
+    this.watchFasterEntry();
+    this.watchQuickAddLink();
     this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe(params => {
       const date = params.get('date');
       const todayStr = this.datePipe.transform(new Date(), 'yyyy-MM-dd') || '';
@@ -433,6 +447,79 @@ export class Expense implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * ?add=<n> (the home-screen widget, via QuickAddLinkService) opens the add
+   * form. Waits for the profile: its first emission resets the page and
+   * would close a form opened earlier.
+   */
+  private watchQuickAddLink(): void {
+    combineLatest([
+      this.route.queryParamMap.pipe(map(p => p.get('add'))),
+      this.authService.userProfile$.pipe(filter(profile => !!profile)),
+    ]).pipe(
+      map(([add]) => add),
+      filter((add): add is string => !!add),
+      distinctUntilChanged(),
+      takeUntil(this.destroy$),
+    ).subscribe(() => {
+      // Drop the param first (replaceUrl), so the form's own history entry
+      // sits on top of a clean URL and Back closes just the form.
+      void this.router.navigate([], { relativeTo: this.route, queryParams: { add: null }, queryParamsHandling: 'merge', replaceUrl: true })
+        .then(() => {
+          if (!this.isAddModalOpen) this.openAddModal('expense');
+          this.cdr.markForCheck();
+        });
+    });
+  }
+
+  // ── Faster entry (personal quick form) ──
+
+  private watchFasterEntry(): void {
+    combineLatest([this.expenses$, this.categoryNames$]).pipe(takeUntil(this.destroy$)).subscribe(([expenses, names]) => {
+      const personal = this.isPersonalExpenseSpace;
+      this.frequentEntries = personal ? buildFrequentEntries(expenses, names) : [];
+      this.nameCategoryMap = personal ? buildNameCategoryMap(expenses, names) : new Map();
+      this.cdr.markForCheck();
+    });
+    // Typing a name used before picks its category, unless the user chose one.
+    this.newExpenseForm.get('itemName')!.valueChanges.pipe(
+      debounceTime(250),
+      map(v => String(v || '').trim().toLowerCase()),
+      distinctUntilChanged(),
+      takeUntil(this.destroy$),
+    ).subscribe(name => {
+      if (this.editingExpense || !this.isPersonalExpenseSpace) return;
+      const categoryCtrl = this.newExpenseForm.get('category')!;
+      if (categoryCtrl.value && !this.categoryAutoFilled) return;
+      const category = this.nameCategoryMap.get(name);
+      if (category && category !== categoryCtrl.value) {
+        categoryCtrl.setValue(category);
+        this.categoryAutoFilled = true;
+        this.cdr.markForCheck();
+      }
+    });
+    // A category the user picks themselves is never replaced.
+    this.newExpenseForm.get('category')!.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      if (!this.applyingSuggestion) this.categoryAutoFilled = false;
+    });
+  }
+
+  private applyingSuggestion = false;
+
+  /** Fills amount, category and name from a shortcut; Save is still one tap away. */
+  useFrequentEntry(entry: FrequentEntry): void {
+    this.applyingSuggestion = true;
+    this.newExpenseForm.patchValue({ category: entry.category, itemName: entry.itemName, quantity: 1, price: entry.amount });
+    this.applyingSuggestion = false;
+    this.categoryAutoFilled = false;
+    this.priceDisplayValue = this.formatWithCommas(entry.amount);
+    this.cdr.markForCheck();
+  }
+
+  frequentLabel(entry: FrequentEntry): string {
+    return entry.itemName || entry.category;
+  }
+
   private resetNewExpenseForm(): void {
     const today = this.datePipe.transform(new Date(), 'yyyy-MM-dd') || '';
     this.newExpenseForm.reset({
@@ -440,6 +527,7 @@ export class Expense implements OnInit, OnDestroy {
     });
     this.priceDisplayValue = '';
     this.repeatSettings = null;
+    this.categoryAutoFilled = false;
   }
 
   setAddModalTab(tab: 'expense' | 'voucher'): void {
@@ -638,7 +726,9 @@ export class Expense implements OnInit, OnDestroy {
 
   loadExpenses(): void {
     this.expenses$ = this.refreshExpenses$.pipe(
-      switchMap(() => this.expenseService.getExpenses())
+      switchMap(() => this.expenseService.getExpenses()),
+      // Shared: the list and the faster-entry shortcuts read the same data.
+      shareReplay({ bufferSize: 1, refCount: true }),
     );
 
     this.displayedExpenses$ = combineLatest([
@@ -721,7 +811,11 @@ export class Expense implements OnInit, OnDestroy {
 
   loadCategories(): void {
     this.categories$ = this.categoryService.getCategories();
-    this.categories$.pipe(takeUntil(this.destroy$)).subscribe(cats => { this.categoryList = cats; this.cdr.markForCheck(); });
+    this.categories$.pipe(takeUntil(this.destroy$)).subscribe(cats => {
+      this.categoryList = cats;
+      this.categoryNames$.next(new Set(cats.map(c => c.name)));
+      this.cdr.markForCheck();
+    });
   }
 
   openCategoryModal(): void {

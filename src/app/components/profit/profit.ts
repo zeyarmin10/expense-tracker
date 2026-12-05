@@ -10,7 +10,7 @@ import {
   HostListener,
 } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   FormBuilder,
   FormGroup,
@@ -27,6 +27,8 @@ import {
   switchMap,
   shareReplay,
   take,
+  filter,
+  distinctUntilChanged,
 } from 'rxjs';
 import { ServiceIExpense } from '../../services/expense'; // Assuming types are kept here
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -115,6 +117,8 @@ export class Profit implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private walletService = inject(WalletService);
   private recurringService = inject(RecurringService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   /** "Repeat" choice for a new personal income; null = once. */
   repeatSettings: RepeatSettings | null = null;
   private dateFilterService = inject(DateFilterService);
@@ -527,6 +531,26 @@ export class Profit implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.translate.onLangChange.subscribe(() => {
         this.cdr.detectChanges();
+      })
+    );
+
+    // ?add=<n> (the home-screen widget, via QuickAddLinkService) opens the
+    // add form once the profile is known (it decides canManageProfitActions).
+    this.subscriptions.add(
+      combineLatest([
+        this.route.queryParamMap.pipe(map(p => p.get('add'))),
+        this.authService.userProfile$.pipe(filter(profile => !!profile)),
+      ]).pipe(
+        map(([add]) => add),
+        filter((add): add is string => !!add),
+        distinctUntilChanged(),
+      ).subscribe(() => {
+        // Drop the param first, so Back from the form doesn't reopen it.
+        void this.router.navigate([], { relativeTo: this.route, queryParams: { add: null }, queryParamsHandling: 'merge', replaceUrl: true })
+          .then(() => {
+            if (!this.isAddModalOpen) this.openAddModal();
+            this.cdr.markForCheck();
+          });
       })
     );
 

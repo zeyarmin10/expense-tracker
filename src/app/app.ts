@@ -24,6 +24,7 @@ import { ThemeService } from './services/theme.service';
 import { NotificationService } from './services/notification.service';
 import { DebtReminderService } from './services/debt-reminder.service';
 import { RecurringService } from './services/recurring.service';
+import { QuickAddLinkService } from './services/quick-add-link.service';
 import { AppUpdateService, AppUpdateStatus } from './services/app-update.service';
 import { FlexibleUpdateInstallStatus } from '@capawesome/capacitor-app-update';
 import { StatusBar, Style } from '@capacitor/status-bar';
@@ -161,6 +162,7 @@ export class App implements OnInit, AfterViewInit {
   private notificationService = inject(NotificationService);
   private debtReminderService = inject(DebtReminderService);
   private recurringService = inject(RecurringService);
+  private quickAddLink = inject(QuickAddLinkService);
   /**
    * The Recurring page is linked only once the user has a repeating entry:
    * rules are made from the Expense / Income forms, so an empty page would
@@ -746,6 +748,7 @@ export class App implements OnInit, AfterViewInit {
     this.notificationService.initAutoRegistration();
     this.debtReminderService.init();
     this.recurringService.init();
+    this.quickAddLink.init();
 
     // ── Network monitoring ──────────────────────
     // Show durable queued changes immediately, even while the first native

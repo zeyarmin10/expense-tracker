@@ -1262,6 +1262,7 @@
   "RECURRING_WAITING": "รอคุณยืนยัน",
   "RECURRING_WAITING_SINCE": "ครบ {{date}} · เพิ่มหรือข้าม",
   "RECURRING_DUE_ON": "ถึงกำหนด {{date}}",
+  "EXPENSE_FREQUENT_LABEL": "รายจ่ายที่ใช้บ่อย",
   "RECURRING_NEXT_ON": "ครั้งถัดไป: {{date}}",
   "RECURRING_NEXT_DATE": "วันที่ครั้งถัดไป",
   "RECURRING_EDIT": "แก้ไขการทำซ้ำ",

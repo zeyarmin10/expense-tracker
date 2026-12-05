@@ -6,4 +6,6 @@
     <string name="custom_url_scheme">com.ethan.expensetracker</string>
     <string name="server_client_id">114245767214-70122qvh2g7qor3cc4udhghkk4h2s179.apps.googleusercontent.com</string>
     <string name="default_notification_channel_id">expense_reminders</string>
+    <string name="widget_quick_add_label">Kyat Wise quick add</string>
+    <string name="widget_quick_add_description">Add an expense or income in one tap</string>
 </resources>
