@@ -100,6 +100,10 @@
   color: var(--loss-color);
 }
 
+.wal-positive {
+  color: var(--income-color);
+}
+
 .wal-hero-goals {
   display: flex;
   flex-wrap: wrap;
@@ -113,6 +117,15 @@
   font-weight: 700;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+}
+
+/* After the base rule: same specificity, so order decides. */
+.wal-hero-free.wal-positive {
+  color: var(--income-color);
+}
+
+.wal-hero-free.wal-negative {
+  color: var(--loss-color);
 }
 
 .wal-hero-btn {
@@ -228,18 +241,9 @@
   width: 40px;
   height: 40px;
   border-radius: var(--r-sm);
-  background: var(--accent-dim);
-  color: var(--accent);
-}
-
-.wal-row-icon[data-type='cash'] {
-  background: var(--income-dim);
-  color: var(--income-color);
-}
-
-.wal-row-icon[data-type='bank'] {
-  background: var(--surface-2);
-  color: var(--text-sub);
+  /* Brand or type colour from .kw-tone (utils/tones.ts). */
+  background: var(--tone-bg);
+  color: var(--tone-mark);
 }
 
 .wal-row-main {
@@ -528,23 +532,24 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.65rem 0.25rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--tone-border);
   border-radius: var(--r-md);
-  background: var(--surface-2);
+  background: var(--tone-bg);
   color: var(--text-sub);
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wal-type-btn lucide-icon {
+  color: var(--tone-mark);
 }
 
 .wal-type-btn.selected {
-  border-color: var(--accent);
-  background: var(--accent-dim);
-  color: var(--text);
-}
-
-.wal-type-btn.selected lucide-icon {
-  color: var(--accent);
+  border-color: var(--tone-mark);
+  background: var(--tone-bg-strong);
+  color: var(--tone-ink);
 }
 
 .wal-suggestions,
@@ -554,36 +559,8 @@
   gap: 0.45rem;
 }
 
-.wal-suggestion,
-.wal-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 36px;
-  padding: 0 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: var(--r-pill);
-  background: var(--surface-2);
-  color: var(--text-sub);
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .wal-chip {
   min-height: 40px;
-}
-
-.wal-suggestion.selected,
-.wal-chip.selected {
-  border-color: var(--accent);
-  background: var(--accent-dim);
-  color: var(--text);
-}
-
-.wal-chip:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 
 .wal-footer {
@@ -730,11 +707,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
+  border: 1px solid var(--tone-border);
+  border-radius: var(--r-pill);
+  background: var(--tone-bg);
   color: var(--text);
   font: inherit;
   font-size: 0.88rem;
@@ -744,7 +721,7 @@
 }
 
 .wal-date-pill lucide-icon {
-  color: var(--text-muted);
+  color: var(--tone-mark);
 }
 
 .wal-date-pill:active {
@@ -759,11 +736,12 @@
 .wal-date-pill-group.has-value .wal-date-pill {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  border-color: var(--tone-mark);
+  background: var(--tone-bg-strong);
 }
 
 .wal-date-pill-group.has-value .wal-date-pill lucide-icon {
-  color: var(--accent);
+  color: var(--tone-mark);
 }
 
 .wal-date-clear {
@@ -771,10 +749,10 @@
   align-items: center;
   justify-content: center;
   width: 40px;
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  border: 1px solid var(--tone-mark);
   border-left: none;
-  border-radius: 0 var(--r-md) var(--r-md) 0;
-  background: var(--surface-2);
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  background: var(--tone-bg-strong);
   color: var(--text-muted);
   cursor: pointer;
 }

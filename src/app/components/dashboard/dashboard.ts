@@ -72,6 +72,7 @@ import { BrandLoaderComponent } from '../common/brand-loader/brand-loader.compon
 import { WalletService } from '../../services/wallet.service';
 import { DebtService } from '../../services/debt.service';
 import { GoalService } from '../../services/goal.service';
+import { TONES, walletTone } from '../../utils/tones';
 import { InsightsService } from '../../services/insights.service';
 import { Insight } from '../../utils/insights';
 import { WALLET_TYPE_ICONS } from '../common/wallet-picker/wallet-picker.component';
@@ -176,6 +177,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Days in a row with a record; shown quietly in the header from two days on. */
   readonly streak$ = inject(StreakService).streak$;
   readonly iconFlame = Flame;
+  readonly toneStreak = TONES.streak;
+  readonly walletTone = walletTone;
   /** Up to three open savings goals; the card stays hidden until the user makes one. */
   readonly openGoals$ = inject(GoalService).views$.pipe(map(views => views.filter(g => !g.reached).slice(0, 3)));
   readonly iconTarget = Target;

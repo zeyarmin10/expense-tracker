@@ -30,34 +30,8 @@
 
 .wp-chip {
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
   min-height: 40px;
-  padding: 0 0.85rem;
-  border: 1px solid var(--border);
-  border-radius: var(--r-pill);
-  background: var(--surface-2);
-  color: var(--text-sub);
   font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
-}
-
-.wp-chip:active {
-  transform: scale(0.97);
-}
-
-.wp-chip-selected {
-  border-color: var(--accent);
-  background: var(--accent-dim);
-  color: var(--text);
-}
-
-.wp-chip-selected lucide-icon {
-  color: var(--accent);
 }
 
 .wp-chip-name {

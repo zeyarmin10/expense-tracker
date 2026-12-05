@@ -121,14 +121,14 @@
         [ngModel]="targetValue" (ngModelChange)="targetValue = $event || 0" [ngModelOptions]="{ standalone: true }"></app-amount-input>
 
       <div class="wal-date-row">
-        <span class="wal-date-pill-group" [class.has-value]="!!deadline">
-          <button type="button" class="wal-date-pill" (click)="openDatePicker('deadline')">
+        <span class="wal-date-pill-group kw-tone" [class.has-value]="!!deadline">
+          <button type="button" class="wal-date-pill kw-tone" (click)="openDatePicker('deadline')">
             <lucide-icon [img]="iconDeadline" [size]="15" aria-hidden="true"></lucide-icon>
             <span>{{ deadline
               ? ('GOAL_DEADLINE_ON' | translate: { date: formatService.formatLocalizedDate(deadline) })
               : ('GOAL_ADD_DEADLINE' | translate) }}</span>
           </button>
-          <button *ngIf="deadline" type="button" class="wal-date-clear" (click)="deadline = ''" [title]="'GOAL_REMOVE_DEADLINE' | translate">
+          <button *ngIf="deadline" type="button" class="wal-date-clear kw-tone" (click)="deadline = ''" [title]="'GOAL_REMOVE_DEADLINE' | translate">
             <lucide-icon [img]="iconX" [size]="14" aria-hidden="true"></lucide-icon>
           </button>
         </span>
@@ -207,7 +207,7 @@
       <p class="wal-error" *ngIf="withdrawTooMuch" role="alert">{{ 'GOAL_WITHDRAW_TOO_MUCH' | translate }}</p>
 
       <div class="wal-date-row">
-        <button type="button" class="wal-date-pill" (click)="openDatePicker('entryDate')">
+        <button type="button" class="wal-date-pill kw-tone" (click)="openDatePicker('entryDate')">
           <lucide-icon [img]="iconCalendar" [size]="15" aria-hidden="true"></lucide-icon>
           <span class="visually-hidden">{{ 'DATE_LABEL' | translate }}</span>
           <span>{{ formatService.formatLocalizedDate(entryDate) }}</span>

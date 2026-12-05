@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { walletTone } from '../../../utils/tones';
 import { AsyncPipe, NgFor, NgIf } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { Banknote, Landmark, LucideAngularModule, LucideIconData, Smartphone, Wallet as WalletIcon } from 'lucide-angular';
@@ -27,6 +28,7 @@ export const WALLET_TYPE_ICONS: Record<WalletType, LucideIconData> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WalletPickerComponent {
+  readonly walletTone = walletTone;
   private walletService = inject(WalletService);
 
   private readonly walletId$ = new BehaviorSubject<string>(DEFAULT_WALLET_ID);

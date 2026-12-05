@@ -31,7 +31,7 @@
   <div class="amt-steps" *ngIf="showSteps && !disabled">
     <!-- mousedown default would take focus from the number and close the
          phone keyboard mid-entry. -->
-    <button *ngFor="let step of steps" type="button" class="amt-step" (mousedown)="$event.preventDefault()"
+    <button *ngFor="let step of steps" type="button" class="amt-step kw-tone" (mousedown)="$event.preventDefault()"
       (click)="addStep(step); $event.stopPropagation()">
       {{ stepLabel(step) }}
     </button>

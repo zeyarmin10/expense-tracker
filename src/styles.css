@@ -1793,3 +1793,92 @@ body .swal2-popup.swal2-toast.swal2-icon-question .swal2-timer-progress-bar { ba
   opacity: 0.85;
   cursor: wait;
 }
+
+/* ── Tones and pills ──
+   --tone is a hue (0–360). .kw-tone turns it into a soft background, a
+   border, a solid mark and readable text, tuned per theme, so one number
+   colours a pill the same way in dark and light mode. The hues live in
+   app/utils/tones.ts (wallet brands and types, meanings); categories use
+   their own icon hue. */
+.kw-tone {
+  --tone: 215;
+  --tone-bg: hsl(var(--tone) 80% 56% / 0.14);
+  --tone-bg-strong: hsl(var(--tone) 80% 56% / 0.26);
+  --tone-border: hsl(var(--tone) 75% 62% / 0.32);
+  --tone-mark: hsl(var(--tone) 82% 62%);
+  --tone-ink: hsl(var(--tone) 85% 78%);
+}
+
+body.light-mode .kw-tone {
+  --tone-bg: hsl(var(--tone) 90% 50% / 0.10);
+  --tone-bg-strong: hsl(var(--tone) 90% 50% / 0.18);
+  --tone-border: hsl(var(--tone) 70% 45% / 0.30);
+  --tone-mark: hsl(var(--tone) 78% 44%);
+  --tone-ink: hsl(var(--tone) 80% 28%);
+}
+
+.kw-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--tone-border);
+  border-radius: var(--r-pill);
+  background: var(--tone-bg);
+  /* Text in the pill's own colour (a dark shade in light mode, a light one in
+     dark mode) so a brand reads at a glance and stays legible. */
+  color: var(--tone-ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+}
+
+.kw-pill lucide-icon {
+  flex: 0 0 auto;
+  color: var(--tone-mark);
+}
+
+/* Brand / name pills carry a dot instead of an icon. */
+.kw-pill-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--tone-mark);
+}
+
+.kw-pill.selected,
+.kw-pill[aria-pressed='true'],
+.kw-pill[aria-checked='true'] {
+  background: var(--tone-bg-strong);
+  border-color: var(--tone-mark);
+  color: var(--tone-ink);
+}
+
+.kw-pill:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.kw-pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Status pills (due dates, streak): smaller, not a button. */
+.kw-pill-sm {
+  min-height: 24px;
+  padding: 0 0.55rem;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+}
+
+.kw-pill-dashed {
+  border-style: dashed;
+}

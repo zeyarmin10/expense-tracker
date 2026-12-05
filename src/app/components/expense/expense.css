@@ -501,18 +501,22 @@ body.exp-add-modal-open {
   width: 100%;
   min-height: 40px;
   padding: 0.4rem 0.8rem;
-  border: 1px dashed var(--border);
-  border-radius: var(--r-md);
-  background: transparent;
-  color: var(--text-sub);
+  border: 1px dashed var(--tone-mark);
+  border-radius: var(--r-pill);
+  background: var(--tone-bg);
+  color: var(--tone-ink);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
+.exp-no-spend lucide-icon {
+  color: var(--tone-mark);
+}
+
 .exp-no-spend:active {
-  background: var(--surface-2);
+  background: var(--tone-bg-strong);
 }
 
 .exp-no-spend.is-busy {
@@ -720,9 +724,10 @@ body.light-mode .exp-cat-tile:not(.exp-cat-tile-quiet) .exp-cat-tile-icon {
   min-height: 38px;
   max-width: 200px;
   padding: 0 0.75rem 0 0.4rem;
-  border: 1px solid var(--border);
+  /* Tinted with the category's own hue, like its icon. */
+  border: 1px solid hsl(var(--cat-hue, 220) 75% 60% / 0.30);
   border-radius: var(--r-pill);
-  background: var(--surface-2);
+  background: hsl(var(--cat-hue, 220) 80% 55% / 0.10);
   color: var(--text);
   font-size: 0.82rem;
   font-weight: 600;

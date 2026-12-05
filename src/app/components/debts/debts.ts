@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnDestroy, inject,
 } from '@angular/core';
+import { nameTone } from '../../utils/tones';
 import { AsyncPipe, NgFor, NgIf, NgSwitch, NgSwitchCase, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AmountInputComponent } from '../common/amount-input/amount-input.component';
@@ -191,6 +192,8 @@ export class DebtsComponent implements OnDestroy {
   }
 
   /** Names typed before, for one-tap entry. */
+  readonly nameTone = nameTone;
+
   get nameSuggestions(): string[] {
     const typed = this.personName.trim().toLowerCase();
     const seen = new Set<string>();

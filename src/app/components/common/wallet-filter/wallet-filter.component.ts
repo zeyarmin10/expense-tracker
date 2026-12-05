@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { walletTone } from '../../../utils/tones';
 import { AsyncPipe, NgFor, NgIf } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { Layers, LucideAngularModule } from 'lucide-angular';
@@ -33,6 +34,7 @@ export function filterByWallet<T extends { walletId?: string | null }>(
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WalletFilterComponent {
+  readonly walletTone = walletTone;
   private walletService = inject(WalletService);
   private readonly selected$ = new BehaviorSubject<string>('');
 

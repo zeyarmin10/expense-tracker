@@ -1,13 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject, Observable, combineLatest, of } from 'rxjs';
-import { catchError, distinctUntilChanged, map, shareReplay, startWith, switchMap } from 'rxjs/operators';
+import { BehaviorSubject, Observable, combineLatest, fromEvent, of } from 'rxjs';
+import { catchError, distinctUntilChanged, filter, map, shareReplay, startWith, switchMap } from 'rxjs/operators';
 import { AuthService } from './auth';
 import { ExpenseService } from './expense';
 import { IncomeService } from './income';
 import { BudgetService } from './budget';
 import {
-  Insight, MonthlyRecap, RECAP_DAYS, computeInsights, computeRecap,
+  Insight, MonthlyRecap, RECAP_DAYS, computeInsights, computeRecap, monthKey,
 } from '../utils/insights';
 
 const RECAP_SEEN_KEY = 'kw.recapSeen';
@@ -33,8 +33,20 @@ export class InsightsService {
     distinctUntilChanged((a, b) => a?.uid === b?.uid && a?.space === b?.space && a?.currency === b?.currency),
   );
 
-  private readonly data$ = this.scope$.pipe(
-    switchMap(scope => {
+  /**
+   * The month, re-checked when the app comes back to the foreground: an app
+   * left open over the 1st must load the new two-month window.
+   */
+  private readonly month$ = (typeof document === 'undefined'
+    ? of(monthKey(new Date()))
+    : fromEvent(document, 'visibilitychange').pipe(
+      filter(() => document.visibilityState === 'visible'),
+      map(() => monthKey(new Date())),
+      startWith(monthKey(new Date())),
+    )).pipe(distinctUntilChanged());
+
+  private readonly data$ = combineLatest([this.scope$, this.month$]).pipe(
+    switchMap(([scope]) => {
       if (!scope) return of(null);
       const now = new Date();
       const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);

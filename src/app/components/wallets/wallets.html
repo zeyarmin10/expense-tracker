@@ -34,7 +34,7 @@
           <!-- Goal money stays in the wallets; this says how much of it is spoken for. -->
           <a class="wal-hero-goals" *ngIf="vm.setAside > 0" routerLink="/goals">
             <span>{{ 'WALLET_GOALS_SET_ASIDE' | translate: { amount: formatService.formatAmountWithSymbol(vm.setAside, vm.currency) } }}</span>
-            <span class="wal-hero-free" [class.wal-negative]="vm.total - vm.setAside < 0">{{ 'WALLET_FREE_TO_SPEND' | translate: { amount: formatService.formatAmountWithSymbol(vm.total - vm.setAside, vm.currency) } }}</span>
+            <span class="wal-hero-free" [class.wal-negative]="vm.total - vm.setAside < 0" [class.wal-positive]="vm.total - vm.setAside >= 0">{{ 'WALLET_FREE_TO_SPEND' | translate: { amount: formatService.formatAmountWithSymbol(vm.total - vm.setAside, vm.currency) } }}</span>
           </a>
           <button type="button" class="wal-hero-btn" (click)="openTransfer()" [disabled]="vm.active.length < 2">
             <lucide-icon [img]="iconTransfer" [size]="16" aria-hidden="true"></lucide-icon>
@@ -48,7 +48,7 @@
             <span class="wal-count">{{ formatService.formatCount(vm.active.length) }}</span>
           </div>
           <button type="button" class="wal-row" *ngFor="let b of vm.active; trackBy: trackByWallet" (click)="openDetail(b)">
-            <span class="wal-row-icon" [attr.data-type]="b.wallet.type">
+            <span class="wal-row-icon kw-tone" [style.--tone]="walletTone(b.wallet)">
               <lucide-icon [img]="typeIcons[b.wallet.type] || typeIcons.other" [size]="18" aria-hidden="true"></lucide-icon>
             </span>
             <span class="wal-row-main">
@@ -71,7 +71,7 @@
           </button>
           <ng-container *ngIf="showArchived">
             <button type="button" class="wal-row wal-row-archived" *ngFor="let b of vm.archived; trackBy: trackByWallet" (click)="openDetail(b)">
-              <span class="wal-row-icon" [attr.data-type]="b.wallet.type">
+              <span class="wal-row-icon kw-tone" [style.--tone]="walletTone(b.wallet)">
                 <lucide-icon [img]="typeIcons[b.wallet.type] || typeIcons.other" [size]="18" aria-hidden="true"></lucide-icon>
               </span>
               <span class="wal-row-main">
@@ -124,7 +124,7 @@
       <fieldset class="wal-field" *ngIf="!editingWallet?.isDefault">
         <legend class="wal-label">{{ 'WALLET_TYPE_LABEL' | translate }}</legend>
         <div class="wal-type-grid">
-          <button type="button" *ngFor="let type of walletTypes" class="wal-type-btn"
+          <button type="button" *ngFor="let type of walletTypes" class="wal-type-btn kw-tone" [style.--tone]="typeTones[type]"
             [class.selected]="walletType === type" [attr.aria-pressed]="walletType === type"
             (click)="selectWalletType(type)">
             <lucide-icon [img]="typeIcons[type]" [size]="18" aria-hidden="true"></lucide-icon>
@@ -139,8 +139,8 @@
           [(ngModel)]="walletName" (blur)="walletNameTouched = true"
           [placeholder]="editingWallet?.isDefault ? ('WALLET_DEFAULT_CASH' | translate) : ('WALLET_NAME_PLACEHOLDER' | translate)" />
         <div class="wal-suggestions" *ngIf="nameSuggestions.length && !editingWallet">
-          <button type="button" class="wal-suggestion" *ngFor="let s of nameSuggestions"
-            [class.selected]="walletName === s" (click)="useSuggestion(s)">{{ s }}</button>
+          <button type="button" class="kw-pill kw-tone" *ngFor="let s of nameSuggestions" [style.--tone]="suggestionTone(s)"
+            [class.selected]="walletName === s" (click)="useSuggestion(s)"><span class="kw-pill-dot" aria-hidden="true"></span>{{ s }}</button>
         </div>
         <p class="wal-error" *ngIf="walletNameTouched && walletNameInvalid" role="alert">{{ 'WALLET_NAME_REQUIRED' | translate }}</p>
       </div>
@@ -165,7 +165,7 @@
       <div class="wal-field">
         <span class="wal-label">{{ 'WALLET_FROM' | translate }}</span>
         <div class="wal-chip-row">
-          <button type="button" class="wal-chip" *ngFor="let w of activeWalletChoices"
+          <button type="button" class="wal-chip kw-pill kw-tone" [style.--tone]="walletTone(w)" *ngFor="let w of activeWalletChoices"
             [class.selected]="transferFrom === w.id" [attr.aria-pressed]="transferFrom === w.id" (click)="setTransferFrom(w.id)">
             <lucide-icon [img]="typeIcons[w.type] || typeIcons.other" [size]="15" aria-hidden="true"></lucide-icon>
             {{ displayName(w) }}
@@ -176,7 +176,7 @@
       <div class="wal-field">
         <span class="wal-label">{{ 'WALLET_TO' | translate }}</span>
         <div class="wal-chip-row">
-          <button type="button" class="wal-chip" *ngFor="let w of activeWalletChoices"
+          <button type="button" class="wal-chip kw-pill kw-tone" [style.--tone]="walletTone(w)" *ngFor="let w of activeWalletChoices"
             [class.selected]="transferTo === w.id" [attr.aria-pressed]="transferTo === w.id"
             [disabled]="w.id === transferFrom" (click)="setTransferTo(w.id)">
             <lucide-icon [img]="typeIcons[w.type] || typeIcons.other" [size]="15" aria-hidden="true"></lucide-icon>
@@ -186,7 +186,7 @@
       </div>
 
       <div class="wal-date-row">
-        <button type="button" class="wal-date-pill" (click)="openDatePicker()">
+        <button type="button" class="wal-date-pill kw-tone" (click)="openDatePicker()">
           <lucide-icon [img]="iconCalendar" [size]="15" aria-hidden="true"></lucide-icon>
           <span class="visually-hidden">{{ 'DATE_LABEL' | translate }}</span>
           <span>{{ formatService.formatLocalizedDate(transferDate) }}</span>

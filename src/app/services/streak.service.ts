@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Database, child, listVal, ref } from '@angular/fire/database';
 import { BehaviorSubject, Observable, combineLatest, firstValueFrom, from, fromEvent, of } from 'rxjs';
-import { debounceTime, distinctUntilChanged, filter, map, shareReplay, startWith, switchMap } from 'rxjs/operators';
+import { catchError, debounceTime, distinctUntilChanged, filter, map, shareReplay, startWith, switchMap } from 'rxjs/operators';
 import { AuthService } from './auth';
 import { isPersonalContext, UserProfile } from './user-data';
 import { SpaceDataService } from './space-data.service';
@@ -101,6 +101,11 @@ export class StreakService {
     return from(this.spaceDataService.getActiveCollectionContext(profile, 'noSpend')).pipe(
       switchMap(({ canonicalRef, legacyRef }) => listVal<NoSpendDay>(canonicalRef || legacyRef, { keyField: 'id' })),
       map(records => (records || []).map(r => ({ ...r, date: r.date || r.id }))),
+      // A failed read must not error streak$ for the rest of the session.
+      catchError(error => {
+        console.error('Error reading no-spend days:', error);
+        return readCached().pipe(catchError(() => of([] as NoSpendDay[])));
+      }),
     );
   }
 
@@ -113,11 +118,14 @@ export class StreakService {
     await this.guardedWrite.set(child(canonicalRef || legacyRef, date), payload);
   }
 
-  private recordDates(data: { expenses: { date?: string }[]; incomes: { date?: string }[]; transfers: { date?: string }[];
-    debts: { date?: string; payments?: Record<string, { date?: string }> }[] }): string[] {
+  private recordDates(data: { expenses: { date?: string; recurringId?: string }[]; incomes: { date?: string; recurringId?: string }[];
+    transfers: { date?: string }[]; debts: { date?: string; payments?: Record<string, { date?: string }> }[] }): string[] {
     const dates: string[] = [];
-    for (const list of [data.expenses, data.incomes, data.transfers]) {
-      for (const r of list) if (r.date) dates.push(r.date);
+    for (const list of [data.expenses, data.incomes, data.transfers] as { date?: string; recurringId?: string }[][]) {
+      // Entries a repeating rule added by itself (salary, rent) aren't the
+      // user's habit: counting them would keep the streak alive and silence
+      // the evening reminder on days nothing was recorded by hand.
+      for (const r of list) if (r.date && !r.recurringId) dates.push(r.date);
     }
     for (const d of data.debts) {
       if (d.date) dates.push(d.date);

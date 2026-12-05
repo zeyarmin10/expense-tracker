@@ -1,4 +1,5 @@
 import { GoalService } from '../../services/goal.service';
+import { TONES, WALLET_TYPE_TONES, brandTone, walletTone } from '../../utils/tones';
 import {
   ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnDestroy, inject,
 } from '@angular/core';
@@ -84,6 +85,14 @@ export class WalletsComponent implements OnDestroy {
   readonly iconCalendar = CalendarDays;
   readonly iconBack = ArrowLeft;
   readonly typeIcons = WALLET_TYPE_ICONS;
+  readonly typeTones = WALLET_TYPE_TONES;
+  readonly accentTone = TONES.accent;
+  readonly walletTone = walletTone;
+
+  /** A suggested name's brand colour, or its type's. */
+  suggestionTone(name: string): number {
+    return brandTone(name) ?? WALLET_TYPE_TONES[this.walletType] ?? TONES.accent;
+  }
   readonly walletTypes: WalletType[] = ['cash', 'mobile', 'bank', 'other'];
 
   readonly isPersonal$ = this.authService.userProfile$.pipe(map(p => isPersonalContext(p)));

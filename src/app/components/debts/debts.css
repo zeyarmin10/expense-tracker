@@ -189,8 +189,8 @@
   gap: 0.25rem;
   padding: 0.1rem 0.5rem;
   border-radius: var(--r-pill);
-  background: var(--surface-2);
-  color: var(--text-sub);
+  background: var(--accent-dim);
+  color: var(--accent);
   font-size: 0.75rem;
   font-weight: 600;
   width: fit-content;

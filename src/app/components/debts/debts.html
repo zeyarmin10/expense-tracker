@@ -154,7 +154,8 @@
         <input id="dbt-person" name="personName" type="text" class="wal-input" maxlength="60" autocomplete="off"
           [(ngModel)]="personName" (blur)="personTouched = true" [placeholder]="'DEBT_PERSON_PLACEHOLDER' | translate" />
         <div class="wal-suggestions" *ngIf="nameSuggestions.length">
-          <button type="button" class="wal-suggestion" *ngFor="let n of nameSuggestions" (click)="personName = n">{{ n }}</button>
+          <button type="button" class="kw-pill kw-tone" *ngFor="let n of nameSuggestions" [style.--tone]="nameTone(n)"
+            [class.selected]="personName === n" (click)="personName = n"><span class="kw-pill-dot" aria-hidden="true"></span>{{ n }}</button>
         </div>
         <p class="wal-error" *ngIf="personTouched && !personName.trim()" role="alert">{{ 'WALLET_NAME_REQUIRED' | translate }}</p>
       </div>
@@ -166,19 +167,19 @@
       </p>
 
       <div class="wal-date-row">
-        <button type="button" class="wal-date-pill" (click)="openDatePicker('debtDate')">
+        <button type="button" class="wal-date-pill kw-tone" (click)="openDatePicker('debtDate')">
           <lucide-icon [img]="iconCalendar" [size]="15" aria-hidden="true"></lucide-icon>
           <span class="visually-hidden">{{ 'DATE_LABEL' | translate }}</span>
           <span>{{ formatService.formatLocalizedDate(debtDate) }}</span>
         </button>
-        <span class="wal-date-pill-group" [class.has-value]="!!dueDate">
-          <button type="button" class="wal-date-pill" (click)="openDatePicker('dueDate')">
+        <span class="wal-date-pill-group kw-tone" [class.has-value]="!!dueDate">
+          <button type="button" class="wal-date-pill kw-tone" (click)="openDatePicker('dueDate')">
             <lucide-icon [img]="iconDue" [size]="15" aria-hidden="true"></lucide-icon>
             <span>{{ dueDate
               ? ('DEBT_DUE_ON' | translate: { date: formatService.formatLocalizedDate(dueDate) })
               : ('DEBT_ADD_DUE_DATE' | translate) }}</span>
           </button>
-          <button *ngIf="dueDate" type="button" class="wal-date-clear" (click)="dueDate = ''" [title]="'DEBT_REMOVE_DUE_DATE' | translate">
+          <button *ngIf="dueDate" type="button" class="wal-date-clear kw-tone" (click)="dueDate = ''" [title]="'DEBT_REMOVE_DUE_DATE' | translate">
             <lucide-icon [img]="iconX" [size]="14" aria-hidden="true"></lucide-icon>
           </button>
         </span>
@@ -259,7 +260,7 @@
       <p class="wal-error" *ngIf="paymentTooMuch" role="alert">{{ 'DEBT_PAYMENT_TOO_MUCH' | translate }}</p>
 
       <div class="wal-date-row">
-        <button type="button" class="wal-date-pill" (click)="openDatePicker('paymentDate')">
+        <button type="button" class="wal-date-pill kw-tone" (click)="openDatePicker('paymentDate')">
           <lucide-icon [img]="iconCalendar" [size]="15" aria-hidden="true"></lucide-icon>
           <span class="visually-hidden">{{ 'DATE_LABEL' | translate }}</span>
           <span>{{ formatService.formatLocalizedDate(paymentDate) }}</span>

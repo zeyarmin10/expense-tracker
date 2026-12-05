@@ -55,6 +55,21 @@ colour mixed into navy turns muddy quickly. Don't hard-code percentages.
 A deficit keeps the same card and colours only the amount (`--loss-color`). Plain content cards (lists,
 forms, settings) stay `--surface` with no tint.
 
+**Tones (pills, chips, wallet tiles).** Something whose colour *identifies* it (a wallet brand or type, a
+person, a status) gets a hue instead of a hex. Add `.kw-tone` and `[style.--tone]="<hue>"`, then use
+`--tone-bg`, `--tone-bg-strong` (selected), `--tone-border`, `--tone-mark` (icon or dot) and `--tone-ink`
+(selected text). The `.kw-tone` rules in `src/styles.css` tune these per theme. The hues live in
+[src/app/utils/tones.ts](src/app/utils/tones.ts) and nowhere else:
+
+- Wallet brands follow each app's colour: KBZPay blue, WavePay yellow, AYA red, and so on.
+- Other wallets use their type: cash green, mobile sky, bank violet, other orange.
+- Names (debt people) use a palette without red.
+- `TONES` holds meanings (accent, income, streak).
+
+Categories keep their own icon hue (`--cat-hue`). Use the shared `.kw-pill` for a pill: 36px, `--r-pill`,
+tinted, a dot or icon in `--tone-mark`, and stronger when `.selected` or `aria-pressed/checked`. Don't restyle
+its colours in a component. Date pills (`.wal-date-pill`) use the accent tone. Text inside a pill uses `--tone-ink`, which is readable in both themes.
+
 ## 3. Radius
 
 The radius tokens are also in `:root` in [src/styles.css](src/styles.css). Always use one of them:
@@ -171,7 +186,8 @@ record for the streak and the reminder.
 bar use `--income-color`, and an open goal's bar uses `--accent`. When a goal is reached the only feedback is a
 toast: no confetti or animation. The dashboard card lists up to three open goals and is hidden until the user
 creates one. Goal money stays in the wallets. When goals hold money, the wallets hero and the dashboard
-wallet card add one line: "X set aside for goals · Free to spend Y" (Y in `--loss-color` when negative).
+wallet card add one line: "X set aside for goals · Free to spend Y". Y is `--income-color`, or
+`--loss-color` when negative.
 
 **Insights and monthly recap (dashboard).** The "This month" card shows at most two one-line facts, each with a
 muted icon tinted `--expense-color` (worse) or `--income-color` (better). No charts or scores. During the first
@@ -219,7 +235,8 @@ budget blue, or `--danger` when over).
 
 ## 10. Checklist before merging UI work
 
-- [ ] Only tokens are used: no new hex colours, no new radius values.
+- [ ] Only tokens are used: no new hex colours, no new radius values. Identity colours go through `.kw-tone` hues in
+  `utils/tones.ts`.
 - [ ] There are no gradients, glows, hover lifts, looping animations or uppercase coloured titles.
 - [ ] It looks right in dark and light mode, in Burmese and in English, at 390px wide.
 - [ ] Numbers go through `FormatService`, and all strings exist in all five i18n files.

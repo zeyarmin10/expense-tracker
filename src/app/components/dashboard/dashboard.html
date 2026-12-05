@@ -17,7 +17,7 @@
       <!-- Streak: quiet on purpose (no badges). Until today has a record it is
            dimmed and opens the add form, since one entry keeps it going. -->
       @let streak = streak$ | async;
-      <a *ngIf="streak && streak.days >= 2" class="dash-streak" [class.is-pending]="!streak.loggedToday"
+      <a *ngIf="streak && streak.days >= 2" class="dash-streak kw-tone" [style.--tone]="toneStreak" [class.is-pending]="!streak.loggedToday"
         [routerLink]="streak.loggedToday ? null : '/expense'" [queryParams]="streak.loggedToday ? null : { add: 'streak' }"
         [attr.role]="streak.loggedToday ? 'status' : null"
         [attr.aria-label]="(streak.loggedToday ? 'DASH_STREAK_DONE' : 'DASH_STREAK_PENDING') | translate: { count: formatService.formatCount(streak.days) }">
@@ -226,7 +226,7 @@
               <a class="dov-see-all" routerLink="/wallets">{{ 'DASH_SEE_ALL' | translate }}</a>
             </div>
             <div class="dov-wallet-strip">
-              <a *ngFor="let w of wallets" class="dov-wallet" routerLink="/wallets" [queryParams]="{ wallet: w.wallet.id }">
+              <a *ngFor="let w of wallets" class="dov-wallet kw-tone" [style.--tone]="walletTone(w.wallet)" routerLink="/wallets" [queryParams]="{ wallet: w.wallet.id }">
                 <span class="dov-wallet-name">
                   <lucide-icon [img]="walletTypeIcons[w.wallet.type] || walletTypeIcons.other" [size]="14"></lucide-icon>
                   <span>{{ w.wallet.name || ('WALLET_DEFAULT_CASH' | translate) }}</span>
@@ -242,7 +242,7 @@
             @let setAside = goalsSetAside$ | async;
             <a *ngIf="setAside" class="dov-wallet-free" routerLink="/goals" [class.dov-hidden]="isBalanceHidden">
               <span>{{ 'WALLET_GOALS_SET_ASIDE' | translate: { amount: formatService.formatAmountShort(setAside, ov.currency) } }}</span>
-              <strong [class.dov-wallet-neg]="walletTotal(wallets) - setAside < 0">{{ 'WALLET_FREE_TO_SPEND' | translate: { amount: formatService.formatAmountShort(walletTotal(wallets) - setAside, ov.currency) } }}</strong>
+              <strong [class.dov-wallet-neg]="walletTotal(wallets) - setAside < 0" [class.dov-free-pos]="walletTotal(wallets) - setAside >= 0">{{ 'WALLET_FREE_TO_SPEND' | translate: { amount: formatService.formatAmountShort(walletTotal(wallets) - setAside, ov.currency) } }}</strong>
             </a>
           </ng-container>
         </section>

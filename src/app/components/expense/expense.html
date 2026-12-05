@@ -196,7 +196,7 @@
                name. `price` remains only as the persisted field name. -->
           <!-- A day without spending: one tap records it, so the streak and the
                evening reminder don't treat it as a forgotten day. -->
-          <button type="button" class="exp-no-spend" *ngIf="showNoSpend" (click)="markNoSpendToday()"
+          <button type="button" class="exp-no-spend kw-tone" [style.--tone]="toneIncome" *ngIf="showNoSpend" (click)="markNoSpendToday()"
             [disabled]="isMarkingNoSpend" [class.is-busy]="isMarkingNoSpend">
             <lucide-icon [img]="iconBan" [size]="15" aria-hidden="true"></lucide-icon>
             {{ 'NO_SPEND_TODAY' | translate }}
@@ -205,7 +205,7 @@
           <ng-container *ngIf="isPersonalExpenseSpace && isQuickMode">
             <!-- What this person adds again and again: one tap fills the form. -->
             <div class="exp-frequent" *ngIf="!editingExpense && frequentEntries.length" role="group" [attr.aria-label]="'EXPENSE_FREQUENT_LABEL' | translate">
-              <button type="button" class="exp-frequent-chip" *ngFor="let f of frequentEntries" (click)="useFrequentEntry(f)">
+              <button type="button" class="exp-frequent-chip" [style.--cat-hue]="getIconHueForCategory(f.category)" *ngFor="let f of frequentEntries" (click)="useFrequentEntry(f)">
                 <span class="exp-frequent-icon" [style.--cat-hue]="getIconHueForCategory(f.category)">
                   <img *ngIf="getIconUrlForCategory(f.category)" [src]="getIconUrlForCategory(f.category)!" alt="" class="cat-img-icon" />
                   <lucide-icon *ngIf="!getIconUrlForCategory(f.category)" [img]="getIconForCategory(f.category)" [size]="13"></lucide-icon>

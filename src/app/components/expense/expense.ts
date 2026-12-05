@@ -1,4 +1,5 @@
 import { BrandLoaderComponent } from '../common/brand-loader/brand-loader.component';
+import { TONES } from '../../utils/tones';
 import {
   Component,
   OnDestroy,
@@ -128,6 +129,7 @@ import { localDateKey } from '../../services/debt.service';
   styleUrls: ['./expense.css'],
 })
 export class Expense implements OnInit, OnDestroy {
+  readonly toneIncome = TONES.income;
   @ViewChild(CategoryModalComponent) categoryModal!: CategoryModalComponent;
   @ViewChild(LightboxComponent) lightbox!: LightboxComponent;
   @ViewChild('galleryFileInput') galleryFileInput!: ElementRef<HTMLInputElement>;

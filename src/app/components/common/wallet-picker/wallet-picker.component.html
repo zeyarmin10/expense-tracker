@@ -2,7 +2,7 @@
   <div class="wp-field" *ngIf="wallets.length > 1" role="radiogroup" [attr.aria-label]="'WALLET_LABEL' | translate">
     <span class="wp-label">{{ 'WALLET_LABEL' | translate }}</span>
     <div class="wp-chips">
-      <button *ngFor="let wallet of wallets; trackBy: trackById" type="button" class="wp-chip"
+      <button *ngFor="let wallet of wallets; trackBy: trackById" type="button" class="wp-chip kw-pill kw-tone" [style.--tone]="walletTone(wallet)"
         role="radio" [attr.aria-checked]="isSelected(wallet)" [class.wp-chip-selected]="isSelected(wallet)"
         (click)="select(wallet)">
         <lucide-icon [img]="icons[wallet.type] || icons.other" [size]="15" aria-hidden="true"></lucide-icon>

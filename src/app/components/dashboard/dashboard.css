@@ -84,29 +84,26 @@
   flex-shrink: 0;
   min-height: 30px;
   padding: 0.2rem 0.65rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--tone-border);
   border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text-sub);
+  background: var(--tone-bg);
+  color: var(--tone-ink);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   cursor: default;
 }
 
 .dash-streak lucide-icon {
-  color: var(--expense-color);
+  color: var(--tone-mark);
 }
 
 /* Today has no record yet: the streak is still alive but waiting. */
 .dash-streak.is-pending {
   border-style: dashed;
   background: transparent;
+  color: var(--text-sub);
   cursor: pointer;
-}
-
-.dash-streak.is-pending lucide-icon {
-  color: var(--text-muted);
 }
 
 .dash-date-range {
@@ -1537,9 +1534,10 @@ a.dov-card:active { transform: scale(0.99); }
   flex-direction: column;
   gap: 0.3rem;
   padding: 0.7rem 0.85rem;
-  border: 1px solid var(--border);
+  /* Each wallet in its brand or type colour (utils/tones.ts). */
+  border: 1px solid var(--tone-border);
   border-radius: var(--r-md);
-  background: var(--surface-2);
+  background: var(--tone-bg);
   color: var(--text);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
@@ -1547,6 +1545,10 @@ a.dov-card:active { transform: scale(0.99); }
 
 .dov-wallet:active {
   transform: scale(0.97);
+}
+
+.dov-wallet-name lucide-icon {
+  color: var(--tone-mark);
 }
 
 .dov-wallet-name {
@@ -1581,6 +1583,8 @@ a.dov-card:active { transform: scale(0.99); }
   justify-content: center;
   gap: 0.4rem;
   border-style: dashed;
+  /* Not a wallet, so no tone: plain dashed outline. */
+  border-color: var(--border);
   background: transparent;
   color: var(--accent);
   font-size: 0.85rem;
@@ -1603,6 +1607,10 @@ a.dov-card:active { transform: scale(0.99); }
 .dov-wallet-free strong {
   color: var(--text);
   font-variant-numeric: tabular-nums;
+}
+
+.dov-wallet-free strong.dov-free-pos {
+  color: var(--income-color);
 }
 
 .dov-wallet-free strong.dov-wallet-neg {
