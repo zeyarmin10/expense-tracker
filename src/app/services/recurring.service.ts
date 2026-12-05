@@ -17,7 +17,7 @@ import { localDateKey } from './debt.service';
 
 export type RecurringKind = 'expense' | 'income';
 export type RecurringFrequency = 'weekly' | 'monthly' | 'yearly';
-/** 'auto': the entry is added by itself. 'confirm': it waits on the dashboard for Add / Skip. */
+/** 'auto': the entry is added by itself. 'confirm': it waits in the dashboard's To do card for Add / Skip. */
 export type RecurringMode = 'auto' | 'confirm';
 
 export interface RecurringRule {
@@ -38,15 +38,12 @@ export interface RecurringRule {
   /** Next occurrence not yet added or skipped. */
   nextDate: string;
   mode: RecurringMode;
-  active: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
 
-export type RecurringRuleInput = Omit<RecurringRule, 'id' | 'nextDate' | 'active' | 'createdAt' | 'updatedAt'>;
+export type RecurringRuleInput = Omit<RecurringRule, 'id' | 'nextDate' | 'createdAt' | 'updatedAt'>;
 
-/** Upcoming window for the dashboard card. */
-export const RECURRING_UPCOMING_DAYS = 7;
 /** Catch-up cap per rule and run: a long-unopened app must not flood the list. */
 const MAX_CATCH_UP = 24;
 
@@ -111,8 +108,9 @@ export function recurringRecordId(ruleId: string, date: string): string {
  * an entry the user edited or deleted is never overwritten.
  *
  * Runs on the client: when the app opens or comes back to the foreground,
- * every 'auto' rule whose next date has come is added and moved forward.
- * 'confirm' rules wait on the dashboard for Add / Skip.
+ * every 'auto' rule whose date has come is added and moved forward. 'confirm'
+ * rules wait in the dashboard's "To do" card for one tap to add (with this
+ * time's amount if it changed) or skip.
  */
 @Injectable({ providedIn: 'root' })
 export class RecurringService {
@@ -138,22 +136,15 @@ export class RecurringService {
   readonly rules$: Observable<RecurringRule[]> = combineLatest([this.personalProfile$, this.network.isOnline$]).pipe(
     switchMap(([profile]) => (profile ? this.readRules(profile) : of([] as RecurringRule[]))),
     map(rules => rules
-      .map(r => ({ ...r, amount: Number(r.amount) || 0, active: r.active !== false }))
+      // No mode means 'confirm': never add an entry the user didn't ask for.
+      .map(r => ({ ...r, amount: Number(r.amount) || 0, mode: r.mode === 'auto' ? 'auto' as const : 'confirm' as const }))
       .sort((a, b) => a.nextDate.localeCompare(b.nextDate) || a.title.localeCompare(b.title))),
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
   /** 'confirm' rules whose date has come, waiting for Add / Skip. */
-  readonly dueToConfirm$: Observable<RecurringRule[]> = combineLatest([this.rules$, this.today$]).pipe(
-    map(([rules, today]) => rules.filter(r => r.active && r.mode === 'confirm' && r.nextDate <= today)),
-  );
-
-  /** Active rules coming up in the next few days (after today). */
-  readonly upcoming$: Observable<RecurringRule[]> = combineLatest([this.rules$, this.today$]).pipe(
-    map(([rules, today]) => {
-      const until = addDays(today, RECURRING_UPCOMING_DAYS);
-      return rules.filter(r => r.active && r.nextDate > today && r.nextDate <= until);
-    }),
+  readonly due$: Observable<RecurringRule[]> = combineLatest([this.rules$, this.today$]).pipe(
+    map(([rules, today]) => rules.filter(r => r.mode === 'confirm' && r.nextDate <= today)),
   );
 
   private started = false;
@@ -188,7 +179,6 @@ export class RecurringService {
       title: (input.title || '').trim(),
       amount: Number(input.amount) || 0,
       nextDate: occurrenceAfter(input, input.startDate),
-      active: true,
       createdAt: now,
       updatedAt: now,
     }));
@@ -211,17 +201,6 @@ export class RecurringService {
     await this.write(profile, 'update', rule.id, this.clean(patch));
   }
 
-  async setActive(rule: RecurringRule, active: boolean): Promise<void> {
-    const profile = await this.requirePersonalProfile();
-    const patch: Record<string, unknown> = { active, updatedAt: new Date().toISOString() };
-    if (active) {
-      // Resuming doesn't back-fill the paused months: carry on from today.
-      const today = localDateKey();
-      if (rule.nextDate < today) patch['nextDate'] = occurrenceAfter(rule, addDays(today, -1));
-    }
-    await this.write(profile, 'update', rule.id, patch);
-  }
-
   async deleteRule(ruleId: string): Promise<void> {
     const profile = await this.requirePersonalProfile();
     await this.write(profile, 'remove', ruleId);
@@ -229,7 +208,11 @@ export class RecurringService {
 
   // ── Occurrences ───────────────────────────────────────────────────
 
-  /** Adds the waiting occurrence (optionally with this month's real amount) and moves on. */
+  /**
+   * Adds the waiting occurrence (optionally with this time's real amount) and
+   * moves on. A rule left for months waits on its oldest date; each tap adds
+   * one, so nothing piles in unseen.
+   */
   async confirm(rule: RecurringRule, amount = rule.amount): Promise<void> {
     const profile = await this.requirePersonalProfile();
     await this.addEntry(profile, rule, rule.nextDate, amount);
@@ -247,7 +230,7 @@ export class RecurringService {
     try {
       const profile = await this.requirePersonalProfile();
       for (const rule of rules) {
-        if (!rule.active || rule.mode !== 'auto' || rule.nextDate > today) continue;
+        if (rule.mode !== 'auto' || rule.nextDate > today) continue;
         let date = rule.nextDate;
         for (let n = 0; date <= today && n < MAX_CATCH_UP; n++) {
           await this.addEntry(profile, rule, date, rule.amount);

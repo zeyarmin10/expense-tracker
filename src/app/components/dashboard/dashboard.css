@@ -1601,15 +1601,15 @@ a.dov-card:active { transform: scale(0.99); }
   white-space: nowrap;
 }
 
-/* ── Recurring card: reuses the debt rows. Its rows mix <div> (waiting) and
-   <a> (upcoming), so :first-of-type can't tell which row is first. ── */
-.dov-recurring .dov-debt,
-.dov-recurring .dov-debt:first-of-type {
+/* ── To do card: reuses the debt rows. Its rows mix <div> (repeating
+   entries) and <a> (debts), so :first-of-type can't tell which row is first. ── */
+.dov-todo .dov-debt,
+.dov-todo .dov-debt:first-of-type {
   border-top: 1px solid var(--border);
   padding-top: 0.6rem;
 }
 
-.dov-recurring .dov-card-head + .dov-debt {
+.dov-todo .dov-card-head + .dov-debt {
   border-top: none;
   padding-top: 0;
 }
@@ -1619,9 +1619,10 @@ a.dov-card:active { transform: scale(0.99); }
   text-decoration: none;
 }
 
-.dov-rec-next {
-  font-size: 0.75rem;
+.dov-rec-icon {
   color: var(--text-muted);
+  vertical-align: -1px;
+  margin-right: 0.15rem;
 }
 
 .dov-debt-amount.dov-rec-in {

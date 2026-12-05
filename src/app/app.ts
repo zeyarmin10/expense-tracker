@@ -161,6 +161,12 @@ export class App implements OnInit, AfterViewInit {
   private notificationService = inject(NotificationService);
   private debtReminderService = inject(DebtReminderService);
   private recurringService = inject(RecurringService);
+  /**
+   * The Recurring page is linked only once the user has a repeating entry:
+   * rules are made from the Expense / Income forms, so an empty page would
+   * just be one more menu item to wonder about. (Always false in a group space.)
+   */
+  readonly hasRecurring$ = this.recurringService.rules$.pipe(map(rules => rules.length > 0), distinctUntilChanged());
   private appUpdateService = inject(AppUpdateService);
   protected formatService = inject(FormatService);
   private documentTitle = inject(Title);

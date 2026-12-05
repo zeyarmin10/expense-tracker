@@ -19,47 +19,13 @@
       </div>
 
       <ng-container *ngIf="vm as vm">
-        <!-- Hero: about how much repeats each month. The pills are also the tabs. -->
-        <section class="wal-hero dbt-hero">
-          <div class="dbt-hero-pills" role="tablist">
-            <button type="button" role="tab" class="dbt-pill" [class.active]="tab === 'expense'" [attr.aria-selected]="tab === 'expense'" (click)="setTab('expense')">
-              <span class="dbt-pill-icon out"><lucide-icon [img]="iconOut" [size]="16" aria-hidden="true"></lucide-icon></span>
-              <span class="dbt-pill-text">
-                <span class="dbt-pill-label">{{ 'RECURRING_MONTHLY_OUT' | translate }}</span>
-                <span class="dbt-pill-amount" [innerHTML]="formatService.formatAmountShortHtml(vm.monthlyOut, vm.currency)"></span>
-              </span>
-            </button>
-            <button type="button" role="tab" class="dbt-pill" [class.active]="tab === 'income'" [attr.aria-selected]="tab === 'income'" (click)="setTab('income')">
-              <span class="dbt-pill-icon in"><lucide-icon [img]="iconIn" [size]="16" aria-hidden="true"></lucide-icon></span>
-              <span class="dbt-pill-text">
-                <span class="dbt-pill-label">{{ 'RECURRING_MONTHLY_IN' | translate }}</span>
-                <span class="dbt-pill-amount" [innerHTML]="formatService.formatAmountShortHtml(vm.monthlyIn, vm.currency)"></span>
-              </span>
-            </button>
-          </div>
-        </section>
-
+        <p class="wal-hint rec-intro">{{ 'RECURRING_PAGE_HINT' | translate }}</p>
         <section class="wal-panel">
-          <div class="wal-panel-header">
-            <h3 class="wal-panel-title">{{ (tab === 'expense' ? 'RECURRING_EXPENSES' : 'RECURRING_INCOMES') | translate }}</h3>
-            <span class="wal-count">{{ formatService.formatCount(activeRules.length) }}</span>
-          </div>
-          <div class="wal-empty" *ngIf="!activeRules.length">
+          <div class="wal-empty" *ngIf="!vm.rules.length">
             <lucide-icon [img]="iconRepeat" [size]="40" aria-hidden="true"></lucide-icon>
-            <p>{{ (tab === 'expense' ? 'RECURRING_EMPTY_EXPENSE' : 'RECURRING_EMPTY_INCOME') | translate }}</p>
+            <p>{{ 'RECURRING_EMPTY' | translate }}</p>
           </div>
-          <ng-container *ngTemplateOutlet="ruleRows; context: { $implicit: activeRules, currency: vm.currency }"></ng-container>
-        </section>
-
-        <section class="wal-panel" *ngIf="pausedRules.length">
-          <button type="button" class="wal-panel-header wal-panel-toggle" (click)="showPaused = !showPaused" [attr.aria-expanded]="showPaused">
-            <h3 class="wal-panel-title">{{ 'RECURRING_PAUSED_TITLE' | translate }}</h3>
-            <span class="wal-count">{{ formatService.formatCount(pausedRules.length) }}</span>
-            <lucide-icon [img]="iconChevronRight" [size]="16" class="wal-toggle-chevron dbt-chevron" [class.open]="showPaused" aria-hidden="true"></lucide-icon>
-          </button>
-          <ng-container *ngIf="showPaused">
-            <ng-container *ngTemplateOutlet="ruleRows; context: { $implicit: pausedRules, currency: vm.currency }"></ng-container>
-          </ng-container>
+          <ng-container *ngTemplateOutlet="ruleRows; context: { $implicit: vm.rules, currency: vm.currency }"></ng-container>
         </section>
       </ng-container>
     </ng-container>
@@ -67,7 +33,7 @@
 </div>
 
 <ng-template #ruleRows let-rules let-currency="currency">
-  <button type="button" class="wal-row dbt-row" *ngFor="let r of rules; trackBy: trackById" (click)="openDetail(r)" [class.dbt-row-settled]="!r.active">
+  <button type="button" class="wal-row dbt-row" *ngFor="let r of rules; trackBy: trackById" (click)="openDetail(r)">
     <span class="dbt-row-main">
       <span class="dbt-row-top">
         <span class="wal-row-name">{{ displayTitle(r) }}</span>
@@ -76,12 +42,11 @@
       </span>
       <span class="dbt-row-meta">
         <span>{{ r.summary }}</span>
-        <span *ngIf="!r.active">{{ 'RECURRING_PAUSED_LABEL' | translate }}</span>
         <span class="dbt-due" data-state="soon" *ngIf="r.waiting">
-          <lucide-icon [img]="iconAsk" [size]="12" aria-hidden="true"></lucide-icon>
+          <lucide-icon [img]="iconWaiting" [size]="12" aria-hidden="true"></lucide-icon>
           {{ 'RECURRING_WAITING' | translate }}
         </span>
-        <span class="dbt-due" *ngIf="r.active && !r.waiting">
+        <span class="dbt-due" *ngIf="!r.waiting">
           <lucide-icon [img]="r.mode === 'auto' ? iconAuto : iconNext" [size]="12" aria-hidden="true"></lucide-icon>
           {{ 'RECURRING_NEXT_ON' | translate: { date: formatService.formatLocalizedDate(r.nextDate) } }}
         </span>
@@ -123,14 +88,13 @@
         <strong class="wal-hero-amount" [class.rec-in]="r.kind === 'income'"
           [innerHTML]="formatService.formatAmountWithSymbolHtml(r.amount, vm?.currency || 'MMK')"></strong>
         <span class="dbt-due" data-state="soon" *ngIf="r.waiting">
-          <lucide-icon [img]="iconAsk" [size]="12" aria-hidden="true"></lucide-icon>
+          <lucide-icon [img]="iconWaiting" [size]="12" aria-hidden="true"></lucide-icon>
           {{ 'RECURRING_WAITING_SINCE' | translate: { date: formatService.formatLocalizedDate(r.nextDate) } }}
         </span>
-        <span class="dbt-due" *ngIf="r.active && !r.waiting">
+        <span class="dbt-due" *ngIf="!r.waiting">
           <lucide-icon [img]="iconNext" [size]="12" aria-hidden="true"></lucide-icon>
           {{ 'RECURRING_NEXT_ON' | translate: { date: formatService.formatLocalizedDate(r.nextDate) } }}
         </span>
-        <span class="dbt-due" *ngIf="!r.active">{{ 'RECURRING_PAUSED_LABEL' | translate }}</span>
       </div>
 
       <div class="rec-facts">
@@ -159,10 +123,6 @@
         </ng-container>
         <button type="button" class="wal-action" (click)="openEdit()">
           <lucide-icon [img]="iconEdit" [size]="16" aria-hidden="true"></lucide-icon>{{ 'EDIT' | translate }}
-        </button>
-        <button type="button" class="wal-action" (click)="togglePause()" [disabled]="isSaving">
-          <lucide-icon [img]="r.active ? iconPause : iconPlay" [size]="16" aria-hidden="true"></lucide-icon>
-          {{ (r.active ? 'RECURRING_PAUSE' : 'RECURRING_RESUME') | translate }}
         </button>
         <button type="button" class="wal-action wal-action-danger" (click)="deleteRule()" [disabled]="isSaving">
           <lucide-icon [img]="iconDelete" [size]="16" aria-hidden="true"></lucide-icon>{{ 'DELETE_BUTTON' | translate }}

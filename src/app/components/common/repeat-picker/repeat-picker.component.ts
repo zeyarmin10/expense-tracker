@@ -50,8 +50,9 @@ function safeIntl(lang: string, options: Intl.DateTimeFormatOptions, date: Date)
 
 /**
  * "Repeat" switch for the personal Expense / Income forms. Off by default;
- * turned on it offers how often and whether to add the entry by itself or
- * ask first (for bills whose amount changes, like electricity).
+ * turned on it is monthly and added automatically (rent, salary), with
+ * "Ask me first" for bills whose amount changes, like electricity: those wait
+ * in the dashboard's To do card.
  */
 @Component({
   selector: 'app-repeat-picker',

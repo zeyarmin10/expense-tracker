@@ -1,5 +1,11 @@
-/* Hero pills and rows come from ../debts/debts.css; sheet and form styles
-   from ../wallets/wallets.css. */
+/* Rows come from ../debts/debts.css; sheet and form styles from
+   ../wallets/wallets.css. */
+
+/* wallets.css loads after this file: the extra class wins on specificity. */
+.wal-hint.rec-intro {
+  margin: 0 0 0.75rem;
+  padding: 0 0.25rem;
+}
 
 .wal-hero-amount.rec-in {
   color: var(--income-color);

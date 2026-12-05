@@ -104,43 +104,24 @@
         </div>
 
 
-        <!-- ── Debts due soon: only when something needs attention ── -->
+        <!-- ── To do: everything that needs the user today, in one card (repeating
+             entries whose date has come, debts due soon). Hidden when there is
+             nothing to do, so it never becomes clutter. ── -->
+        @let dueRecurring = dueRecurring$ | async;
         @let dueDebts = dueDebts$ | async;
-        <section class="dov-card dov-debts-due" *ngIf="dueDebts?.length">
+        <section class="dov-card dov-todo" *ngIf="dueRecurring?.length || dueDebts?.length">
           <div class="dov-card-head">
             <span class="dov-card-title">
-              <lucide-icon [img]="iconHandCoins" [size]="17"></lucide-icon>
-              {{ 'DEBT_DUE_CARD_TITLE' | translate }}
+              <lucide-icon [img]="iconTodo" [size]="17"></lucide-icon>
+              {{ 'DASH_TODO_TITLE' | translate }}
             </span>
-            <a class="dov-see-all" routerLink="/debts">{{ 'DASH_SEE_ALL' | translate }}</a>
           </div>
-          <a *ngFor="let d of dueDebts" class="dov-debt" routerLink="/debts" [queryParams]="{ debt: d.id }">
-            <span class="dov-debt-main">
-              <span class="dov-debt-name">{{ d.personName }}</span>
-              <span class="dov-debt-due" [attr.data-state]="d.dueState">
-                {{ (d.dueState === 'overdue' ? 'DEBT_OVERDUE' : 'DEBT_DUE_ON') | translate: { date: formatService.formatLocalizedDate(d.dueDate) } }}
-                · {{ (d.direction === 'lent' ? 'DEBT_OWED_TO_ME' : 'DEBT_I_OWE') | translate }}
-              </span>
-            </span>
-            <span class="dov-debt-amount" [class.dov-hidden]="isBalanceHidden"
-              [innerHTML]="formatService.formatAmountShortHtml(d.remaining, ov.currency)"></span>
-            <lucide-icon [img]="iconChevronRight" [size]="16" class="dov-chevron"></lucide-icon>
-          </a>
-        </section>
-
-        <!-- ── Recurring: waiting for Add / Skip, then the next few days ── -->
-        @let recurring = recurringCard$ | async;
-        <section class="dov-card dov-recurring" *ngIf="recurring && (recurring.waiting.length || recurring.upcoming.length)">
-          <div class="dov-card-head">
-            <span class="dov-card-title">
-              <lucide-icon [img]="iconRepeat" [size]="17"></lucide-icon>
-              {{ 'NAV_RECURRING' | translate }}
-            </span>
-            <a class="dov-see-all" routerLink="/recurring">{{ 'DASH_SEE_ALL' | translate }}</a>
-          </div>
-          <div *ngFor="let r of recurring.waiting" class="dov-debt dov-rec-waiting">
+          <div *ngFor="let r of dueRecurring" class="dov-debt dov-rec-waiting">
             <a class="dov-debt-main dov-rec-link" routerLink="/recurring" [queryParams]="{ rule: r.id }">
-              <span class="dov-debt-name">{{ recurringTitle(r) }}</span>
+              <span class="dov-debt-name">
+                <lucide-icon [img]="iconRepeat" [size]="13" class="dov-rec-icon"></lucide-icon>
+                {{ recurringTitle(r) }}
+              </span>
               <span class="dov-debt-due">
                 {{ 'RECURRING_DUE_ON' | translate: { date: formatService.formatLocalizedDate(r.nextDate) } }}
               </span>
@@ -158,15 +139,19 @@
               </button>
             </span>
           </div>
-          <a *ngFor="let r of recurring.upcoming" class="dov-debt" routerLink="/recurring" [queryParams]="{ rule: r.id }">
+          <a *ngFor="let d of dueDebts" class="dov-debt" routerLink="/debts" [queryParams]="{ debt: d.id }">
             <span class="dov-debt-main">
-              <span class="dov-debt-name">{{ recurringTitle(r) }}</span>
-              <span class="dov-rec-next">
-                {{ 'RECURRING_NEXT_ON' | translate: { date: formatService.formatLocalizedDate(r.nextDate) } }}
+              <span class="dov-debt-name">
+                <lucide-icon [img]="iconHandCoins" [size]="13" class="dov-rec-icon"></lucide-icon>
+                {{ d.personName }}
+              </span>
+              <span class="dov-debt-due" [attr.data-state]="d.dueState">
+                {{ (d.dueState === 'overdue' ? 'DEBT_OVERDUE' : 'DEBT_DUE_ON') | translate: { date: formatService.formatLocalizedDate(d.dueDate) } }}
+                · {{ (d.direction === 'lent' ? 'DEBT_OWED_TO_ME' : 'DEBT_I_OWE') | translate }}
               </span>
             </span>
-            <span class="dov-debt-amount" [class.dov-rec-in]="r.kind === 'income'" [class.dov-hidden]="isBalanceHidden"
-              [innerHTML]="formatService.formatAmountShortHtml(r.amount, ov.currency)"></span>
+            <span class="dov-debt-amount" [class.dov-hidden]="isBalanceHidden"
+              [innerHTML]="formatService.formatAmountShortHtml(d.remaining, ov.currency)"></span>
             <lucide-icon [img]="iconChevronRight" [size]="16" class="dov-chevron"></lucide-icon>
           </a>
         </section>

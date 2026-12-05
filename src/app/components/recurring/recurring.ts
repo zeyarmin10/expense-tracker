@@ -6,8 +6,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
-  ArrowDownLeft, ArrowLeft, ArrowUpRight, BellRing, CalendarClock, Check, ChevronRight, LucideAngularModule, Pause,
-  Pencil, Play, Repeat, Save, SkipForward, Trash2, Wallet as WalletIcon, X, Zap,
+  ArrowLeft, BellRing, CalendarClock, Check, ChevronRight, LucideAngularModule, Pencil, Repeat, Save, SkipForward,
+  Trash2, Wallet as WalletIcon, X, Zap,
 } from 'lucide-angular';
 import Swal from 'sweetalert2';
 import { Subscription, combineLatest } from 'rxjs';
@@ -16,9 +16,7 @@ import { AuthService } from '../../services/auth';
 import { FormatService } from '../../services/format.service';
 import { createAppToast } from '../../services/toast';
 import { isPersonalContext } from '../../services/user-data';
-import {
-  RecurringFrequency, RecurringKind, RecurringMode, RecurringRule, RecurringService,
-} from '../../services/recurring.service';
+import { RecurringFrequency, RecurringMode, RecurringRule, RecurringService } from '../../services/recurring.service';
 import { DEFAULT_WALLET_ID, Wallet, WalletService } from '../../services/wallet.service';
 import { SwipeToCloseDirective } from '../../directives/swipe-to-close.directive';
 import { BrandLoaderComponent } from '../common/brand-loader/brand-loader.component';
@@ -34,32 +32,23 @@ type SheetMode = 'detail' | 'edit' | 'confirm';
 export interface RecurringView extends RecurringRule {
   /** "Every month on day 5" */
   summary: string;
-  /** A 'confirm' rule whose date has come: waiting for Add / Skip. */
+  /** An "Ask me first" rule whose date has come: waiting for Add / Skip. */
   waiting: boolean;
   walletName: string;
 }
 
 interface RecurringViewModel {
-  expense: RecurringView[];
-  income: RecurringView[];
-  /** Monthly equivalent of the active rules (weekly × 52 / 12, yearly / 12). */
-  monthlyOut: number;
-  monthlyIn: number;
+  /** Expenses and income together, soonest first: one short list. */
+  rules: RecurringView[];
   currency: string;
   today: string;
 }
 
-/** Roughly what a rule costs or brings in per month, for the hero totals. */
-function monthlyEquivalent(rule: RecurringRule): number {
-  if (rule.frequency === 'weekly') return (rule.amount * 52) / 12;
-  if (rule.frequency === 'yearly') return rule.amount / 12;
-  return rule.amount;
-}
-
 /**
  * The repeating expenses and income of the personal space. Rules are made
- * from the Expense / Income forms ("Repeat"); this page lists them and lets
- * the user change the amount, schedule, mode and next date, pause or delete.
+ * from the Expense / Income forms ("Repeat"); this page only lists them, with
+ * Add / Skip for a waiting one, Edit and Delete. It is linked from the More
+ * menu only once the user has a rule (see AppComponent.hasRecurring$).
  */
 @Component({
   selector: 'app-recurring',
@@ -90,13 +79,10 @@ export class RecurringComponent implements OnDestroy {
   readonly iconDelete = Trash2;
   readonly iconCheck = Check;
   readonly iconSkip = SkipForward;
-  readonly iconPause = Pause;
-  readonly iconPlay = Play;
   readonly iconChevronRight = ChevronRight;
   readonly iconNext = CalendarClock;
   readonly iconBack = ArrowLeft;
-  readonly iconIn = ArrowDownLeft;
-  readonly iconOut = ArrowUpRight;
+  readonly iconWaiting = BellRing;
   readonly iconAuto = Zap;
   readonly iconAsk = BellRing;
   readonly iconWallet = WalletIcon;
@@ -106,8 +92,6 @@ export class RecurringComponent implements OnDestroy {
 
   vm: RecurringViewModel | null = null;
   isLoading = true;
-  tab: RecurringKind = 'expense';
-  showPaused = false;
 
   // Sheet
   sheetMode: SheetMode | null = null;
@@ -144,18 +128,7 @@ export class RecurringComponent implements OnDestroy {
     ]).subscribe(([rules, today, wallets, profile]) => {
       const walletNames = new Map(wallets.map(w => [w.id, w.name]));
       const views = rules.map(rule => this.toView(rule, today, walletNames));
-      const active = views.filter(v => v.active);
-      const sum = (kind: RecurringKind) => active
-        .filter(v => v.kind === kind)
-        .reduce((total, v) => total + monthlyEquivalent(v), 0);
-      this.vm = {
-        expense: views.filter(v => v.kind === 'expense'),
-        income: views.filter(v => v.kind === 'income'),
-        monthlyOut: Math.round(sum('expense')),
-        monthlyIn: Math.round(sum('income')),
-        currency: profile?.currency || 'MMK',
-        today,
-      };
+      this.vm = { rules: views, currency: profile?.currency || 'MMK', today };
       this.isLoading = false;
       this.openPendingDetail();
       if (this.detail) {
@@ -178,38 +151,19 @@ export class RecurringComponent implements OnDestroy {
     return {
       ...rule,
       summary: describeRepeat(rule.frequency, rule.startDate, this.translate, this.formatService),
-      waiting: rule.active && rule.mode === 'confirm' && rule.nextDate <= today,
+      waiting: rule.mode === 'confirm' && rule.nextDate <= today,
       walletName: walletNames.get(walletId) || (walletId === DEFAULT_WALLET_ID ? this.translate.instant('WALLET_DEFAULT_CASH') : ''),
     };
   }
 
   private openPendingDetail(): void {
     if (!this.pendingDetailId || !this.vm) return;
-    const target = [...this.vm.expense, ...this.vm.income].find(v => v.id === this.pendingDetailId);
+    const target = this.vm.rules.find(v => v.id === this.pendingDetailId);
     this.pendingDetailId = null;
-    if (!target) return;
-    this.tab = target.kind;
-    this.openDetail(target);
+    if (target) this.openDetail(target);
   }
 
   // ── List ──
-
-  get tabRules(): RecurringView[] {
-    return (this.tab === 'expense' ? this.vm?.expense : this.vm?.income) || [];
-  }
-
-  get activeRules(): RecurringView[] {
-    return this.tabRules.filter(r => r.active);
-  }
-
-  get pausedRules(): RecurringView[] {
-    return this.tabRules.filter(r => !r.active);
-  }
-
-  setTab(tab: RecurringKind): void {
-    this.tab = tab;
-    this.showPaused = false;
-  }
 
   displayTitle(r: RecurringRule): string {
     return r.title || r.category || this.translate.instant(r.kind === 'expense' ? 'EXPENSE' : 'NAV_INCOME');
@@ -375,12 +329,6 @@ export class RecurringComponent implements OnDestroy {
     const r = this.detail;
     if (!r || this.isSaving) return;
     await this.run(() => this.recurringService.skip(r), 'RECURRING_SKIPPED');
-  }
-
-  async togglePause(): Promise<void> {
-    const r = this.detail;
-    if (!r || this.isSaving) return;
-    await this.run(() => this.recurringService.setActive(r, !r.active), r.active ? 'RECURRING_PAUSED' : 'RECURRING_RESUMED');
   }
 
   async deleteRule(): Promise<void> {
