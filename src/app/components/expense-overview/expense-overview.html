@@ -27,6 +27,8 @@
       </div>
     </div>
 
+    <app-wallet-filter class="ov-wallet-filter" [selected]="walletFilter$ | async" (selectedChange)="onWalletFilterChange($event)"></app-wallet-filter>
+
     <div class="exp-loading" *ngIf="isLoadingExpenses">
       <app-brand-loader [size]="96"></app-brand-loader>
     </div>

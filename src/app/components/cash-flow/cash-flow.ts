@@ -18,6 +18,7 @@ import {
   map,
   shareReplay,
   take,
+  startWith,
 } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../services/auth';
@@ -30,6 +31,8 @@ import { UserProfile } from '../../services/user-data';
 import { Chart, registerables } from 'chart.js';
 import { LucideAngularModule, TrendingUp, TrendingDown, Wallet, CalendarDays, ArrowDown, ArrowUp, ChartColumn, ChevronDown, ChevronUp } from 'lucide-angular';
 import { DateRangeInputComponent } from '../common/date-range-input/date-range-input.component';
+import { WalletFilterComponent, filterByWallet } from '../common/wallet-filter/wallet-filter.component';
+import { Wallet as WalletRecord, WalletService } from '../../services/wallet.service';
 import { BURMESE_DAY_NAMES, BURMESE_MONTH_ABBREVIATIONS } from '../../core/constants/app.constants';
 
 Chart.register(...registerables);
@@ -58,6 +61,7 @@ interface CashFlowView {
     TranslateModule,
     LucideAngularModule,
     DateRangeInputComponent,
+    WalletFilterComponent,
   ],
   providers: [DatePipe],
   templateUrl: './cash-flow.html',
@@ -74,6 +78,7 @@ export class CashFlow implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   public formatService = inject(FormatService);
   private profitLossService = inject(ProfitLossService);
+  private walletService = inject(WalletService);
 
   private cashFlowChartCanvas?: ElementRef<HTMLCanvasElement>;
   private latestCashFlows: DailyCashFlowData[] = [];
@@ -105,6 +110,8 @@ export class CashFlow implements OnInit, OnDestroy {
   private _selectedDateRange$ = new BehaviorSubject<string>('currentMonth');
   private _startDate$ = new BehaviorSubject<string>('');
   private _endDate$ = new BehaviorSubject<string>('');
+  /** '' = all wallets. Personal space only; the chips hide in a group. */
+  readonly walletFilter$ = new BehaviorSubject<string>('');
 
   selectedDateFilter: string = 'currentMonth';
   dateFilterMode: 'today' | 'week' | 'month' | 'custom' = 'month';
@@ -151,12 +158,21 @@ export class CashFlow implements OnInit, OnDestroy {
       map(profile => profile?.currency ?? null)
     );
 
-    const filteredExpenses$ = combineLatest([this.expenseService.getExpenses(), profileCurrency$]).pipe(
-      map(([expenses, currency]) => currency ? expenses.filter(e => e.currency === currency) : expenses)
+    // Per wallet, Cash Flow still counts only expenses and income: transfers
+    // and debts move money between places but aren't money in or out.
+    const walletScope$ = combineLatest([
+      this.walletFilter$,
+      this.walletService.wallets$.pipe(startWith([] as WalletRecord[])),
+    ]);
+
+    const filteredExpenses$ = combineLatest([this.expenseService.getExpenses(), profileCurrency$, walletScope$]).pipe(
+      map(([expenses, currency, [walletId, wallets]]) =>
+        filterByWallet(currency ? expenses.filter(e => e.currency === currency) : expenses, walletId, wallets))
     );
 
-    const filteredIncomes$ = combineLatest([this.incomeService.getIncomes(), profileCurrency$]).pipe(
-      map(([incomes, currency]) => currency ? incomes.filter(i => i.currency === currency) : incomes)
+    const filteredIncomes$ = combineLatest([this.incomeService.getIncomes(), profileCurrency$, walletScope$]).pipe(
+      map(([incomes, currency, [walletId, wallets]]) =>
+        filterByWallet(currency ? incomes.filter(i => i.currency === currency) : incomes, walletId, wallets))
     );
 
     const profitLossData$ = this.profitLossService.getProfitLossData(
@@ -184,6 +200,7 @@ export class CashFlow implements OnInit, OnDestroy {
           const key = this.getSpaceModeKey(profile);
           if (key !== this.activeSpaceModeKey) {
             this.activeSpaceModeKey = key;
+            this.walletFilter$.next('');
 
             const budgetPeriod = profile.budgetPeriod;
             let dateFilter: string;

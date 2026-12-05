@@ -9,9 +9,10 @@ import {
 import { Observable, of, map, firstValueFrom, combineLatest, Subscription, BehaviorSubject, Subject } from 'rxjs';
 import { switchMap, tap, catchError, distinctUntilChanged, takeUntil, take } from 'rxjs/operators';
 import { AuthService } from '../../services/auth';
-import { getActiveGroupId, getCurrentSpaceRole, UserDataService, UserProfile } from '../../services/user-data';
+import { getActiveGroupId, getCurrentSpaceRole, isPersonalContext, UserDataService, UserProfile } from '../../services/user-data';
+import { DebtReminderService } from '../../services/debt-reminder.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { LucideAngularModule, Save, Trash2, Plus, ChevronDown, ChevronUp, X, Bell, BellOff, Clock, Camera as LucideCamera, Images, Moon, Monitor, Sun, CalendarRange, Pencil, PencilLine, Settings2, ShieldAlert, KeyRound, Eye, EyeOff, CircleCheckBig, Circle, Check, Lock, Info, LogOut, ChevronRight, Shield, Coins } from 'lucide-angular';
+import { LucideAngularModule, Save, Trash2, Plus, ChevronDown, ChevronUp, X, Bell, BellOff, Clock, Camera as LucideCamera, Images, Moon, Monitor, Sun, CalendarRange, Pencil, PencilLine, Settings2, ShieldAlert, KeyRound, Eye, EyeOff, CircleCheckBig, Circle, Check, Lock, Info, LogOut, ChevronRight, Shield, Coins, HandCoins } from 'lucide-angular';
 import { Router, RouterModule } from '@angular/router';
 import { App as CapacitorApp } from '@capacitor/app';
 import { APP_VERSION } from '../../core/constants/app.constants';
@@ -94,6 +95,12 @@ export class UserProfileComponent implements OnInit, OnDestroy {
   readonly isInventorySpace$ = this.authService.userProfile$.pipe(
     switchMap(profile => this.spaceContextService.isInventoryEnabled$(profile)),
   );
+
+  // Debt due-date reminders are local notifications (phone only) for the
+  // personal space's debts, so the switch is shown only there.
+  readonly debtReminders = inject(DebtReminderService);
+  readonly isPersonalSpace$ = this.authService.userProfile$.pipe(map(profile => isPersonalContext(profile)));
+  isDebtReminderBusy = false;
 
   userProfileForm: FormGroup;
   userDisplayData$: Observable<any>;
@@ -212,6 +219,7 @@ export class UserProfileComponent implements OnInit, OnDestroy {
   readonly iconBell = Bell;
   readonly iconBellOff = BellOff;
   readonly iconClock = Clock;
+  readonly iconHandCoins = HandCoins;
   readonly iconCamera = LucideCamera;
   readonly iconMoon = Moon;
   readonly iconMonitor = Monitor;
@@ -764,6 +772,21 @@ export class UserProfileComponent implements OnInit, OnDestroy {
     }
 
     await this.disablePushNotifications(previousState);
+  }
+
+  async onDebtReminderToggleChange(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const enabled = input.checked;
+    input.checked = this.debtReminders.enabled;
+    if (this.isDebtReminderBusy) return;
+    this.isDebtReminderBusy = true;
+    try {
+      const saved = await this.debtReminders.setEnabled(enabled);
+      if (!saved) await this.showNotificationError(this.translate.instant('NOTI_DENIED_HINT'));
+    } finally {
+      this.isDebtReminderBusy = false;
+      input.checked = this.debtReminders.enabled;
+    }
   }
 
   async onDailyReminderToggleChange(event: Event): Promise<void> {

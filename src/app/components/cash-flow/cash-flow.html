@@ -37,6 +37,8 @@
       </div>
     </div>
 
+    <app-wallet-filter class="cfw-wallet-filter" [selected]="walletFilter$ | async" (selectedChange)="walletFilter$.next($event)"></app-wallet-filter>
+
     <ng-container *ngIf="view$ | async as v; else cfwLoading">
 
       <!-- 1. Net cash flow hero (same card language as the dashboard balance) -->

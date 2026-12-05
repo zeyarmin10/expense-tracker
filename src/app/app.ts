@@ -22,6 +22,7 @@ import { OfflineHydrationService } from './services/offline-hydration.service';
 import { GroupOfflineAccessService, GroupOfflineAccessState } from './services/group-offline-access.service';
 import { ThemeService } from './services/theme.service';
 import { NotificationService } from './services/notification.service';
+import { DebtReminderService } from './services/debt-reminder.service';
 import { AppUpdateService, AppUpdateStatus } from './services/app-update.service';
 import { FlexibleUpdateInstallStatus } from '@capawesome/capacitor-app-update';
 import { StatusBar, Style } from '@capacitor/status-bar';
@@ -156,6 +157,7 @@ export class App implements OnInit, AfterViewInit {
   private modalStateService = inject(ModalStateService);
   private themeService = inject(ThemeService);
   private notificationService = inject(NotificationService);
+  private debtReminderService = inject(DebtReminderService);
   private appUpdateService = inject(AppUpdateService);
   protected formatService = inject(FormatService);
   private documentTitle = inject(Title);
@@ -732,6 +734,7 @@ export class App implements OnInit, AfterViewInit {
     this.initBackButton();
     void this.notificationService.startForegroundListener();
     this.notificationService.initAutoRegistration();
+    this.debtReminderService.init();
 
     // ── Network monitoring ──────────────────────
     // Show durable queued changes immediately, even while the first native

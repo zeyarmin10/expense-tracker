@@ -14,6 +14,7 @@ import {
   takeUntil,
   tap,
   catchError,
+  startWith,
 } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
@@ -27,6 +28,8 @@ import { getIconData, getIconHue } from '../../utils/category-icons';
 import { UserAvatarComponent } from '../common/user-avatar/user-avatar.component';
 import { CustomSelectComponent, SelectOption } from '../common/custom-select/custom-select.component';
 import { DateRangeInputComponent } from '../common/date-range-input/date-range-input.component';
+import { WalletFilterComponent, filterByWallet } from '../common/wallet-filter/wallet-filter.component';
+import { Wallet, WalletService } from '../../services/wallet.service';
 
 interface CurrencySummary {
   currency: string;
@@ -51,6 +54,7 @@ interface CategoryTotal {
     LucideAngularModule,
     CustomSelectComponent,
     DateRangeInputComponent,
+    WalletFilterComponent,
   ],
   providers: [DatePipe],
   templateUrl: './expense-overview.html',
@@ -65,6 +69,7 @@ export class ExpenseOverview implements OnInit, OnDestroy {
   authService = inject(AuthService);
   userDataService = inject(UserDataService);
   private categoryService = inject(CategoryService);
+  private walletService = inject(WalletService);
 
   private destroy$ = new Subject<void>();
 
@@ -166,6 +171,8 @@ export class ExpenseOverview implements OnInit, OnDestroy {
 
   dateFilter$ = new BehaviorSubject<DateRange>({ start: '', end: '' });
   searchFilter$ = new BehaviorSubject<string>('');
+  /** '' = all wallets. Personal space only; the chips hide in a group. */
+  walletFilter$ = new BehaviorSubject<string>('');
 
   public formatService = inject(FormatService);
   router = inject(Router);
@@ -216,6 +223,7 @@ export class ExpenseOverview implements OnInit, OnDestroy {
           this.searchTerm = '';
           this.searchFilter$.next('');
           this._selectedCategory$.next('');
+          this.walletFilter$.next('');
           this.setInitialDateFilter(profile);
         }
         this.isGroupUser = profile?.accountType === 'group';
@@ -231,8 +239,11 @@ export class ExpenseOverview implements OnInit, OnDestroy {
       this.searchFilter$,
       this._selectedCategory$,
       this.userProfile$,
+      this.walletFilter$,
+      // Don't hold the list back while the wallets load: "All" needs none.
+      this.walletService.wallets$.pipe(startWith([] as Wallet[])),
     ]).pipe(
-      map(([expenses, { start, end }, searchTerm, selectedCategory, profile]) => {
+      map(([expenses, { start, end }, searchTerm, selectedCategory, profile, walletFilter, wallets]) => {
         const profileCurrency = profile?.currency;
 
         // Fix #2: parseLocalDate avoids UTC midnight timezone off-by-one
@@ -260,6 +271,7 @@ export class ExpenseOverview implements OnInit, OnDestroy {
         }
 
         filtered = filtered.filter(e => e.date >= start && e.date <= end);
+        filtered = filterByWallet(filtered, walletFilter, wallets);
 
         if (searchTerm) {
           const lower = searchTerm.toLowerCase();
@@ -525,6 +537,10 @@ export class ExpenseOverview implements OnInit, OnDestroy {
 
   onRowClick(expense: IExpense): void {
     this.router.navigate(['/expense', expense.date]);
+  }
+
+  onWalletFilterChange(walletId: string): void {
+    this.walletFilter$.next(walletId);
   }
 
   filterByCategory(category: string): void {

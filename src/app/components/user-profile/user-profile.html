@@ -220,6 +220,25 @@
               </span>
             </span>
           </label>
+
+          <!-- Debt due-date reminders: scheduled on this phone, independent of push -->
+          <label class="prof-noti-toggle-row" *ngIf="debtReminders.isSupported && (isPersonalSpace$ | async)"
+            [class.prof-noti-disabled]="isDebtReminderBusy">
+            <span class="prof-noti-toggle-copy">
+              <span class="prof-noti-toggle-title">
+                <lucide-icon [img]="iconHandCoins" [size]="15"></lucide-icon>
+                {{ 'DEBT_REMINDER_SETTING_TITLE' | translate }}
+              </span>
+              <span>{{ 'DEBT_REMINDER_SETTING_DESC' | translate }}</span>
+            </span>
+            <span class="prof-switch-control">
+              <input type="checkbox" [checked]="debtReminders.enabled" [disabled]="isDebtReminderBusy"
+                (change)="onDebtReminderToggleChange($event)" />
+              <span class="prof-switch-track">
+                <span class="prof-switch-thumb"></span>
+              </span>
+            </span>
+          </label>
         </div>
 
         <!-- ── Records: currency + budget period (space-wide settings) ── -->

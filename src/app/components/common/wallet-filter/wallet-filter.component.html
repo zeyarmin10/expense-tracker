@@ -1,0 +1,15 @@
+<ng-container *ngIf="wallets$ | async as wallets">
+  <div class="wp-chips wf-chips" *ngIf="wallets.length > 1" role="radiogroup" [attr.aria-label]="'WALLET_FILTER_LABEL' | translate">
+    <button type="button" class="wp-chip" role="radio" [attr.aria-checked]="!selected" [class.wp-chip-selected]="!selected"
+      (click)="choose('')">
+      <lucide-icon [img]="iconAll" [size]="15" aria-hidden="true"></lucide-icon>
+      <span class="wp-chip-name">{{ 'WALLET_FILTER_ALL' | translate }}</span>
+    </button>
+    <button *ngFor="let wallet of wallets; trackBy: trackById" type="button" class="wp-chip"
+      role="radio" [attr.aria-checked]="selected === wallet.id" [class.wp-chip-selected]="selected === wallet.id"
+      [class.wf-chip-archived]="wallet.archived" (click)="choose(wallet.id)">
+      <lucide-icon [img]="icons[wallet.type] || icons.other" [size]="15" aria-hidden="true"></lucide-icon>
+      <span class="wp-chip-name">{{ wallet.name || ('WALLET_DEFAULT_CASH' | translate) }}</span>
+    </button>
+  </div>
+</ng-container>

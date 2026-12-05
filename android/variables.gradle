@@ -1,4 +1,8 @@
 ext {
+    // Kotlin plugins (local-notifications defaults to 2.0.21) must compile with
+    // the same Kotlin as the stdlib forced in build.gradle, or kotlinc rejects
+    // the 2.2 stdlib metadata.
+    kotlin_version = '2.2.20'
     minSdkVersion = 24
     compileSdkVersion = 36
     targetSdkVersion = 36

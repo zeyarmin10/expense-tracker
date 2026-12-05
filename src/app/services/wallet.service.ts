@@ -84,6 +84,15 @@ export const DEFAULT_WALLET_ID = 'cash';
 const LAST_WALLET_KEY = 'kw.lastWalletId';
 
 /**
+ * The wallet a record really counts toward. One with no walletId, or
+ * pointing at a deleted wallet, counts toward Cash, so money never silently
+ * disappears. Balances and the wallet filters must agree on this.
+ */
+export function resolveWalletId(id: string | null | undefined, knownIds: ReadonlySet<string>): string {
+  return id && knownIds.has(id) ? id : DEFAULT_WALLET_ID;
+}
+
+/**
  * Wallets (cash, KBZPay, bank…) for the personal space. Balances are derived
  * from the records every time — opening balance + incomes − expenses ±
  * transfers ± debts — never stored, so they can't drift from the history.
@@ -177,9 +186,7 @@ export class WalletService {
   /** Every money movement, each tied to the one wallet it touches (a transfer gives two). */
   private entries(data: WalletLedgerData): (WalletMovement & { walletId: string })[] {
     const known = new Set(data.wallets.map(w => w.id));
-    // A record pointing at a deleted wallet counts toward Cash, like one
-    // with no wallet at all, so money never silently disappears.
-    const resolve = (id: string | null | undefined) => (id && known.has(id) ? id : DEFAULT_WALLET_ID);
+    const resolve = (id: string | null | undefined) => resolveWalletId(id, known);
     const out: (WalletMovement & { walletId: string })[] = [];
     for (const e of data.expenses) {
       out.push({ walletId: resolve(e.walletId), id: e.id || '', date: e.date, createdAt: e.createdAt, kind: 'expense', amount: -(Number(e.totalCost) || 0), title: e.itemName || e.category });

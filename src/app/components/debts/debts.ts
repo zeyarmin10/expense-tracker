@@ -18,6 +18,7 @@ import { createAppToast } from '../../services/toast';
 import { isPersonalContext } from '../../services/user-data';
 import { DebtDirection, DebtService, DebtView, localDateKey } from '../../services/debt.service';
 import { DEFAULT_WALLET_ID, WalletService } from '../../services/wallet.service';
+import { DebtReminderService } from '../../services/debt-reminder.service';
 import { SwipeToCloseDirective } from '../../directives/swipe-to-close.directive';
 import { BrandLoaderComponent } from '../common/brand-loader/brand-loader.component';
 import { WalletPickerComponent } from '../common/wallet-picker/wallet-picker.component';
@@ -51,6 +52,7 @@ interface DebtsViewModel {
 export class DebtsComponent implements OnDestroy {
   private debtService = inject(DebtService);
   private walletService = inject(WalletService);
+  private debtReminders = inject(DebtReminderService);
   private authService = inject(AuthService);
   private translate = inject(TranslateService);
   private cdr = inject(ChangeDetectorRef);
@@ -110,9 +112,12 @@ export class DebtsComponent implements OnDestroy {
   private subs = new Subscription();
 
   constructor() {
-    // The dashboard "due" card links here with ?debt=<id>.
+    // The dashboard "due" card and the due-date reminder link here with
+    // ?debt=<id>. A reminder tapped while this page is already open changes
+    // only the query param, so open it now if the debts are already loaded.
     this.subs.add(this.route.queryParamMap.subscribe(params => {
       this.pendingDetailId = params.get('debt');
+      if (this.vm) this.openPendingDetail(this.vm.all);
     }));
     this.subs.add(combineLatest([this.debtService.views$, this.authService.userProfile$]).subscribe(([views, profile]) => {
       this.uid = profile?.uid ?? null;
@@ -126,17 +131,20 @@ export class DebtsComponent implements OnDestroy {
         currency: profile?.currency || 'MMK',
       };
       this.isLoading = false;
-      if (this.pendingDetailId) {
-        const target = views.find(v => v.id === this.pendingDetailId);
-        this.pendingDetailId = null;
-        if (target) {
-          this.tab = target.direction;
-          this.openDetail(target);
-        }
-      }
+      this.openPendingDetail(views);
       if (this.detail) this.detail = views.find(v => v.id === this.detail!.id) || null;
       this.cdr.markForCheck();
     }));
+  }
+
+  private openPendingDetail(views: DebtView[]): void {
+    if (!this.pendingDetailId) return;
+    const target = views.find(v => v.id === this.pendingDetailId);
+    this.pendingDetailId = null;
+    if (!target) return;
+    this.tab = target.direction;
+    this.openDetail(target);
+    this.cdr.markForCheck();
   }
 
   ngOnDestroy(): void {
@@ -339,6 +347,7 @@ export class DebtsComponent implements OnDestroy {
     this.isSaving = true;
     this.cdr.markForCheck();
     const editing = this.editingDebt;
+    const hasDueDate = !!this.dueDate;
     try {
       await this.debtService.saveDebt({
         direction: this.formDirection,
@@ -351,6 +360,9 @@ export class DebtsComponent implements OnDestroy {
       }, editing?.id);
       if (!editing) this.walletService.rememberWallet(this.uid, this.walletId);
       Toast.fire({ icon: 'success', title: this.translate.instant(editing ? 'DEBT_UPDATED' : 'DEBT_ADDED') });
+      // A due date is the moment a reminder makes sense: ask for notification
+      // permission now (Android shows its prompt only once; later calls are silent).
+      if (hasDueDate && this.debtReminders.enabled) void this.debtReminders.ensurePermission();
       this.tab = this.formDirection;
       if (editing && this.detail) {
         this.isSaving = false;

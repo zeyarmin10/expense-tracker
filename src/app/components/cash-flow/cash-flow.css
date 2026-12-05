@@ -28,6 +28,16 @@
   gap: 1.25rem;
 }
 
+/* Wallet chips (personal space, 2+ wallets). With none the component is
+   empty; hide it so the column gap doesn't leave a blank strip. */
+.cfw-wallet-filter:empty {
+  display: none;
+}
+
+.cfw-wallet-filter {
+  margin-top: -0.5rem;
+}
+
 .cfw-loading {
   display: flex;
   justify-content: center;

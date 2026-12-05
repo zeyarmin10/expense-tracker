@@ -21,6 +21,11 @@ const config: CapacitorConfig = {
       backgroundColor: '#FFFFFF',
       showSpinner: false
     },
+    LocalNotifications: {
+      // Debt due-date reminders (DebtReminderService).
+      smallIcon: 'ic_stat_kyat_wise',
+      iconColor: '#0B74FF'
+    },
     PushNotifications: {
       presentationOptions: ['alert', 'sound']
     },
