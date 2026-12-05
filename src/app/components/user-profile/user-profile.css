@@ -1787,3 +1787,15 @@ body.prof-bp-modal-open {
   font-size: 0.88rem;
   font-weight: 600;
 }
+
+/* App lock: a plain list row in the Security card, with the same switch as
+   the notification toggles. */
+.prof-lock-row {
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.prof-lock-row.prof-lock-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}

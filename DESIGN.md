@@ -162,6 +162,11 @@ one 40px row: actions with words (Paid back, Add money, Adjust balance, Transfer
 then edit, archive/restore and delete as 40×40 icon-only buttons (`.wal-action-icon`, label hidden, with `title`
 and `aria-label`). Keep that order: words first, icons last, delete at the end.
 
+**App lock screen (`app-lock-screen`).** A plain full-screen cover on `--bg`, above every overlay (z-index
+100000): an accent icon circle, a title, one line, a full-width Unlock button and a quiet "Log out instead" text
+button at the bottom. No card, no illustration. The system biometric prompt sits on top of it; this screen is
+only what stays behind when the prompt is cancelled. Android Back on it exits the app.
+
 **Save button (overlays and sheets).** Every overlay's main action uses the shared `.app-save-btn` from
 `src/styles.css`: 56px tall, `--r-lg`, `--accent` fill, white text with a leading icon, and full width with
 `app-save-btn-block`. Disabled (form incomplete) is grey (`--surface-2` / `--text-muted`). Add

@@ -23,6 +23,7 @@ import { GroupOfflineAccessService, GroupOfflineAccessState } from './services/g
 import { ThemeService } from './services/theme.service';
 import { NotificationService } from './services/notification.service';
 import { DebtReminderService } from './services/debt-reminder.service';
+import { AppLockService } from './services/app-lock.service';
 import { RecurringService } from './services/recurring.service';
 import { QuickAddLinkService } from './services/quick-add-link.service';
 import { StreakService } from './services/streak.service';
@@ -44,6 +45,7 @@ import { getActiveGroupId, UserProfile } from './services/user-data';
 import { CurrentSpaceTitleComponent } from './components/common/current-space-title/current-space-title.component';
 import { UserAvatarComponent } from './components/common/user-avatar/user-avatar.component';
 import { WelcomeTourComponent } from './components/common/welcome-tour/welcome-tour.component';
+import { AppLockScreenComponent } from './components/common/app-lock-screen/app-lock-screen.component';
 import { FormatService } from './services/format.service';
 
 @Component({
@@ -58,6 +60,7 @@ import { FormatService } from './services/format.service';
     CurrentSpaceTitleComponent,
     UserAvatarComponent,
     WelcomeTourComponent,
+    AppLockScreenComponent,
     SyncDetailsSheetComponent,
   ],
   templateUrl: './app.html',
@@ -163,6 +166,7 @@ export class App implements OnInit, AfterViewInit {
   private themeService = inject(ThemeService);
   private notificationService = inject(NotificationService);
   private debtReminderService = inject(DebtReminderService);
+  readonly appLock = inject(AppLockService);
   private recurringService = inject(RecurringService);
   private quickAddLink = inject(QuickAddLinkService);
   private streakService = inject(StreakService);
@@ -751,6 +755,7 @@ export class App implements OnInit, AfterViewInit {
     void this.notificationService.startForegroundListener();
     this.notificationService.initAutoRegistration();
     this.debtReminderService.init();
+    this.appLock.init();
     this.recurringService.init();
     this.quickAddLink.init();
     this.streakService.init();
@@ -1766,6 +1771,12 @@ export class App implements OnInit, AfterViewInit {
 
     CapacitorApp.addListener('backButton', ({ canGoBack }) => {
       const url = this.router.url;
+
+      // Behind the app lock, Back must never reach the pages underneath.
+      if (this.appLock.locked) {
+        CapacitorApp.exitApp();
+        return;
+      }
 
       // The image viewer is a lightweight overlay, not a route or modal
       // history layer. Close it first so Android Back never navigates away

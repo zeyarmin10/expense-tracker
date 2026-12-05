@@ -1,0 +1,11 @@
+<div class="als-screen" role="dialog" aria-modal="true" [attr.aria-label]="'APP_LOCK_LOCKED' | translate">
+  <div class="als-body">
+    <span class="als-icon" aria-hidden="true">
+      <lucide-icon [img]="iconLock" [size]="30"></lucide-icon>
+    </span>
+    <h1 class="als-title">{{ 'APP_LOCK_LOCKED' | translate }}</h1>
+    <p class="als-sub">{{ 'APP_LOCK_LOCKED_SUB' | translate }}</p>
+    <button type="button" class="als-unlock" (click)="unlock()">{{ 'APP_LOCK_UNLOCK' | translate }}</button>
+  </div>
+  <button type="button" class="als-logout" (click)="logout()">{{ 'APP_LOCK_LOGOUT' | translate }}</button>
+</div>

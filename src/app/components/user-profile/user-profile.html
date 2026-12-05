@@ -88,9 +88,9 @@
           </div>
         </div>
 
-        <!-- ── Security: account (email/password accounts only — Google
-             accounts manage their password with Google, not here) ── -->
-        <div class="prof-list-card" *ngIf="isPasswordAccount">
+        <!-- ── Security: the app lock (phones) and the password (email/password
+             accounts only — Google accounts manage their password with Google) ── -->
+        <div class="prof-list-card" *ngIf="isPasswordAccount || appLock.isSupported">
           <div class="prof-card-header-row">
             <div class="prof-card-header-left">
               <span class="prof-section-pill prof-section-pill-accent">
@@ -99,7 +99,24 @@
               <span class="prof-card-label">{{ 'SECURITY_SECTION_LABEL' | translate }}</span>
             </div>
           </div>
-          <div class="prof-list-item prof-action-item">
+          <!-- App lock: a device setting, so it shows in every space -->
+          <label class="prof-list-item prof-lock-row" *ngIf="appLock.isSupported" [class.prof-lock-busy]="isAppLockBusy">
+            <span class="prof-noti-toggle-copy">
+              <span class="prof-noti-toggle-title">
+                <lucide-icon [img]="iconAppLock" [size]="15"></lucide-icon>
+                {{ 'APP_LOCK_TITLE' | translate }}
+              </span>
+              <span>{{ 'APP_LOCK_DESC' | translate }}</span>
+            </span>
+            <span class="prof-switch-control">
+              <input type="checkbox" [checked]="appLock.enabled" [disabled]="isAppLockBusy"
+                (change)="onAppLockToggleChange($event)" />
+              <span class="prof-switch-track">
+                <span class="prof-switch-thumb"></span>
+              </span>
+            </span>
+          </label>
+          <div class="prof-list-item prof-action-item" *ngIf="isPasswordAccount">
             <div class="prof-danger-info">
               <p class="prof-danger-title">{{ 'CHANGE_PASSWORD_BUTTON' | translate }}</p>
               <p class="prof-danger-desc">{{ 'CHANGE_PASSWORD_INFO' | translate }}</p>

@@ -546,3 +546,5 @@
   (syncNow)="syncFromSheet()"
 ></app-sync-details-sheet>
 </ng-container>
+
+<app-lock-screen *ngIf="appLock.locked$ | async"></app-lock-screen>

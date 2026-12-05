@@ -11,8 +11,9 @@ import { switchMap, tap, catchError, distinctUntilChanged, takeUntil, take } fro
 import { AuthService } from '../../services/auth';
 import { getActiveGroupId, getCurrentSpaceRole, isPersonalContext, UserDataService, UserProfile } from '../../services/user-data';
 import { DebtReminderService } from '../../services/debt-reminder.service';
+import { AppLockService } from '../../services/app-lock.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { LucideAngularModule, Save, Trash2, Plus, ChevronDown, ChevronUp, X, Bell, BellOff, Clock, Camera as LucideCamera, Images, Moon, Monitor, Sun, CalendarRange, Pencil, PencilLine, Settings2, ShieldAlert, KeyRound, Eye, EyeOff, CircleCheckBig, Circle, Check, Lock, Info, LogOut, ChevronRight, Shield, Coins, HandCoins } from 'lucide-angular';
+import { LucideAngularModule, Save, Trash2, Plus, ChevronDown, ChevronUp, X, Bell, BellOff, Clock, Camera as LucideCamera, Images, Moon, Monitor, Sun, CalendarRange, Pencil, PencilLine, Settings2, ShieldAlert, KeyRound, Eye, EyeOff, CircleCheckBig, Circle, Check, Lock, Info, LogOut, ChevronRight, Shield, Coins, HandCoins, LockKeyhole } from 'lucide-angular';
 import { Router, RouterModule } from '@angular/router';
 import { App as CapacitorApp } from '@capacitor/app';
 import { APP_VERSION } from '../../core/constants/app.constants';
@@ -99,6 +100,8 @@ export class UserProfileComponent implements OnInit, OnDestroy {
   // Debt due-date reminders are local notifications (phone only) for the
   // personal space's debts, so the switch is shown only there.
   readonly debtReminders = inject(DebtReminderService);
+  readonly appLock = inject(AppLockService);
+  isAppLockBusy = false;
   readonly isPersonalSpace$ = this.authService.userProfile$.pipe(map(profile => isPersonalContext(profile)));
   isDebtReminderBusy = false;
 
@@ -228,6 +231,7 @@ export class UserProfileComponent implements OnInit, OnDestroy {
   readonly iconSettings2 = Settings2;
   readonly iconShieldAlert = ShieldAlert;
   readonly iconKeyRound = KeyRound;
+  readonly iconAppLock = LockKeyhole;
   readonly iconEye = Eye;
   readonly iconEyeOff = EyeOff;
   readonly iconCheckCircle = CircleCheckBig;
@@ -772,6 +776,23 @@ export class UserProfileComponent implements OnInit, OnDestroy {
     }
 
     await this.disablePushNotifications(previousState);
+  }
+
+  async onAppLockToggleChange(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const enabled = input.checked;
+    input.checked = this.appLock.enabled;
+    if (this.isAppLockBusy) return;
+    this.isAppLockBusy = true;
+    try {
+      const result = await this.appLock.setEnabled(enabled);
+      if (result === 'no-device-lock') {
+        await this.showNotificationError(this.translate.instant('APP_LOCK_NEEDS_SCREEN_LOCK'));
+      }
+    } finally {
+      this.isAppLockBusy = false;
+      input.checked = this.appLock.enabled;
+    }
   }
 
   async onDebtReminderToggleChange(event: Event): Promise<void> {
